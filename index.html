@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workout log</title>
-<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. It shows which muscles each day and the whole week train, with sets per muscle and an optional AI review of the plan. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
+<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. It shows which muscles each day and the whole week train, with sets per muscle and an optional AI review of the plan. The plan saves as a PDF, the history as a CSV spreadsheet, and everything as a backup file that can be restored. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -403,7 +403,7 @@ function vSession(){
 }
 
 function vPlan(){
- return`<div class="row" style="margin-bottom:6px"><h2>Your plan</h2><button class="btn dark sp" data-a="dayAdd">+ Add day</button></div>
+ return`<div class="row" style="margin-bottom:6px"><h2>Your plan</h2><span class="row sp"><button class="btn" data-a="xPdf">Save as PDF</button><button class="btn dark" data-a="dayAdd">+ Add day</button></span></div>
  <p class="mut" style="margin:0 0 20px">Write each training day and its exercises. Targets fill in the workout sheet; weight goes up automatically once you hit every rep.</p>
  ${weekView()}
  ${S.days.length?'':'<p class="empty">No training days yet. Add one, for example "Upper body" or "Monday".</p>'}
@@ -423,6 +423,7 @@ function vHistory(){
  const list=byDate(S.sessions),rec=records();
  const prIds=new Set(Object.values(rec).flatMap(r=>r.hist.filter(h=>h.pr).map(h=>h.sid+'|'+r.name.toLowerCase())));
  return`<h2 style="margin-bottom:16px">${list.length} workout${list.length===1?'':'s'} logged</h2>
+ ${exportPanel()}
  ${list.length?'':'<p class="empty">Nothing logged yet. Finish a workout and it shows up here.</p>'}
  ${list.map(s=>{const mins=s.end&&s.start?Math.round((s.end-s.start)/6e4):0,sets=s.ex.reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0);return`<article class="hs"><div class="when"><div class="big">${fd(s.date,{day:'numeric',month:'short'})}</div><div class="mut small">${fd(s.date,{weekday:'long'})}${pd(s.date).getFullYear()!==new Date().getFullYear()?' '+pd(s.date).getFullYear():''}</div></div>
  <div><div class="row"><h3>${esc(s.dayName||'Workout')}</h3><span class="mut small nw">${mins?mins+' min · ':''}${sets} sets · ${big(toU(vol(s)))} ${U()}</span>
@@ -530,6 +531,11 @@ const A={
  sEdit(b){const s=S.sessions.find(x=>x.id===b.dataset.id);if(!s)return;S.draft={...JSON.parse(JSON.stringify(s)),edit:true};S.draft.ex.forEach(e=>e.target=e.sets[0]&&e.sets[0].r);saveDraft();location.hash='#log';render();window.scrollTo(0,0)},
  sDel(b){if(!armed(b)||!canWrite())return;materialize();const i=S.sessions.findIndex(x=>x.id===b.dataset.id);if(i<0)return;const s=S.sessions.splice(i,1)[0];del('s',s.id);render();toast(`Deleted workout from ${fd(s.date)}.`,()=>{S.sessions.push(s);put('s',s.id,s);render()})},
  metric(b){S.metric=b.dataset.m;render()},
+ xPdf(b){exportPdf(b)},
+ xCsv(){exportCsv()},
+ xBak(){exportBackup()},
+ xRestore(b){if(armed(b))doRestore()},
+ xCancel(){pendingRestore=null;render()},
  aiRun(){aiRun()}
 };
 const IN={
@@ -546,9 +552,100 @@ const IN={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]&&!b.disabled)A[b.dataset.a](b)});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&IN[t.dataset.in])IN[t.dataset.in](t);if(t.dataset&&t.dataset.ac&&e.isTrusted)acUpdate(t)});
+document.addEventListener('change',e=>{if(e.target.id==='restoreFile'){readBackup(e.target.files&&e.target.files[0]);e.target.value=''}});
 document.addEventListener('keydown',e=>{if(acKey(e))return;if(e.key==='Enter'&&e.target.id==='newEx'){e.preventDefault();A.addEx()}});
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
+
+
+/* ---------- export and backup ---------- */
+async function saveFile(filename,data){
+ let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
+ if(!dl){toast('Saving files isn\'t available here. Open the app inside Claude to save.');return false}
+ try{await dl.save({filename,data});toast('Saved '+filename);return true}
+ catch(e){const c=e&&e.code;toast(c==='declined'?'Not saved.':c==='rate_limited'?'A save is already waiting for your answer.':c==='host_unavailable'?'This app can\'t save files here. Open the artifact in a browser to save.':'Could not save the file'+(e&&e.message?': '+e.message:'.'));return false}
+}
+const stamp=()=>today();
+function loadJsPDF(){
+ if(window.jspdf)return Promise.resolve(window.jspdf.jsPDF);
+ return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):no(new Error('PDF tool did not load'));sc.onerror=()=>no(new Error('PDF tool could not be downloaded. Check your connection.'));document.head.appendChild(sc)});
+}
+const latin=t=>String(t??'').replace(/[^\x20-\x7E\xA0-\xFF]/g,'?');
+async function exportPdf(btn){
+ if(!S.days.length){toast('Your plan is empty.');return}
+ const old=btn.textContent;btn.textContent='Making PDF…';btn.disabled=true;
+ try{
+  const J=await loadJsPDF();const doc=new J({unit:'mm',format:'a4'});
+  const L=15,R=195,col=[L,112,130,148,174];let y=20;
+  const need=h=>{if(y+h>282){doc.addPage();y=20}};
+  doc.setFont('helvetica','bold');doc.setFontSize(22);doc.text('Workout plan',L,y);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(110);doc.text(fd(today(),{day:'numeric',month:'long',year:'numeric'}),R,y,{align:'right'});y+=10;
+  for(const d of S.days){
+   need(24);doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(latin(d.name),L,y);y+=6;
+   const{m}=dayMus(d);const ms=Object.entries(m).filter(([,v])=>v>=1).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+nf(v));
+   if(ms.length){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(110);const ln=doc.splitTextToSize('Muscles (sets): '+ms.join(', '),R-L);doc.text(ln,L,y);y+=ln.length*4+2}
+   doc.setFontSize(9);doc.setTextColor(110);['Exercise','Sets','Reps','Weight','Rest'].forEach((h,i)=>doc.text(h,col[i],y));y+=2;doc.setDrawColor(20);doc.line(L,y,R,y);y+=5;
+   doc.setFontSize(11);doc.setTextColor(20);
+   for(const e of d.ex.filter(e=>norm(e.name))){
+    const nm=doc.splitTextToSize(latin(e.name),col[1]-col[0]-3);need(nm.length*5+3);
+    doc.text(nm,col[0],y);doc.text(String(+e.sets||0),col[1],y);doc.text(String(+e.reps||0),col[2],y);doc.text(latin(fwu(e.w,e.name,'-')),col[3],y);doc.text((+e.rest||0)+' s',col[4],y);
+    y+=nm.length*5;doc.setDrawColor(220);doc.line(L,y-2,R,y-2);y+=3;
+   }
+   y+=5;
+  }
+  const tot={};S.days.forEach(d=>{const{g}=dayMus(d);for(const k in g)tot[k]=(tot[k]||0)+g[k]});
+  need(14+GROUPS.length*5);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Sets per muscle group each week',L,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(10);
+  for(const[k]of GROUPS){const v=tot[k]||0;doc.text(k,L,y);doc.setFillColor(v===0?230:v<10?29:v>20?242:215,v===0?230:v<10?91:v>20?183:38,v===0?230:v<10?216:v>20?5:30);doc.rect(50,y-3,Math.max(.5,Math.min(100,v*4)),3.5,'F');doc.text(v?nf(v)+' sets':'none',156,y);y+=5}
+  const A=S.settings.ai;if(A&&A.feedback&&A.feedback.length){y+=4;need(20);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('AI review',L,y);y+=6;doc.setFont('helvetica','normal');doc.setFontSize(10);for(const f of A.feedback){const ln=doc.splitTextToSize('- '+latin(f),R-L);need(ln.length*5);doc.text(ln,L,y);y+=ln.length*5}}
+  await saveFile('workout-plan-'+stamp()+'.pdf',doc.output('arraybuffer'));
+ }catch(e){toast((e&&e.message)||'Could not make the PDF.')}
+ btn.textContent=old;btn.disabled=false;
+}
+function exportCsv(){
+ if(!S.sessions.length){toast('No workouts logged yet.');return}
+ const q=v=>{const t=String(v??'');return/[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+ const rows=[['Date','Day','Exercise','Set','Weight ('+U()+')','Reps','Volume ('+U()+')','Workout notes']];
+ for(const s of byDate(S.sessions).reverse())for(const e of s.ex){let n=0;for(const z of e.sets.filter(z=>z.done)){n++;const w=r1(toU(+z.w||0));rows.push([s.date,s.dayName||'',e.name,n,w,+z.r||0,r1(w*(+z.r||0)),n===1&&e===s.ex[0]?s.notes||'':''])}}
+ return saveFile('workout-history-'+stamp()+'.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'));
+}
+function exportBackup(){
+ const data={app:'workout-log',version:1,exported:new Date().toISOString(),days:S.sample?[]:S.days,sessions:S.sample?[]:S.sessions,settings:S.settings};
+ if(S.sample){toast('There is nothing of yours to back up yet.');return}
+ return saveFile('workout-log-backup-'+stamp()+'.json',JSON.stringify(data,null,1));
+}
+let pendingRestore=null;
+function readBackup(file){
+ if(!file)return;const fr=new FileReader();
+ fr.onload=()=>{
+  try{
+   const d=JSON.parse(String(fr.result));
+   if(!d||d.app!=='workout-log'||!Array.isArray(d.days)||!Array.isArray(d.sessions))throw 0;
+   const days=d.days.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('d_')&&Array.isArray(x.ex)).map(x=>({id:x.id,name:String(x.name||'Day'),order:+x.order||0,ex:x.ex.filter(e=>e&&typeof e==='object').map(e=>({name:String(e.name||''),sets:+e.sets||0,reps:+e.reps||0,w:+e.w||0,rest:+e.rest||0}))}));
+   const sessions=d.sessions.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('s_')&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Array.isArray(x.ex)).map(x=>({id:x.id,date:x.date,dayId:String(x.dayId||''),dayName:String(x.dayName||''),start:+x.start||0,end:+x.end||0,notes:String(x.notes||''),ex:x.ex.filter(e=>e&&Array.isArray(e.sets)).map(e=>({name:String(e.name||''),rest:+e.rest||0,sets:e.sets.map(z=>({w:+z.w||0,r:+z.r||0,done:!!z.done}))}))}));
+   pendingRestore={days,sessions,settings:d.settings&&typeof d.settings==='object'?d.settings:null,exported:String(d.exported||'').slice(0,10)};
+  }catch(e){pendingRestore=null;toast('That file is not a Workout log backup.')}
+  render();
+ };
+ fr.readAsText(file);
+}
+function doRestore(){
+ if(!pendingRestore||!canWrite())return;const P=pendingRestore;pendingRestore=null;
+ materialize();
+ const keepD=new Set(P.days.map(d=>d.id)),keepS=new Set(P.sessions.map(x=>x.id));
+ S.days.filter(d=>!keepD.has(d.id)).forEach(d=>del('m',d.id));S.sessions.filter(x=>!keepS.has(x.id)).forEach(x=>del('s',x.id));
+ S.days=P.days.sort((a,b)=>a.order-b.order);S.sessions=P.sessions;
+ if(P.settings){const st=P.settings;S.settings={...S.settings,unit:st.unit==='lb'?'lb':'kg',rest:+st.rest||S.settings.rest,ai:st.ai&&typeof st.ai==='object'?st.ai:S.settings.ai,aiLib:Array.isArray(st.aiLib)?st.aiLib.slice(-200):S.settings.aiLib,started:true}}
+ S.days.forEach(d=>put('m',d.id,d));S.sessions.forEach(x=>put('s',x.id,x));put('m','settings',S.settings);
+ render();toast(`Restored ${S.days.length} day${S.days.length===1?'':'s'} and ${S.sessions.length} workout${S.sessions.length===1?'':'s'}.`);
+}
+function exportPanel(){
+ const P=pendingRestore;
+ return`<section class="ai"><h3>Save and back up</h3><p class="mut small" style="margin:4px 0 12px">Files go to your phone's Files app or your computer's Downloads.</p>
+ <div class="row"><button class="btn dark" data-a="xPdf">Plan as PDF</button><button class="btn dark" data-a="xCsv">History as spreadsheet (CSV)</button><button class="btn dark" data-a="xBak">Full backup</button>
+ <label class="btn" for="restoreFile" style="display:inline-flex;align-items:center">Restore from backup</label><input id="restoreFile" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></div>
+ ${P?`<div class="note" style="margin:14px 0 0"><p style="margin:0 0 10px">Backup${P.exported?' from '+esc(P.exported):''}: <b>${P.days.length} day${P.days.length===1?'':'s'}</b> and <b>${P.sessions.length} workout${P.sessions.length===1?'':'s'}</b>. Restoring replaces your current plan and history.</p><div class="row"><button class="btn pri" data-a="xRestore">Replace with this backup</button><button class="btn" data-a="xCancel">Cancel</button></div></div>`:''}
+ </section>`;
+}
 
 /* ---------- exercise suggestions ---------- */
 const LIB=`Bench press|Chest|barbell flat|Chest/Front delts+Triceps

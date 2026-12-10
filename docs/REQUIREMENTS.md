@@ -112,3 +112,13 @@ This file collects the owner's requests. Each new request is added here, then bu
 | R13.1 | Long names (e.g. "Overhead cable triceps extension") were cut off in the plan's exercise box on a phone | Fixed: on phones the name gets the whole row; ↑ ↓ × sit beside the numbers |
 | R13.2 | Same on the workout sheet | Fixed: "Remove exercise" moved to the bottom of each exercise so the name has the full width |
 | R13.3 | Number boxes must still fit values like 150 and 112,5 on narrow phones | Done (checked at 360 and 390 px wide) |
+
+## R14: Save and back up (2026-12-10)
+
+Claude's own Export / Print menu opened a PDF on iPhone and closed it without saving. That menu is part of Claude, not the app, so the app now saves its own files.
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R14.1 | Save the plan as a PDF: days, exercises, sets, reps, weight, rest, muscles per day, weekly sets per muscle group, AI review | Done ("Plan as PDF" on History, "Save as PDF" on Plan) |
+| R14.2 | Save the history as a spreadsheet: one row per set with date, day, exercise, weight, reps, volume, notes | Done (CSV; opens in Excel, Numbers, Google Sheets) |
+| R14.3 | Full backup of plan, history and settings, and restore from it | Done ("Full backup" and "Restore from backup"; restore asks for confirmation and replaces current data) |

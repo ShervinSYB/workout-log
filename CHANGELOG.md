@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0 (2026-12-10)
+- Save the plan as a PDF, the history as a CSV spreadsheet, and everything as a backup file.
+- Restore from a backup file (asks before replacing current data).
+
 ## 1.5.3 (2026-12-10)
 - Long exercise names fit: on phones the name takes the whole row in the plan, and "Remove exercise" moved to the bottom of each exercise in a workout.
 

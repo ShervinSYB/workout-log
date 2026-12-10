@@ -16,6 +16,7 @@ The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaS
 - **History:** every workout with its date, duration, sets and volume. Workouts can be edited or deleted, and a delete can be undone.
 - **Progress:** a chart per exercise of estimated 1RM (Epley), top set, volume or reps, and a table of personal records.
 - **Exercise suggestions:** type a name, a muscle ("upper chest"), equipment ("cable") or a Persian word ("سیم کش") and pick from the list, or keep typing your own name.
+- **Save and back up:** plan as PDF, history as CSV spreadsheet, full backup file, and restore from backup (History screen).
 - **Units:** switch between kg and lb at any time. Weights are stored in kg.
 - **First run:** example data (a Push/Pull/Legs plan and four weeks of sessions) shows how the app works. Choose "Use this plan" or "Start blank".
 
