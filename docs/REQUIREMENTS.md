@@ -63,3 +63,13 @@ This file collects the owner's requests. Each new request is added here, then bu
 | R7.1 | Explain the outlined square in the 16-week grid (it is today) | Done: all seven days labelled, legend says "Outlined: today" |
 | R7.2 | Show "no weight set" instead of "BW" when an exercise has no weight; keep "BW" for real bodyweight exercises (pull-up, dip, push-up, plank…) | Done |
 | R7.3 | The three figures on the Train screen should not wrap awkwardly on a phone | Done: always three columns, shorter labels |
+
+## R8: Muscles each plan trains (2026-12-10)
+
+> "Based on the exercises and AI, the app should say which muscles each plan is attacking."
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R8.1 | Each plan day shows the muscles it trains, with sets per muscle (main muscles highlighted, secondary muscles count as half a set) | Done (Plan and Train screens) |
+| R8.2 | The whole plan shows weekly sets for 10 muscle groups, with the usual 10–20 sets range shaded, and names groups that are missing or low | Done |
+| R8.3 | An AI review (Claude) works out muscles for exercises the library doesn't know, describes each day, and gives 3–5 suggestions | Done (on a button; saved with the plan) |

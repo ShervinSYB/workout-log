@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workout log</title>
-<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
+<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. It shows which muscles each day and the whole week train, with sets per muscle and an optional AI review of the plan. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -120,6 +120,20 @@ textarea{min-height:80px;resize:vertical}
 .tbl td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line)}
 .tbl th.num{text-align:right}
 .empty{padding:40px 0;color:var(--mut)}
+.mus{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.mc{font-size:14px;border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--red) 16%,var(--bg));white-space:nowrap}
+.mc b{font-weight:600}
+.mc.s{background:var(--bg);border:1px solid var(--line);color:var(--mut)}
+.mc.u{white-space:normal;background:color-mix(in srgb,var(--yel) 25%,var(--bg))}
+.ai{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 24px}
+.ai ul{margin:10px 0;padding-left:20px}
+.ai li{margin:4px 0}
+.wkv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:15px}
+.wkv .tr{position:relative;height:14px;background:var(--bg);border-radius:4px;overflow:hidden}
+.wkv .zone{position:absolute;top:0;bottom:0;left:40%;width:40%;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.wkv .fill{position:absolute;top:0;bottom:0;left:0;background:var(--red);border-radius:4px}
+.wkv .fill.low{background:var(--blue)}
+.wkv .fill.high{background:var(--yel)}
 #ac{position:absolute;z-index:30;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003;overflow-y:auto;padding:4px;-webkit-overflow-scrolling:touch}
 #ac[hidden]{display:none}
 #ac button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px 12px;min-height:44px;font:16px Barlow,sans-serif;color:var(--ink);cursor:pointer}
@@ -348,6 +362,7 @@ function vLog(){
  <span></span><span class="mut small">Last 16 weeks, one column per week. Red: trained. Yellow: set a record. Outlined: today.</span></div>
  <div class="row" style="margin-bottom:12px"><h3>Start a workout</h3></div>
  <div class="grid">${S.days.map(d=>`<div class="card"><div class="row"><h3>${esc(d.name)}</h3>${d.id===nextId?'<span class="tag" style="margin:0">Up next</span>':''}<span class="sp mut small">${lastDay(d.id)}</span></div>
+ ${musChips(d,5)}
  <ul>${d.ex.map(e=>`<li><span>${esc(e.name)}</span><span class="nw mut">${+e.sets||0} × ${+e.reps||0} · ${fwu(e.w,e.name,'no weight set')}</span></li>`).join('')||'<li class="mut">No exercises yet</li>'}</ul>
  <button class="btn ${d.id===nextId?'pri':'dark'}" data-a="start" data-d="${esc(d.id)}">Start ${esc(d.name)}</button></div>`).join('')}
  <div class="card"><h3>Empty workout</h3><p class="mut">Add exercises as you go.</p><button class="btn" data-a="start" data-d="">Start empty</button>${S.days.length?'':' <a class="btn" href="#plan" style="display:inline-flex;align-items:center;text-decoration:none">Write a plan</a>'}</div></div>`;
@@ -374,9 +389,11 @@ function vSession(){
 function vPlan(){
  return`<div class="row" style="margin-bottom:6px"><h2>Your plan</h2><button class="btn dark sp" data-a="dayAdd">+ Add day</button></div>
  <p class="mut" style="margin:0 0 20px">Write each training day and its exercises. Targets fill in the workout sheet; weight goes up automatically once you hit every rep.</p>
+ ${weekView()}
  ${S.days.length?'':'<p class="empty">No training days yet. Add one, for example "Upper body" or "Monday".</p>'}
  ${S.days.map((d,di)=>`<section class="day card"><div class="dh"><input id="pn-${esc(d.id)}" data-in="pn" data-d="${esc(d.id)}" value="${esc(d.name)}" aria-label="Day name">
  <span class="row sp"><button class="btn ghost" data-a="dayMv" data-d="${esc(d.id)}" data-v="-1" ${di?'':'disabled'} aria-label="Move up">Move up</button><button class="btn ghost" data-a="dayMv" data-d="${esc(d.id)}" data-v="1" ${di<S.days.length-1?'':'disabled'} aria-label="Move down">Move down</button><button class="btn ghost" data-a="dayDel" data-d="${esc(d.id)}">Delete day</button></span></div>
+ ${musChips(d)}
  <div class="pr hd"><span class="h-nm">Exercise</span><span>Sets</span><span>Reps</span><span>${U()}</span><span>Rest s</span><span></span></div>
  ${d.ex.map((e,i)=>`<div class="pr"><input class="nm" id="pf-${esc(d.id)}-${i}-name" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="name" value="${esc(e.name)}" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Exercise or muscle, e.g. upper chest" aria-label="Exercise name">
  ${['sets','reps','w','rest'].map(f=>`<input id="pf-${esc(d.id)}-${i}-${f}" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="${f}" type="${f==='w'?'text':'number'}" inputmode="${f==='w'?'decimal':'numeric'}" autocomplete="off" min="0" value="${f==='w'?fw(e.w):esc(e[f])}" aria-label="${f==='w'?'Weight':f}">`).join('')}
@@ -494,7 +511,8 @@ const A={
  rowDel(b){if(!planEdit())return;const d=dayOf(b),i=+b.dataset.i,e=d.ex.splice(i,1)[0];saveDay(d);render();toast(`Removed ${e.name||'exercise'}.`,()=>{d.ex.splice(i,0,e);saveDay(d);render()})},
  sEdit(b){const s=S.sessions.find(x=>x.id===b.dataset.id);if(!s)return;S.draft={...JSON.parse(JSON.stringify(s)),edit:true};S.draft.ex.forEach(e=>e.target=e.sets[0]&&e.sets[0].r);saveDraft();location.hash='#log';render();window.scrollTo(0,0)},
  sDel(b){if(!armed(b)||!canWrite())return;materialize();const i=S.sessions.findIndex(x=>x.id===b.dataset.id);if(i<0)return;const s=S.sessions.splice(i,1)[0];del('s',s.id);render();toast(`Deleted workout from ${fd(s.date)}.`,()=>{S.sessions.push(s);put('s',s.id,s);render()})},
- metric(b){S.metric=b.dataset.m;render()}
+ metric(b){S.metric=b.dataset.m;render()},
+ aiRun(){aiRun()}
 };
 const IN={
  w(t){const x=S.draft.ex[+t.dataset.e].sets[+t.dataset.s];x.w=fromU(num(t.value));saveDraft();tick()},
@@ -503,7 +521,7 @@ const IN={
  notes(t){S.draft.notes=t.value;saveDraft()},
  date(t){S.draft.date=t.value||today();saveDraft()},
  pn(t){if(!planEdit())return;const d=dayOf(t);d.name=t.value;saveDay(d)},
- pf(t){if(!planEdit())return;const d=dayOf(t),e=d.ex[+t.dataset.i],f=t.dataset.f;e[f]=f==='name'?t.value:f==='w'?fromU(num(t.value)):Math.max(0,Math.round(+t.value||0));saveDay(d)},
+ pf(t){if(!planEdit())return;needR=true;const d=dayOf(t),e=d.ex[+t.dataset.i],f=t.dataset.f;e[f]=f==='name'?t.value:f==='w'?fromU(num(t.value)):Math.max(0,Math.round(+t.value||0));saveDay(d)},
  defRest(t){if(!planEdit())return;S.settings.rest=Math.max(0,Math.round(+t.value||0));clearTimeout(IN.rt);IN.rt=setTimeout(()=>put('m','settings',S.settings),500)},
  pEx(t){S.pEx=t.value;render()},
  newEx(t){S.newEx=t.value}
@@ -515,95 +533,165 @@ window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
 
 /* ---------- exercise suggestions ---------- */
-const LIB=`Bench press|Chest|barbell flat
-Incline barbell press|Upper chest|barbell
-Incline dumbbell press|Upper chest|dumbbell
-Incline dumbbell fly|Upper chest|dumbbell flye
-Low-to-high cable fly|Upper chest|cable crossover flye
-Incline machine press|Upper chest|machine
-Incline Smith machine press|Upper chest|smith machine
-Dumbbell bench press|Chest|dumbbell flat
-Dumbbell fly|Chest|dumbbell flat flye
-Cable crossover|Chest|cable fly flye
-Pec deck|Chest|machine fly butterfly
-Chest press machine|Chest|machine
-Decline bench press|Lower chest|barbell
-High-to-low cable fly|Lower chest|cable crossover flye
-Chest dip|Lower chest|bodyweight dips
-Push-up|Chest|bodyweight pushup
-Deadlift|Back|hamstrings glutes barbell
-Pull-up|Back|lats bodyweight pullup
-Chin-up|Back|lats biceps bodyweight chinup
-Lat pulldown|Back|lats cable
-Close-grip lat pulldown|Back|lats cable
-Straight-arm cable pulldown|Back|lats cable
-Barbell row|Back|barbell bent over
-Dumbbell row|Back|dumbbell one arm
-Seated cable row|Back|cable
-T-bar row|Back|barbell
-Chest-supported row|Back|machine
-Rack pull|Back|traps barbell
-Back extension|Lower back|hyperextension
-Face pull|Rear delts|shoulders cable rope
-Overhead press|Shoulders|barbell military
-Seated dumbbell shoulder press|Shoulders|dumbbell
-Arnold press|Shoulders|dumbbell
-Machine shoulder press|Shoulders|machine
-Lateral raise|Side delts|shoulders dumbbell
-Cable lateral raise|Side delts|shoulders cable
-Front raise|Front delts|shoulders dumbbell
-Rear delt fly|Rear delts|shoulders dumbbell
-Reverse pec deck|Rear delts|shoulders machine
-Upright row|Shoulders|traps barbell
-Barbell shrug|Traps|barbell
-Dumbbell shrug|Traps|dumbbell
-Barbell curl|Biceps|arms barbell
-EZ-bar curl|Biceps|arms
-Dumbbell curl|Biceps|arms dumbbell
-Hammer curl|Biceps|forearms arms dumbbell
-Incline dumbbell curl|Biceps|arms dumbbell
-Preacher curl|Biceps|arms machine
-Cable curl|Biceps|arms cable
-Concentration curl|Biceps|arms dumbbell
-Triceps pushdown|Triceps|arms cable
-Rope triceps pushdown|Triceps|arms cable
-Overhead cable triceps extension|Triceps|arms cable
-Skull crusher|Triceps|arms barbell lying extension
-Close-grip bench press|Triceps|chest arms barbell
-Triceps dip|Triceps|arms bodyweight dips
-Dumbbell overhead triceps extension|Triceps|arms dumbbell
-Triceps kickback|Triceps|arms dumbbell cable
-Back squat|Quads|legs glutes barbell
-Front squat|Quads|legs barbell
-Leg press|Quads|legs glutes machine
-Hack squat|Quads|legs machine
-Bulgarian split squat|Quads|legs glutes dumbbell
-Walking lunge|Quads|legs glutes dumbbell
-Leg extension|Quads|legs machine
-Goblet squat|Quads|legs dumbbell
-Romanian deadlift|Hamstrings|legs glutes barbell
-Lying leg curl|Hamstrings|legs machine
-Seated leg curl|Hamstrings|legs machine
-Hip thrust|Glutes|legs barbell
-Glute bridge|Glutes|legs
-Cable glute kickback|Glutes|legs cable
-Hip abduction machine|Glutes|legs machine
-Calf raise|Calves|legs machine
-Standing calf raise|Calves|legs machine
-Seated calf raise|Calves|legs machine
-Plank|Abs|core
-Hanging leg raise|Abs|core
-Cable crunch|Abs|core cable
-Ab wheel rollout|Abs|core
-Crunch|Abs|core
-Russian twist|Abs|obliques core
-Treadmill|Cardio|running
-Rowing machine|Cardio|machine
-Stationary bike|Cardio|cycling machine`.split('\n').map(l=>{const[name,label,tags]=l.split('|');return{name,label,tags}});
+const LIB=`Bench press|Chest|barbell flat|Chest/Front delts+Triceps
+Incline barbell press|Upper chest|barbell|Upper chest/Front delts+Triceps
+Incline dumbbell press|Upper chest|dumbbell|Upper chest/Front delts+Triceps
+Incline dumbbell fly|Upper chest|dumbbell flye|Upper chest/Front delts
+Low-to-high cable fly|Upper chest|cable crossover flye|Upper chest/Front delts
+Incline machine press|Upper chest|machine|Upper chest/Front delts+Triceps
+Incline Smith machine press|Upper chest|smith machine|Upper chest/Front delts+Triceps
+Dumbbell bench press|Chest|dumbbell flat|Chest/Front delts+Triceps
+Dumbbell fly|Chest|dumbbell flat flye|Chest/Front delts
+Cable crossover|Chest|cable fly flye|Chest/Front delts
+Pec deck|Chest|machine fly butterfly|Chest/Front delts
+Chest press machine|Chest|machine|Chest/Front delts+Triceps
+Decline bench press|Lower chest|barbell|Chest/Triceps+Front delts
+High-to-low cable fly|Lower chest|cable crossover flye|Chest/Front delts
+Chest dip|Lower chest|bodyweight dips|Chest+Triceps/Front delts
+Push-up|Chest|bodyweight pushup|Chest/Triceps+Front delts+Abs
+Deadlift|Back|hamstrings glutes barbell|Hamstrings+Glutes+Lower back/Traps+Upper back+Quads+Forearms
+Pull-up|Back|lats bodyweight pullup|Lats/Biceps+Upper back+Forearms
+Chin-up|Back|lats biceps bodyweight chinup|Lats+Biceps/Upper back
+Lat pulldown|Back|lats cable|Lats/Biceps+Upper back
+Close-grip lat pulldown|Back|lats cable|Lats/Biceps+Upper back
+Straight-arm cable pulldown|Back|lats cable|Lats/Triceps
+Barbell row|Back|barbell bent over|Upper back+Lats/Biceps+Rear delts+Lower back
+Dumbbell row|Back|dumbbell one arm|Lats+Upper back/Biceps+Rear delts
+Seated cable row|Back|cable|Upper back+Lats/Biceps+Rear delts
+T-bar row|Back|barbell|Upper back+Lats/Biceps+Rear delts+Lower back
+Chest-supported row|Back|machine|Upper back+Lats/Biceps+Rear delts
+Rack pull|Back|traps barbell|Traps+Upper back+Lower back/Glutes+Forearms
+Back extension|Lower back|hyperextension|Lower back/Glutes+Hamstrings
+Face pull|Rear delts|shoulders cable rope|Rear delts+Upper back/Traps
+Overhead press|Shoulders|barbell military|Front delts/Side delts+Triceps+Upper chest
+Seated dumbbell shoulder press|Shoulders|dumbbell|Front delts/Side delts+Triceps
+Arnold press|Shoulders|dumbbell|Front delts+Side delts/Triceps
+Machine shoulder press|Shoulders|machine|Front delts/Side delts+Triceps
+Lateral raise|Side delts|shoulders dumbbell|Side delts/Traps
+Cable lateral raise|Side delts|shoulders cable|Side delts/Traps
+Front raise|Front delts|shoulders dumbbell|Front delts/Upper chest
+Rear delt fly|Rear delts|shoulders dumbbell|Rear delts/Upper back
+Reverse pec deck|Rear delts|shoulders machine|Rear delts/Upper back
+Upright row|Shoulders|traps barbell|Side delts+Traps/Biceps
+Barbell shrug|Traps|barbell|Traps/Forearms
+Dumbbell shrug|Traps|dumbbell|Traps/Forearms
+Barbell curl|Biceps|arms barbell|Biceps/Forearms
+EZ-bar curl|Biceps|arms|Biceps/Forearms
+Dumbbell curl|Biceps|arms dumbbell|Biceps/Forearms
+Biceps curl|Biceps|arms dumbbell|Biceps/Forearms
+Hammer curl|Biceps|forearms arms dumbbell|Biceps+Forearms/
+Incline dumbbell curl|Biceps|arms dumbbell|Biceps/
+Preacher curl|Biceps|arms machine|Biceps/
+Cable curl|Biceps|arms cable|Biceps/Forearms
+Concentration curl|Biceps|arms dumbbell|Biceps/
+Triceps pushdown|Triceps|arms cable|Triceps/
+Rope triceps pushdown|Triceps|arms cable|Triceps/
+Overhead cable triceps extension|Triceps|arms cable|Triceps/
+Skull crusher|Triceps|arms barbell lying extension|Triceps/
+Close-grip bench press|Triceps|chest arms barbell|Triceps+Chest/Front delts
+Triceps dip|Triceps|arms bodyweight dips|Triceps/Chest+Front delts
+Dumbbell overhead triceps extension|Triceps|arms dumbbell|Triceps/
+Triceps kickback|Triceps|arms dumbbell cable|Triceps/
+Back squat|Quads|legs glutes barbell|Quads+Glutes/Adductors+Lower back+Hamstrings
+Front squat|Quads|legs barbell|Quads/Glutes+Abs+Upper back
+Leg press|Quads|legs glutes machine|Quads+Glutes/Adductors+Hamstrings
+Hack squat|Quads|legs machine|Quads/Glutes
+Bulgarian split squat|Quads|legs glutes dumbbell|Quads+Glutes/Adductors+Hamstrings
+Walking lunge|Quads|legs glutes dumbbell|Quads+Glutes/Hamstrings+Adductors
+Leg extension|Quads|legs machine|Quads/
+Goblet squat|Quads|legs dumbbell|Quads+Glutes/Abs+Adductors
+Romanian deadlift|Hamstrings|legs glutes barbell|Hamstrings+Glutes/Lower back+Forearms
+Lying leg curl|Hamstrings|legs machine|Hamstrings/Calves
+Seated leg curl|Hamstrings|legs machine|Hamstrings/
+Hip thrust|Glutes|legs barbell|Glutes/Hamstrings
+Glute bridge|Glutes|legs|Glutes/Hamstrings
+Cable glute kickback|Glutes|legs cable|Glutes/Hamstrings
+Hip abduction machine|Glutes|legs machine|Glutes/
+Calf raise|Calves|legs machine|Calves/
+Standing calf raise|Calves|legs machine|Calves/
+Seated calf raise|Calves|legs machine|Calves/
+Plank|Abs|core|Abs/Obliques
+Hanging leg raise|Abs|core|Abs/Forearms
+Cable crunch|Abs|core cable|Abs/
+Ab wheel rollout|Abs|core|Abs/Lats
+Crunch|Abs|core|Abs/
+Russian twist|Abs|obliques core|Obliques/Abs
+Treadmill|Cardio|running|/
+Rowing machine|Cardio|machine|/
+Stationary bike|Cardio|cycling machine|/`.split('\n').map(l=>{const[name,label,tags,mu]=l.split('|');const[pp,ss]=mu.split('/');return{name,label,tags,p:pp?pp.split('+'):[],s:ss?ss.split('+'):[]}});
 const FA={chest:'سینه',upper:'بالاسینه بالا',lower:'زیرسینه پایین',back:'پشت',lats:'زیربغل',shoulders:'سرشانه شانه',delts:'سرشانه',biceps:'جلوبازو جلو بازو',triceps:'پشت‌بازو پشت بازو',arms:'بازو',forearms:'ساعد',quads:'جلوپا جلو پا',hamstrings:'پشت‌پا پشت پا',glutes:'باسن',calves:'ساق',abs:'شکم',core:'شکم',obliques:'پهلو',traps:'کول ذوزنقه',legs:'پا',cable:'سیم‌کش سیمکش سیم کش',dumbbell:'دمبل db',barbell:'هالتر bb',machine:'دستگاه',smith:'اسمیت',bodyweight:'وزن‌بدن',cardio:'هوازی',running:'دویدن',dips:'دیپ',fly:'قفسه',flye:'قفسه',press:'پرس',row:'زیربغل',curl:'جلوبازو',squat:'اسکات',deadlift:'ددلیفت',lunge:'لانج',crossover:'کراس'};
 const norm=v=>String(v||'').toLowerCase().replace(/[‌\-–_(),.]/g,' ').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').trim();
 const words=t=>{const b=norm(t).split(' ');return norm(b.concat(b.map(w=>FA[w]||'')).join(' ')).split(' ')};
 LIB.forEach(x=>{x.n=norm(x.name);x.w=words(x.name+' '+x.label+' '+x.tags)});
+/* ---------- muscles ---------- */
+const MLIST=['Chest','Upper chest','Front delts','Side delts','Rear delts','Lats','Upper back','Traps','Lower back','Biceps','Triceps','Forearms','Abs','Obliques','Quads','Hamstrings','Glutes','Adductors','Calves'];
+const GROUPS=[['Chest',['Chest','Upper chest']],['Back',['Lats','Upper back']],['Shoulders',['Front delts','Side delts','Rear delts']],['Biceps',['Biceps']],['Triceps',['Triceps']],['Quads',['Quads']],['Hamstrings',['Hamstrings']],['Glutes',['Glutes']],['Calves',['Calves']],['Abs',['Abs','Obliques']]];
+const CARDIO=new Set(['treadmill','rowing machine','stationary bike']);
+function musOf(name){
+ const n=norm(name);if(!n)return null;
+ const L=LIB.find(x=>x.n===n);if(L)return L;
+ const a=S.settings.ai&&S.settings.ai.map&&S.settings.ai.map[n];return a?{p:a.p||[],s:a.s||[],ai:1}:null;
+}
+function dayMus(d){
+ const m={},g={},unknown=[];
+ for(const e of d.ex){
+  if(!norm(e.name))continue;const x=musOf(e.name),k=+e.sets||0;
+  if(!x){unknown.push(e.name);continue}
+  for(const mu of x.p)m[mu]=(m[mu]||0)+k;for(const mu of x.s)m[mu]=(m[mu]||0)+k/2;
+  for(const[G,mem]of GROUPS){const w=Math.max(0,...mem.map(mu=>x.p.includes(mu)?1:x.s.includes(mu)?.5:0));if(w)g[G]=(g[G]||0)+w*k}
+ }
+ return{m,g,unknown};
+}
+const nf=v=>String(Math.round(v*2)/2).replace('.',DEC);
+function musChips(d,max){
+ const{m,unknown}=dayMus(d),prim=new Set(d.ex.flatMap(e=>{const x=musOf(e.name);return x?x.p:[]}));
+ const list=Object.entries(m).filter(([,v])=>v>=1).sort((a,b)=>(prim.has(b[0])-prim.has(a[0]))||b[1]-a[1]).slice(0,max||99);
+ if(!list.length&&!unknown.length)return'';
+ return`<div class="mus">${list.map(([k,v])=>`<span class="mc ${prim.has(k)?'':'s'}">${esc(k)} <b>${nf(v)}</b></span>`).join('')}${unknown.length?`<span class="mc u">Not recognised: ${esc(unknown.join(', '))}</span>`:''}</div>`;
+}
+const planHash=()=>JSON.stringify(S.days.map(d=>[d.name,d.ex.map(e=>[norm(e.name),+e.sets||0,+e.reps||0])]));
+function weekView(){
+ if(!S.days.some(d=>d.ex.some(e=>norm(e.name))))return'';
+ const tot={};S.days.forEach(d=>{const{g}=dayMus(d);for(const k in g)tot[k]=(tot[k]||0)+g[k]});
+ const none=GROUPS.map(x=>x[0]).filter(k=>!tot[k]),low=GROUPS.map(x=>x[0]).filter(k=>tot[k]&&tot[k]<10);
+ const unknown=[...new Set(S.days.flatMap(d=>dayMus(d).unknown))];
+ const A=S.settings.ai,stale=A&&A.hash!==planHash();
+ return`<section class="ai"><h3>What your plan trains each week</h3>
+ <p class="mut small" style="margin:4px 0 14px">${GROUPS.length-none.length} of ${GROUPS.length} muscle groups trained${none.length?`. Not trained: <b>${esc(none.join(', '))}</b>`:''}${low.length?`. Below 10 sets: ${esc(low.join(', '))}`:''}. Sets per week, counting each day once; secondary muscles count as half a set. Many lifters aim for about 10 to 20 hard sets per muscle a week (shaded).</p>
+ <div class="wkv">${GROUPS.map(([k])=>{const v=tot[k]||0,c=v===0?'':v<10?'low':v>20?'high':'ok';return`<span>${k}</span><span class="tr"><span class="zone"></span><span class="fill ${c}" style="width:${Math.min(100,v/25*100)}%"></span></span><span class="num nw">${v?nf(v)+' sets':'none'}</span>`}).join('')}</div>
+ <div class="row" style="margin-top:18px"><h3>AI review</h3><button class="btn dark sp" data-a="aiRun" ${S.aiBusy?'disabled':''}>${S.aiBusy?'Claude is reading your plan…':A?'Check again with AI':'Check my plan with AI'}</button></div>
+ ${unknown.length?`<p class="small" style="margin:8px 0 0">The library doesn't know <b>${esc(unknown.join(', '))}</b>. Press the AI button to work out which muscles they train.</p>`:''}
+ ${S.aiErr?`<p class="small" style="color:var(--red);margin:8px 0 0">${esc(S.aiErr)}</p>`:''}
+ ${A&&A.feedback?`${stale?'<p class="mut small" style="margin:8px 0 0">Your plan has changed since this review.</p>':''}
+ ${A.days?`<ul>${Object.entries(A.days).map(([k,v])=>`<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('')}</ul>`:''}
+ <ul>${A.feedback.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><p class="mut small" style="margin:0">AI suggestions from Claude, ${new Date(A.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})}. A guide, not medical advice.</p>`:''}
+ </section>`;
+}
+async function aiRun(){
+ if(S.aiBusy)return;S.aiBusy=true;S.aiErr='';render();
+ try{
+  const smp=window.claude&&window.claude.use?await window.claude.use('sample'):null;
+  if(!smp)throw{message:'AI isn\'t available in this view. Open the app inside Claude to use it.'};
+  const plan=S.days.map(d=>({day:d.name,exercises:d.ex.filter(e=>norm(e.name)).map(e=>({name:e.name,sets:+e.sets||0,reps:+e.reps||0}))}));
+  const prompt=`You are an experienced strength coach. Analyse this gym plan. Each day is trained once a week.
+Allowed muscle names: ${MLIST.join(', ')}.
+Plan as JSON: ${JSON.stringify(plan)}
+Reply with JSON only, in this shape:
+{"exercises":{"<exercise name exactly as given>":{"primary":["muscle"],"secondary":["muscle"]}},"days":{"<day name exactly as given>":"one short sentence on which muscles this day hits"},"feedback":["3 to 5 specific, practical suggestions about balance, missing or overworked muscles, weekly volume or exercise order, each under 25 words"]}
+Use only the allowed muscle names. Include every exercise and every day. Write in plain English.`;
+  let v;
+  if(typeof smp.json==='function')v=await smp.json(prompt,{modelTier:'default'});
+  else{const r=await smp(prompt,{modelTier:'default'});const t=String(r.text||'');v=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+  if(!v||typeof v!=='object')throw{message:'The AI answer could not be read. Try again.'};
+  const ok=a=>Array.isArray(a)?a.filter(m=>MLIST.includes(m)):[];
+  const map={};for(const[k,x]of Object.entries(v.exercises||{})){if(x&&typeof x==='object')map[norm(k)]={p:ok(x.primary),s:ok(x.secondary)}}
+  const days={};for(const[k,x]of Object.entries(v.days||{}))if(typeof x==='string')days[String(k).slice(0,60)]=x.slice(0,240);
+  const feedback=(Array.isArray(v.feedback)?v.feedback:[]).filter(x=>typeof x==='string').slice(0,6).map(x=>x.slice(0,300));
+  S.settings.ai={hash:planHash(),at:Date.now(),map,days,feedback};
+  if(S.ready&&!S.sample)put('m','settings',S.settings);
+ }catch(e){S.aiErr=e&&e.code==='rate_limited'?'Too many AI requests just now. Try again in a minute.':e&&e.code==='not_granted'?'AI access was not allowed.':(e&&e.message)||'The AI check failed. Try again.'}
+ S.aiBusy=false;render();
+}
 function acSearch(q){
  const t=norm(q).split(' ').filter(Boolean),qn=norm(q);if(!t.length)return[];
  const mine=new Set(names().map(n=>n.toLowerCase()));

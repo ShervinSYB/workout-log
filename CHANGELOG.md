@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 (2026-12-10)
+- Muscle map: every library exercise has main and secondary muscles.
+- Each day shows the muscles it trains with sets per muscle; the Plan screen shows weekly sets per muscle group, with missing and low groups named.
+- "Check my plan with AI" asks Claude to map unknown exercises, describe each day and suggest improvements.
+
 ## 1.3.0 (2026-12-10)
 - 16-week grid labels every day and explains that the outlined square is today.
 - "BW" now appears only for bodyweight exercises; other exercises with no weight show "no weight set".
