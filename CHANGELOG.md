@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.1 (2026-12-10)
+- Exercises can be moved up and down during a workout; entered sets move with them, and the plan is unchanged.
+
 ## 1.9.0 (2026-12-10)
 - Body weight tracking on the Progress screen: log by date, trend chart with 7-day average, optional goal, entry list with edit/delete, latest weight on the Train screen, CSV export and included in backups.
 

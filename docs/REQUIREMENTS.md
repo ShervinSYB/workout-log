@@ -164,3 +164,9 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 | R19.6 | Quick link on the Train screen showing the latest weight | Done |
 | R19.7 | Body weight in the full backup / restore and as its own CSV | Done |
 | R19.8 | kg and lb, decimal comma or dot | Done |
+
+## R20: Reorder during a workout (2026-12-10)
+
+| ID | Request | Status |
+|----|---------|--------|
+| R20.1 | Move exercises up and down during a workout (e.g. when a machine is busy), keeping the sets already entered | Done: "↑ Up" and "↓ Down" under each exercise; only that workout changes, not the plan |
