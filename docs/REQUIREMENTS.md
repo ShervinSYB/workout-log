@@ -179,6 +179,16 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 | R21.2 | Last time's note is filled in next time for that exercise (good for setup like seat height); it can be edited or cleared | Done |
 | R21.3 | Notes show in History and in the calendar day view, and are in the CSV ("Exercise note" column) and backups | Done |
 
+## R22: Rep ranges and double progression (2026-12-10)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R22.1 | Reps in the plan can be a range: type "8,12" or "8-12" (the iPhone number keypad has a comma but no dash); a single number still works | Done |
+| R22.2 | With a range, the workout sheet suggests one more rep per set than last time, up to the top of the range | Done |
+| R22.3 | When every set reaches the top of the range, suggest adding the weight step and starting again at the bottom of the range | Done |
+| R22.4 | Weight step per exercise (blank = default), plus a default weight step for the whole plan (2.5 kg / 5 lb) | Done |
+| R22.5 | Suggestions only pre-fill the boxes; the owner can always type their own weight and reps, and what is typed is saved | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

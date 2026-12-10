@@ -139,6 +139,10 @@ hr.sep{border:0;border-top:2px solid var(--ink);margin:28px 0 24px;opacity:.15}
 .pr .x{width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;border-radius:8px}
 .pr .x:hover{color:var(--red);background:var(--bg)}
 .pr .mv{display:flex}
+.pr>input,.pr>.mv,.pr>.x{grid-row:1}
+.pr>.stp{grid-row:2}
+.stp{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:-2px 0 2px}
+.stp input{width:72px;min-height:36px;padding:4px 6px;text-align:center}
 .pr .mv .x{font-size:20px}
 .pr .mv .x:hover{color:var(--ink)}
 .pr .x:disabled{opacity:.25;cursor:default;background:none}
@@ -190,7 +194,8 @@ nav a{padding:8px 10px 10px;font-size:16px}
 .sr{grid-template-columns:1.6em minmax(0,1fr) minmax(0,1fr) 48px}
 .sr .pv{display:none}
 .sr.hd .h-pv{display:none}
-.pr{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1.2fr) 30px 30px 30px;gap:8px 5px}
+.pr{grid-template-columns:minmax(0,.75fr) minmax(0,1.05fr) minmax(0,1.1fr) minmax(0,1.1fr) 30px 30px 30px;gap:8px 5px}
+.pr>.stp{grid-row:3}
 .day.card{padding:14px 12px}
 .pr>input:not(.nm){padding:8px 2px;text-align:center;font-variant-numeric:tabular-nums}
 .pr.hd>span{text-align:center}
@@ -376,10 +381,22 @@ function startDraft(dayId,date){
  S.draft={id:uid('s_'),date:date||today(),dayId:day?day.id:'',dayName:day?day.name:'Workout',start:Date.now(),notes:'',ex:day?day.ex.map(planEx):[]};
  saveDraft();location.hash='#log';render();window.scrollTo(0,0);
 }
+const repTxt=e=>+e.repsMax>+e.reps?`${+e.reps||0}–${+e.repsMax}`:String(+e.reps||0);
+const stepOf=e=>+e.step>0?+e.step:+S.settings.step>0?+S.settings.step:inc();
 function planEx(e){
- const p=lastFor(e.name);let w=+e.w||0,up=false;
- if(p){const done=p.e.sets.filter(z=>z.done);w=Math.max(...done.map(z=>+z.w||0));if(w>0&&done.length>=e.sets&&done.every(z=>z.r>=e.reps)){w+=inc();up=true}}
- return{name:e.name,rest:e.rest||S.settings.rest,target:e.reps,up,note:p&&p.e.note?String(p.e.note):'',sets:Array.from({length:e.sets||3},()=>({w,r:e.reps||'',done:false}))};
+ const p=lastFor(e.name),lo=+e.reps||0,hi=+e.repsMax>lo?+e.repsMax:0,n=+e.sets||3,step=stepOf(e);
+ let w=+e.w||0,up=false,msg='',aim=Array(n).fill(lo||'');
+ if(p){
+  const done=p.e.sets.filter(z=>z.done);const top=Math.max(...done.map(z=>+z.w||0));w=top;
+  const atTop=done.filter(z=>(+z.w||0)===top);
+  if(hi){
+   const allTop=done.length>=n&&done.every(z=>z.r>=hi);
+   if(allTop&&w>0){w+=step;up=true;aim=Array(n).fill(lo);msg=`Up ${fw(step)} ${U()}: you hit ${hi} on every set. Start again at ${lo} reps`}
+   else if(allTop){msg=`You hit ${hi} on every set: add weight or a harder variation`;aim=Array(n).fill(hi)}
+   else{aim=Array.from({length:n},(_,i)=>{const z=atTop[i];return Math.min(hi,Math.max(lo,z?(+z.r||0)+1:lo))});msg=`Aim for ${aim.join(', ')} reps (range ${lo}–${hi})`}
+  }else if(w>0&&done.length>=n&&done.every(z=>z.r>=lo)){w+=step;up=true;msg=`Up ${fw(step)} ${U()}: you hit every rep last time`}
+ }else if(hi)msg=`Range ${lo}–${hi} reps: start at ${lo}, add reps each time`;
+ return{name:e.name,rest:e.rest||S.settings.rest,target:lo,tmax:hi,up,msg,note:p&&p.e.note?String(p.e.note):'',sets:Array.from({length:n},(_,i)=>({w,r:aim[i]||lo||'',done:false}))};
 }
 
 
@@ -449,7 +466,7 @@ function vLog(){
  <div class="row" style="margin-bottom:12px"><h3>Start a workout</h3></div>
  <div class="grid">${S.days.map(d=>`<div class="card"><div class="row"><h3>${esc(d.name)}</h3>${d.id===nextId?'<span class="tag" style="margin:0">Up next</span>':''}<span class="sp mut small">${lastDay(d.id)}</span></div>
  ${musChips(d,5)}
- <ul>${d.ex.map(e=>`<li><span>${esc(e.name)}</span><span class="nw mut">${+e.sets||0} × ${+e.reps||0} · ${fwu(e.w,e.name,'no weight set')}</span></li>`).join('')||'<li class="mut">No exercises yet</li>'}</ul>
+ <ul>${d.ex.map(e=>`<li><span>${esc(e.name)}</span><span class="nw mut">${+e.sets||0} × ${repTxt(e)} · ${fwu(e.w,e.name,'no weight set')}</span></li>`).join('')||'<li class="mut">No exercises yet</li>'}</ul>
  <button class="btn ${d.id===nextId?'pri':'dark'}" data-a="start" data-d="${esc(d.id)}">Start ${esc(d.name)}</button></div>`).join('')}
  <div class="card"><h3>Empty workout</h3><p class="mut">Add exercises as you go.</p><button class="btn" data-a="start" data-d="">Start empty</button>${S.days.length?'':' <a class="btn" href="#plan" style="display:inline-flex;align-items:center;text-decoration:none">Write a plan</a>'}</div></div>`;
 }
@@ -459,7 +476,7 @@ function vSession(){
  return`<div class="bar"><b>${esc(D.dayName)}</b><span id="el" class="nw"></span><span id="sum" class="nw"></span><span class="rest" id="rest"></span></div>
  <div class="row" style="margin-bottom:16px"><label for="dDate" class="mut small">Date</label><input id="dDate" data-in="date" type="date" value="${esc(D.date)}" style="width:auto"><span class="sp mut small">Tick a set when it's done to start the rest timer.</span></div>
  ${D.ex.map((e,i)=>{const p=lastFor(e.name,D.id);return`<section class="ex"><div class="exh"><input id="en-${i}" data-in="en" data-e="${i}" value="${esc(e.name)}" aria-label="Exercise name" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false">
- <div class="hint">${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(setsText(p.e.sets,p.e.name))}`:'First time logging this exercise'}${e.up?` · <b>Up ${fw(inc())} ${U()}: you hit every rep last time</b>`:''}</div></div>
+ <div class="hint">${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(setsText(p.e.sets,p.e.name))}`:'First time logging this exercise'}${e.msg?` · <b>${esc(e.msg)}</b>`:''}</div></div>
  <div class="exn">${e.note||e.noteOpen?`<label for="exnote-${i}" class="mut small">Note</label><textarea id="exnote-${i}" data-in="exNote" data-e="${i}" rows="2" maxlength="500" placeholder="e.g. seat height 4, use the rope, left shoulder felt tight">${esc(e.note||'')}</textarea>`:`<button class="btn ghost" data-a="exNoteOpen" data-e="${i}">+ Add note</button>`}</div>
  <div class="sets"><div class="sr hd"><span>Set</span><span class="h-pv">Last</span><span>${U()}</span><span>Reps</span><span></span></div>
  ${e.sets.map((x,j)=>{const pv=p&&p.e.sets.filter(z=>z.done)[j];return`<div class="sr ${x.done?'done':''}"><span class="n">${j+1}</span><span class="pv">${pv?`${+pv.w>0?fw(pv.w):isBW(e.name)?'BW':'0'} × ${esc(pv.r)}`:'–'}</span>
@@ -474,7 +491,7 @@ function vSession(){
 
 function vPlan(){
  return`<div class="row" style="margin-bottom:6px"><h2>Your plan</h2><span class="row sp"><button class="btn" data-a="xPdf">Save as PDF</button><button class="btn dark" data-a="dayAdd">+ Add day</button></span></div>
- <p class="mut" style="margin:0 0 20px">Write each training day and its exercises. Targets fill in the workout sheet; weight goes up automatically once you hit every rep.</p>
+ <p class="mut" style="margin:0 0 20px">Write each training day and its exercises. Targets fill in the workout sheet. For a rep range, type 8,12 or 8-12 in Reps: the app adds reps each session and suggests more weight (by the weight step) once you reach the top on every set.</p>
  ${weekView()}
  ${S.days.length?'':'<p class="empty">No training days yet. Add one, for example "Upper body" or "Monday".</p>'}
  ${S.days.map((d,di)=>`<section class="day card"><div class="dh"><input id="pn-${esc(d.id)}" data-in="pn" data-d="${esc(d.id)}" value="${esc(d.name)}" aria-label="Day name">
@@ -482,10 +499,12 @@ function vPlan(){
  ${musChips(d)}
  <div class="pr hd"><span class="h-nm">Exercise</span><span>Sets</span><span>Reps</span><span>${U()}</span><span>Rest s</span><span class="h-mv"></span><span></span></div>
  ${d.ex.map((e,i)=>`<div class="pr"><input class="nm" id="pf-${esc(d.id)}-${i}-name" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="name" value="${esc(e.name)}" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Exercise or muscle, e.g. upper chest" aria-label="Exercise name">
- ${['sets','reps','w','rest'].map(f=>`<input id="pf-${esc(d.id)}-${i}-${f}" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="${f}" type="text" inputmode="${f==='w'?'decimal':'numeric'}" autocomplete="off" min="0" value="${f==='w'?fw(e.w):esc(e[f])}" aria-label="${f==='w'?'Weight':f}">`).join('')}
+ ${['sets','reps','w','rest'].map(f=>`<input id="pf-${esc(d.id)}-${i}-${f}" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="${f}" type="text" inputmode="${f==='w'||f==='reps'?'decimal':'numeric'}" autocomplete="off" min="0" value="${f==='w'?fw(e.w):f==='reps'?repTxt(e):esc(e[f])}" aria-label="${f==='w'?'Weight':f==='reps'?'Reps, or a range like 8,12':f}">`).join('')}
+ <div class="stp"><label for="pf-${esc(d.id)}-${i}-step">Weight step</label><input id="pf-${esc(d.id)}-${i}-step" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="step" type="text" inputmode="decimal" autocomplete="off" placeholder="${fw(+S.settings.step>0?S.settings.step:inc())}" value="${+e.step>0?fw(e.step):''}"><span>${U()}</span></div>
  <span class="mv"><button class="x" id="mv-${esc(d.id)}-${i}-u" data-a="rowMv" data-d="${esc(d.id)}" data-i="${i}" data-v="-1" ${i?'':'disabled'} aria-label="Move ${esc(e.name)} up">↑</button><button class="x" id="mv-${esc(d.id)}-${i}-d" data-a="rowMv" data-d="${esc(d.id)}" data-i="${i}" data-v="1" ${i<d.ex.length-1?'':'disabled'} aria-label="Move ${esc(e.name)} down">↓</button></span>
  <button class="x" data-a="rowDel" data-d="${esc(d.id)}" data-i="${i}" aria-label="Remove ${esc(e.name)}">×</button></div>`).join('')}
  <button class="btn ghost" data-a="rowAdd" data-d="${esc(d.id)}" style="margin-top:6px">+ Add exercise</button></section>`).join('')}
+ <div class="row" style="margin-bottom:10px"><label for="defStep" class="mut small">Default weight step (${U()})</label><input id="defStep" data-in="defStep" type="text" inputmode="decimal" autocomplete="off" value="${fw(+S.settings.step>0?S.settings.step:inc())}" style="width:110px"></div>
  <div class="row"><label for="defRest" class="mut small">Default rest between sets (seconds)</label><input id="defRest" data-in="defRest" type="number" min="0" value="${esc(S.settings.rest)}" style="width:110px"></div>`;
 }
 
@@ -629,9 +648,13 @@ const IN={
  notes(t){S.draft.notes=t.value;saveDraft()},
  date(t){S.draft.date=t.value||today();saveDraft()},
  pn(t){if(!planEdit())return;const d=dayOf(t);d.name=t.value;saveDay(d)},
- pf(t){if(!planEdit())return;needR=true;const d=dayOf(t),e=d.ex[+t.dataset.i],f=t.dataset.f;e[f]=f==='name'?t.value:f==='w'?fromU(num(t.value)):Math.max(0,Math.round(+t.value||0));saveDay(d)},
+ pf(t){if(!planEdit())return;needR=true;const d=dayOf(t),e=d.ex[+t.dataset.i],f=t.dataset.f;
+  if(f==='reps'){const m=String(t.value).match(/^\s*(\d+)(?:\s*[^\d\s]+\s*|\s+)?(\d+)?/);const lo=m?+m[1]:0,hi=m&&m[2]?+m[2]:0;e.reps=lo;if(hi>lo)e.repsMax=hi;else delete e.repsMax}
+  else if(f==='step'){const v=num(t.value);if(v>0)e.step=Math.round(fromU(v)*1000)/1000;else delete e.step}
+  else e[f]=f==='name'?t.value:f==='w'?fromU(num(t.value)):Math.max(0,Math.round(+t.value||0));saveDay(d)},
  defRest(t){if(!planEdit())return;S.settings.rest=Math.max(0,Math.round(+t.value||0));clearTimeout(IN.rt);IN.rt=setTimeout(()=>put('m','settings',S.settings),500)},
  pEx(t){S.pEx=t.value;render()},
+ defStep(t){if(!planEdit())return;const v=num(t.value);if(v>0)S.settings.step=Math.round(fromU(v)*1000)/1000;else delete S.settings.step;clearTimeout(IN.st);IN.st=setTimeout(()=>put('m','settings',S.settings),600)},
  bwGoal(t){if(!planEdit())return;const v=num(t.value);S.settings.bwGoal=v>0?Math.round(fromU(v)*100)/100:0;needR=true;clearTimeout(IN.gt);IN.gt=setTimeout(()=>put('m','settings',S.settings),600)},
  newEx(t){S.newEx=t.value}
 };
@@ -743,7 +766,7 @@ async function exportPdf(btn){
    doc.setFontSize(11);doc.setTextColor(20);
    for(const e of d.ex.filter(e=>norm(e.name))){
     const nm=doc.splitTextToSize(latin(e.name),col[1]-col[0]-3);need(nm.length*5+3);
-    doc.text(nm,col[0],y);doc.text(String(+e.sets||0),col[1],y);doc.text(String(+e.reps||0),col[2],y);doc.text(latin(fwu(e.w,e.name,'-')),col[3],y);doc.text((+e.rest||0)+' s',col[4],y);
+    doc.text(nm,col[0],y);doc.text(String(+e.sets||0),col[1],y);doc.text(repTxt(e).replace('–','-'),col[2],y);doc.text(latin(fwu(e.w,e.name,'-')),col[3],y);doc.text((+e.rest||0)+' s',col[4],y);
     y+=nm.length*5;doc.setDrawColor(220);doc.line(L,y-2,R,y-2);y+=3;
    }
    y+=5;
@@ -775,7 +798,7 @@ function readBackup(file){
   try{
    const d=JSON.parse(String(fr.result));
    if(!d||d.app!=='workout-log'||!Array.isArray(d.days)||!Array.isArray(d.sessions))throw 0;
-   const days=d.days.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('d_')&&Array.isArray(x.ex)).map(x=>({id:x.id,name:String(x.name||'Day'),order:+x.order||0,ex:x.ex.filter(e=>e&&typeof e==='object').map(e=>({name:String(e.name||''),sets:+e.sets||0,reps:+e.reps||0,w:+e.w||0,rest:+e.rest||0}))}));
+   const days=d.days.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('d_')&&Array.isArray(x.ex)).map(x=>({id:x.id,name:String(x.name||'Day'),order:+x.order||0,ex:x.ex.filter(e=>e&&typeof e==='object').map(e=>({name:String(e.name||''),sets:+e.sets||0,reps:+e.reps||0,w:+e.w||0,rest:+e.rest||0,...(+e.repsMax>+e.reps?{repsMax:+e.repsMax}:{}),...(+e.step>0?{step:+e.step}:{})}))}));
    const sessions=d.sessions.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('s_')&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Array.isArray(x.ex)).map(x=>({id:x.id,date:x.date,dayId:String(x.dayId||''),dayName:String(x.dayName||''),start:+x.start||0,end:+x.end||0,notes:String(x.notes||''),ex:x.ex.filter(e=>e&&Array.isArray(e.sets)).map(e=>({name:String(e.name||''),rest:+e.rest||0,...(e.note?{note:String(e.note).slice(0,500)}:{}),sets:e.sets.map(z=>({w:+z.w||0,r:+z.r||0,done:!!z.done}))}))}));
    const bw=(Array.isArray(d.bw)?d.bw:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&+x.kg>0).map(x=>({id:'b_'+x.date,date:x.date,kg:+x.kg}));
    pendingRestore={days,sessions,bw,settings:d.settings&&typeof d.settings==='object'?d.settings:null,exported:String(d.exported||'').slice(0,10)};
@@ -1079,7 +1102,7 @@ async function aiRun(){
  try{
   const smp=window.claude&&window.claude.use?await window.claude.use('sample'):null;
   if(!smp)throw{message:'AI isn\'t available in this view. Open the app inside Claude to use it.'};
-  const plan=S.days.map(d=>({day:d.name,exercises:d.ex.filter(e=>norm(e.name)).map(e=>({name:e.name,sets:+e.sets||0,reps:+e.reps||0}))}));
+  const plan=S.days.map(d=>({day:d.name,exercises:d.ex.filter(e=>norm(e.name)).map(e=>({name:e.name,sets:+e.sets||0,reps:repTxt(e).replace('–','-')}))}));
   const prompt=`You are an experienced strength coach. Analyse this gym plan. Each day is trained once a week.
 Allowed muscle names: ${MLIST.join(', ')}.
 Plan as JSON: ${JSON.stringify(plan)}

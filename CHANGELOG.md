@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0 (2026-12-10)
+- Rep ranges (e.g. 8–12) with double progression: the workout sheet suggests one more rep per set each session and more weight once every set reaches the top of the range.
+- Weight step per exercise and a default weight step.
+
 ## 1.10.0 (2026-12-10)
 - Notes per exercise during a workout; the last note is carried over next time, and notes show in History, the CSV and backups.
 
