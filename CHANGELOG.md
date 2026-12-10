@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.16.0 (2026-12-10)
+- Body map on the Plan screen: front and back drawing coloured by weekly sets per muscle, for the plan or the last 7 days; tap a muscle for details.
+
 ## 1.15.0 (2026-12-10)
 - Daily steps: quick entry on the Train screen, 30-day chart with goal line and averages on Progress, steps in the calendar day view, CSV export and backups.
 

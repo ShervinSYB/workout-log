@@ -232,6 +232,14 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R26.5 | Steps CSV export and included in the full backup / restore | Done |
 | R26.6 | Garmin Connect sync | Not possible for free (see above) |
 
+## R27: Body map of muscles (2026-12-10)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R27.1 | Front and back body drawing on the Plan screen, each muscle coloured by weekly sets: grey none, blue under 10, red 10–20, yellow over 20 | Done |
+| R27.2 | Switch between the plan ("Plan") and what was actually logged ("Last 7 days") | Done |
+| R27.3 | Tap a muscle to see its sets and which exercises train it | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

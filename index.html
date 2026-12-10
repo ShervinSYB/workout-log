@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workout log</title>
-<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. It shows which muscles each day and the whole week train, with sets per muscle and an optional AI review of the plan. It also tracks body weight and daily steps with trend charts and goals. The plan saves as a PDF, the history as a CSV spreadsheet, and everything as a backup file that can be restored. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
+<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. It shows which muscles each day and the whole week train, including a front and back body map, with sets per muscle and an optional AI review of the plan. It also tracks body weight and daily steps with trend charts and goals. The plan saves as a PDF, the history as a CSV spreadsheet, and everything as a backup file that can be restored. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -98,6 +98,12 @@ textarea{min-height:80px;resize:vertical}
 .bwlist summary{cursor:pointer;font-weight:600;padding:8px 0}
 .bwlist td{padding:2px 8px 2px 0}
 hr.sep{border:0;border-top:2px solid var(--ink);margin:28px 0 24px;opacity:.15}
+:root{--msil:light-dark(#d9d9d5,#34363b);--mnone:light-dark(#f2f2ef,#4a4c52)}
+.bmap{margin:0 0 18px}
+.bsvg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.bleg{display:grid;grid-template-columns:1fr 1fr;max-width:460px;margin:2px auto 0;text-align:center;font-size:14px;color:var(--mut)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 3px 0 8px;border:1px solid var(--line)}
+.mapi{margin:10px 0 0;font-size:15px;min-height:1.5em}
 .cald{border:1px solid var(--line);border-radius:12px;padding:6px 16px 12px;margin:-12px 0 28px}
 .cald .hs{grid-template-columns:1fr}
 .cald .hs .when{display:none}
@@ -675,6 +681,8 @@ const A={
  rowDel(b){if(!planEdit())return;const d=dayOf(b),i=+b.dataset.i,e=d.ex.splice(i,1)[0];saveDay(d);render();toast(`Removed ${e.name||'exercise'}.`,()=>{d.ex.splice(i,0,e);saveDay(d);render()})},
  sEdit(b){const s=S.sessions.find(x=>x.id===b.dataset.id);if(!s)return;S.draft={...JSON.parse(JSON.stringify(s)),edit:true};S.draft.ex.forEach(e=>{e.target=e.sets[0]&&e.sets[0].r;if(e.kind==='cardio'&&e.c)e.c.done=true});saveDraft();location.hash='#log';render();window.scrollTo(0,0)},
  sDel(b){if(!armed(b)||!canWrite())return;materialize();const i=S.sessions.findIndex(x=>x.id===b.dataset.id);if(i<0)return;const s=S.sessions.splice(i,1)[0];del('s',s.id);render();toast(`Deleted workout from ${fd(s.date)}.`,()=>{S.sessions.push(s);put('s',s.id,s);render()})},
+ musPick(b){S.musSel=S.musSel===b.dataset.m?null:b.dataset.m;render()},
+ musSrc(b){S.musSrc=b.dataset.s;render()},
  metric(b){S.metric=b.dataset.m;render()},
  xPdf(b){exportPdf(b)},
  xCsv(){exportCsv()},
@@ -1289,6 +1297,55 @@ function musChips(d,max){
  return`<div class="mus">${list.map(([k,v])=>`<span class="mc ${prim.has(k)?'':'s'}">${esc(k)} <b>${nf(v)}</b></span>`).join('')}${unknown.length?`<span class="mc u">Not recognised: ${esc(unknown.join(', '))}</span>`:''}</div>`;
 }
 const planHash=()=>JSON.stringify(S.days.map(d=>[d.name,d.ex.map(e=>[norm(e.name),+e.sets||0,+e.reps||0])]));
+
+/* ---------- body map ---------- */
+const BODY={
+ sil:'M100,56 L84,60 L70,66 C54,70 46,84 47,104 L50,150 L44,208 L50,222 L60,220 L66,152 L70,124 C72,150 73,178 75,204 L71,252 L75,318 L78,332 L75,404 L70,414 L96,414 L97,330 L99,300 L100,300 Z',
+ front:[
+  ['Traps','M93,58 L72,68 L92,70 Z'],
+  ['Side delts','M70,68 C55,71 47,84 49,102 L57,100 C57,88 61,78 70,71 Z'],
+  ['Front delts','M73,70 C64,78 59,90 59,102 L69,104 C71,92 76,82 85,73 Z'],
+  ['Upper chest','M100,72 L87,72 C78,78 73,86 72,96 L100,96 Z'],
+  ['Chest','M100,97 L72,97 C72,109 78,118 91,121 L100,121 Z'],
+  ['Biceps','M55,104 C50,118 50,134 54,148 L66,148 C68,134 68,118 65,104 Z'],
+  ['Forearms','M54,152 C48,170 46,188 47,204 L57,206 C61,188 65,170 66,152 Z'],
+  ['Abs','M100,124 L89,124 C87,150 87,175 91,197 L100,199 Z'],
+  ['Obliques','M87,124 C79,130 76,150 79,174 C82,186 86,193 89,197 C85,175 84,150 86,124 Z'],
+  ['Quads','M77,208 C70,240 72,280 79,312 L95,312 C97,280 97,242 95,214 Z'],
+  ['Adductors','M96,214 C98,240 98,270 97,298 L100,300 L100,206 Z'],
+  ['Calves','M79,334 C75,362 77,390 83,404 L94,404 C96,380 96,352 94,334 Z']],
+ back:[
+  ['Traps','M100,54 L78,70 L100,104 Z'],
+  ['Side delts','M70,68 C55,71 47,84 49,102 L57,100 C57,88 61,78 70,71 Z'],
+  ['Rear delts','M72,70 C63,78 59,90 59,101 L69,102 C71,91 75,82 80,75 Z'],
+  ['Upper back','M100,106 L80,76 C78,92 80,108 88,120 L100,124 Z'],
+  ['Lats','M79,100 C72,112 71,130 75,150 C79,168 86,180 93,186 L95,146 C89,134 85,118 82,104 Z'],
+  ['Lower back','M100,128 L95,130 L93,196 L100,198 Z'],
+  ['Triceps','M55,104 C50,118 50,134 54,148 L66,148 C68,134 68,118 65,104 Z'],
+  ['Forearms','M54,152 C48,170 46,188 47,204 L57,206 C61,188 65,170 66,152 Z'],
+  ['Glutes','M100,202 L80,206 C72,218 72,238 80,250 C88,256 96,254 100,248 Z'],
+  ['Hamstrings','M79,254 C73,278 75,300 81,316 L96,316 C98,296 98,272 96,256 Z'],
+  ['Calves','M80,334 C72,354 74,376 82,390 L94,390 C98,374 98,352 94,334 Z']]
+};
+function musWeek(src){
+ const m={},from={};const add=(mu,v,name)=>{m[mu]=(m[mu]||0)+v;(from[mu]=from[mu]||{})[name]=(from[mu][name]||0)+v};
+ if(src==='week'){const lim=ds(new Date(Date.now()-6*864e5));for(const s of S.sessions){if(s.date<lim)continue;for(const e of s.ex){if(e.kind==='cardio')continue;const x=musOf(e.name),k=e.sets.filter(z=>z.done).length;if(!x||!k)continue;x.p.forEach(mu=>add(mu,k,e.name));x.s.forEach(mu=>add(mu,k/2,e.name))}}}
+ else for(const d of S.days)for(const e of d.ex){if(!norm(e.name)||isC(e))continue;const x=musOf(e.name),k=+e.sets||0;if(!x||!k)continue;x.p.forEach(mu=>add(mu,k,e.name));x.s.forEach(mu=>add(mu,k/2,e.name))}
+ return{m,from};
+}
+const musCol=v=>!v?'var(--mnone)':v<10?'var(--blue)':v<=20?'var(--red)':'var(--yel)';
+function bodyMap(){
+ const src=S.musSrc||'plan',{m,from}=musWeek(src),sel=S.musSel;
+ const fig=(list,dx,label)=>`<g transform="translate(${dx},0)"><path d="${BODY.sil}" fill="var(--msil)"/><path d="${BODY.sil}" fill="var(--msil)" transform="translate(200,0) scale(-1,1)"/><circle cx="100" cy="32" r="19" fill="var(--msil)"/><rect x="92" y="48" width="16" height="14" fill="var(--msil)"/>
+  ${list.map(([mu,d])=>{const f=musCol(m[mu]||0),st=sel===mu?'var(--ink)':'var(--bg)',sw=sel===mu?3:1.5,t=`${mu}: ${m[mu]?nf(m[mu])+' sets':'not trained'}`;return`<g data-a="musPick" data-m="${mu}" style="cursor:pointer"><title>${t}</title><path d="${d}" fill="${f}" stroke="${st}" stroke-width="${sw}"/><path d="${d}" fill="${f}" stroke="${st}" stroke-width="${sw}" transform="translate(200,0) scale(-1,1)"/></g>`}).join('')}
+  </g>`;
+ const info=sel?(()=>{const v=m[sel]||0,f=from[sel]||{};const L=Object.entries(f).sort((a,b)=>b[1]-a[1]);return`<p class="mapi"><b>${esc(sel)}: ${v?nf(v)+' sets '+(src==='week'?'in the last 7 days':'a week'):'not trained'}</b>${L.length?` · from ${L.map(([n,k])=>`${esc(n)} ${nf(k)}`).join(', ')}`:''}</p>`})():'<p class="mapi mut">Tap a muscle to see its sets and which exercises train it.</p>';
+ return`<div class="bmap"><div class="row" style="margin-bottom:6px"><div class="seg" role="group" aria-label="Show"><button data-a="musSrc" data-s="plan" aria-pressed="${src==='plan'}">Plan</button><button data-a="musSrc" data-s="week" aria-pressed="${src==='week'}">Last 7 days</button></div></div>
+ <svg viewBox="0 0 420 424" class="bsvg" role="img" aria-label="Body map of weekly sets per muscle, front and back">${fig(BODY.front,0)}${fig(BODY.back,220)}</svg>
+ <div class="bleg"><span>Front</span><span>Back</span></div>
+ <p class="mut small" style="margin:4px 0 0"><i class="sw" style="background:var(--mnone)"></i>none <i class="sw" style="background:var(--blue)"></i>under 10 sets <i class="sw" style="background:var(--red)"></i>10–20 <i class="sw" style="background:var(--yel)"></i>over 20 · secondary muscles count half</p>
+ ${info}</div>`;
+}
 function weekView(){
  if(!S.days.some(d=>d.ex.some(e=>norm(e.name))))return'';
  const tot={};S.days.forEach(d=>{const{g}=dayMus(d);for(const k in g)tot[k]=(tot[k]||0)+g[k]});
@@ -1297,6 +1354,7 @@ function weekView(){
  const A=S.settings.ai,stale=A&&A.hash!==planHash();
  return`<section class="ai"><h3>What your plan trains each week</h3>
  <p class="mut small" style="margin:4px 0 14px">${GROUPS.length-none.length} of ${GROUPS.length} muscle groups trained${none.length?`. Not trained: <b>${esc(none.join(', '))}</b>`:''}${low.length?`. Below 10 sets: ${esc(low.join(', '))}`:''}. Sets per week, counting each day once; secondary muscles count as half a set. Many lifters aim for about 10 to 20 hard sets per muscle a week (shaded).</p>
+ ${bodyMap()}
  <div class="wkv">${GROUPS.map(([k])=>{const v=tot[k]||0,c=v===0?'':v<10?'low':v>20?'high':'ok';return`<span>${k}</span><span class="tr"><span class="zone"></span><span class="fill ${c}" style="width:${Math.min(100,v/25*100)}%"></span></span><span class="num nw">${v?nf(v)+' sets':'none'}</span>`}).join('')}</div>
  <div class="row" style="margin-top:18px"><h3>AI review</h3><button class="btn dark sp" data-a="aiRun" ${S.aiBusy?'disabled':''}>${S.aiBusy?'Claude is reading your plan…':A?'Check again with AI':'Check my plan with AI'}</button></div>
  ${unknown.length?`<p class="small" style="margin:8px 0 0">The library doesn't know <b>${esc(unknown.join(', '))}</b>. Press the AI button to work out which muscles they train.</p>`:''}
