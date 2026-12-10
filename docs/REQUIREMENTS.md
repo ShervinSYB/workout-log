@@ -48,3 +48,4 @@ This file collects the owner's requests. Each new request is added here, then bu
 |----|---------|--------|
 | R5.1 | Tapping a suggestion on iPhone did not add the exercise; the list just disappeared | Fixed: the list now reacts to the touch itself, before the keyboard closes and the page moves |
 | R5.2 | Searching a muscle (e.g. "hamstr") listed exercises that only partly train it first | Fixed: matches on the muscle rank above matches on extra keywords |
+| R5.3 | Plan exercise names and new exercises were not saved; the typed text and new rows disappeared | Fixed: data loaded from the account is read-only, so the app now edits a copy of it. Before, every edit after the first load was silently ignored |

@@ -261,7 +261,7 @@ async function connect(){
     if(any||(got.m&&got.s)){S.ready=true;clearTimeout(timer);status(S.sample?'Showing example data. Your first save replaces it.':'Saved to your account.')}
     softRender();
    };
-   const rows=snap=>snap.docs.map(x=>({...x.data(),id:x.data().id||x.id}));
+   const rows=snap=>snap.docs.map(x=>{const d=JSON.parse(JSON.stringify(x.data()||{}));d.id=d.id||x.id;return d});
    db.collection(MP).onSnapshot(snap=>{docs.m=rows(snap);if(!(snap.metadata&&snap.metadata.fromCache))got.m=true;apply()},e=>status('Could not load your plan: '+(e&&e.message||'error')));
    db.collection(SP).onSnapshot(snap=>{docs.s=rows(snap);if(!(snap.metadata&&snap.metadata.fromCache))got.s=true;apply()},e=>status('Could not load your history: '+(e&&e.message||'error')));
    return;
