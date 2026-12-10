@@ -1,0 +1,29 @@
+# Workout log
+
+A web app for writing a workout plan and logging every session: weight, reps and sets, with a rest timer, history, progress charts and personal records.
+
+The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaScript). It has no build step and no dependencies.
+
+## Features
+
+- **Plan:** training days (for example Push / Pull / Legs), each with exercises, sets, reps, target weight and rest time. Days can be added, renamed, reordered and deleted.
+- **Train:** start a day and fill in a sheet of sets.
+  - Each set shows what you did last time.
+  - Ticking a set starts a rest timer (+15 s / Skip).
+  - Suggests a weight increase (2.5 kg / 5 lb) when you hit every rep last time.
+  - Add exercises during the workout and write notes.
+  - A workout in progress is kept in the browser if the page closes.
+- **History:** every workout with its date, duration, sets and volume. Workouts can be edited or deleted, and a delete can be undone.
+- **Progress:** a chart per exercise of estimated 1RM (Epley), top set, volume or reps, and a table of personal records.
+- **Units:** switch between kg and lb at any time. Weights are stored in kg.
+- **First run:** example data (a Push/Pull/Legs plan and four weeks of sessions) shows how the app works. Choose "Use this plan" or "Start blank".
+
+## Running it
+
+- **As a Claude artifact:** data saves to the viewer's Claude account through the artifact `db` capability, which is private to each person.
+- **Anywhere else:** open `index.html` in a browser. Data is saved in that browser's `localStorage`.
+
+## Docs
+
+- [Requirements](docs/REQUIREMENTS.md): what the app must do, from the owner's requests.
+- [Changelog](CHANGELOG.md)

@@ -1,0 +1,30 @@
+# Requirements
+
+This file collects the owner's requests. Each new request is added here, then built.
+
+## R1: Original request (2026-12-10)
+
+> "I want to design a web app or application that I can write my workout plan in it and record the weight and repetition and so on."
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R1.1 | Write a workout plan: days, exercises, sets, reps, weight | Done |
+| R1.2 | Record weight and reps for each set during a workout | Done |
+| R1.3 | Keep a history of past workouts | Done |
+| R1.4 | Show progress over time and personal records | Done |
+| R1.5 | Save data so it is there next time | Done (Claude account, or browser storage) |
+| R1.6 | Work on a phone (iPhone) | Done |
+
+## R2: Bug reports (2026-12-10)
+
+| ID | Problem | Status |
+|----|---------|--------|
+| R2.1 | The iPhone keyboard was very slow while typing the plan | Fixed: the screen no longer redraws while a box is being typed in |
+| R2.2 | Adding an exercise cleared the typing straight away | Fixed: an older saved copy no longer overwrites newer edits, and the add-exercise box keeps its text |
+
+## R3: Project on GitHub (2026-12-10)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R3.1 | Keep the code in the owner's GitHub account as a project | In progress |
+| R3.2 | Keep the owner's requirements with the code | Done (this file) |
