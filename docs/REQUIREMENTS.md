@@ -241,6 +241,16 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R27.2 | Switch between the plan ("Plan") and what was actually logged ("Last 7 days") | Done |
 | R27.3 | Tap a muscle to see its sets and which exercises train it | Done |
 
+## R28: AI coach summary after a workout (2026-12-10)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R28.1 | When a workout is finished, Claude writes 2–3 sentences comparing it with last time (same plan day, or the last time each exercise was done) and one "Next time:" tip | Done |
+| R28.2 | The summary is saved with the workout and shown in a "Coach" box in History and the calendar day view, with "Redo" | Done |
+| R28.3 | Older workouts get "Summarize with AI" | Done |
+| R28.4 | A switch next to "Finish workout" turns automatic summaries off | Done |
+| R28.5 | "Save and back up" on History folds into one line so the latest workout is visible first | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

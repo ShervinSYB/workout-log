@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.17.0 (2026-12-10)
+- AI coach summary after each workout, comparing it with last time and giving a tip; saved with the workout, with Redo and an on/off switch.
+- "Save and back up" on History is folded by default.
+
 ## 1.16.1 (2026-12-10)
 - Fixed date boxes on iPhone running past the edge of their card (steps, body weight, workout date).
 

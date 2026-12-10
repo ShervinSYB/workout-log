@@ -160,6 +160,14 @@ hr.sep{border:0;border-top:2px solid var(--ink);margin:28px 0 24px;opacity:.15}
 .tg[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .pc>.mv{grid-column:6}
 .pc>.x{grid-column:7}
+.xp{padding:12px 18px}
+.xp summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.coach{margin:10px 0 2px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--blue) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--blue) 35%,var(--bg))}
+.coach p{margin:4px 0 0;font-size:15px}
+.coach .row{gap:6px}
+.coach .btn{min-height:32px;padding:0 6px}
+.aisw{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--mut)}
+.aisw input{width:20px;height:20px;min-height:0;accent-color:var(--blue)}
 .exn{padding:8px 14px 0}
 .exn textarea{min-height:60px;font-size:16px}
 .exn .btn{padding:0 4px;min-height:36px}
@@ -532,7 +540,8 @@ function vSession(){
  <div class="exf"><button class="btn ghost" data-a="addSet" data-e="${i}">+ Add set</button>${e.sets.length?`<button class="btn ghost" data-a="delSet" data-e="${i}">Remove last set</button>`:''}<span class="row sp" style="gap:0"><button class="btn ghost" id="exmv-${i}-u" data-a="exMv" data-e="${i}" data-v="-1" ${i?'':'disabled'} aria-label="Move ${esc(e.name)} up">↑ Up</button><button class="btn ghost" id="exmv-${i}-d" data-a="exMv" data-e="${i}" data-v="1" ${i<D.ex.length-1?'':'disabled'} aria-label="Move ${esc(e.name)} down">↓ Down</button><button class="btn ghost" data-a="delEx" data-e="${i}">Remove exercise</button></span></div></section>`}).join('')}
  <div class="row" style="margin:8px 0 24px"><input id="newEx" data-in="newEx" value="${esc(S.newEx||'')}" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Add an exercise: try upper chest or cable" style="flex:1 1 240px"><button class="btn dark" data-a="addEx">Add exercise</button></div>
  <label for="notes" class="mut small">Notes</label><textarea id="notes" data-in="notes" placeholder="How did it feel? Sleep, pain, anything to remember.">${esc(D.notes)}</textarea>
- <div class="row" style="margin-top:20px"><button class="btn pri" data-a="finish" ${S.ready?'':'disabled'}>${D.edit?'Save changes':'Finish workout'}</button><button class="btn" data-a="discard">${D.edit?'Cancel edit':'Discard'}</button></div>`;
+ <div class="row" style="margin-top:20px"><button class="btn pri" data-a="finish" ${S.ready?'':'disabled'}>${D.edit?'Save changes':'Finish workout'}</button><button class="btn" data-a="discard">${D.edit?'Cancel edit':'Discard'}</button></div>
+ ${D.edit?'':`<label class="aisw small"><input type="checkbox" id="aiSumOn" data-in="aiSumOn" ${S.settings.aiSum===false?'':'checked'}> AI coach summary when I finish</label>`}`;
 }
 
 function vPlan(){
@@ -558,7 +567,7 @@ function histItem(s,prIds){const mins=s.end&&s.start?Math.round((s.end-s.start)/
  <div><div class="row"><h3>${esc(s.dayName||'Workout')}</h3><span class="mut small nw">${mins?mins+' min · ':''}${sets} sets · ${big(toU(vol(s)))} ${U()}${cmin?` · ${cmin} min cardio`:''}</span>
  <span class="row sp"><button class="btn ghost" data-a="sEdit" data-id="${esc(s.id)}">Edit</button><button class="btn ghost" data-a="sDel" data-id="${esc(s.id)}">Delete</button></span></div>
  <div class="tbl"><table><tbody>${s.ex.filter(e=>e.kind==='cardio'||e.sets.some(z=>z.done)).map(e=>`<tr><td style="width:40%">${esc(e.name)}${prIds.has(s.id+'|'+e.name.toLowerCase())||e.sets.some(z=>z.pr)?'<span class="tag">Record</span>':''}</td><td>${esc(e.kind==='cardio'?cardioText(e.c):setsText(e.sets,e.name))}${e.note?`<div class="hn">${esc(e.note)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>
- ${s.notes?`<p class="mut small" style="margin:4px 0 0">${esc(s.notes)}</p>`:''}</div></article>`}
+ ${s.notes?`<p class="mut small" style="margin:4px 0 0">${esc(s.notes)}</p>`:''}${aiSumBlock(s)}</div></article>`}
 const prIdsOf=()=>new Set(Object.values(records()).flatMap(r=>r.hist.filter(h=>h.pr).map(h=>h.sid+'|'+r.name.toLowerCase())));
 function vHistory(){
  const list=byDate(S.sessions),rec=records();
@@ -672,7 +681,7 @@ const A={
   materialize();
   const s={id:D.id,date:D.date||today(),dayId:D.dayId,dayName:D.dayName,start:D.start,end:D.edit?D.end:Date.now(),notes:D.notes||'',ex};
   const i=S.sessions.findIndex(x=>x.id===s.id);if(i>=0)S.sessions[i]=s;else S.sessions.push(s);
-  put('s',s.id,s);S.draft=null;S.rest=null;saveDraft();location.hash='#history';render();window.scrollTo(0,0);toast(D.edit?'Changes saved.':`Workout saved: ${big(toU(vol(s)))} ${U()} lifted${RX.length?`, ${RX.length} new record${RX.length===1?'':'s'}`:''}.`);
+  put('s',s.id,s);S.draft=null;S.rest=null;saveDraft();location.hash='#history';render();window.scrollTo(0,0);if(!D.edit&&S.settings.aiSum!==false)setTimeout(()=>aiSummary(s.id),50);toast(D.edit?'Changes saved.':`Workout saved: ${big(toU(vol(s)))} ${U()} lifted${RX.length?`, ${RX.length} new record${RX.length===1?'':'s'}`:''}.`);
  },
  discard(b){if(!S.draft.edit&&!armed(b))return;S.draft=null;S.rest=null;saveDraft();render()},
  restAdd(){if(S.rest){S.rest.end+=15000;S.rest.buzzed=false;tick()}},
@@ -687,6 +696,7 @@ const A={
  sDel(b){if(!armed(b)||!canWrite())return;materialize();const i=S.sessions.findIndex(x=>x.id===b.dataset.id);if(i<0)return;const s=S.sessions.splice(i,1)[0];del('s',s.id);render();toast(`Deleted workout from ${fd(s.date)}.`,()=>{S.sessions.push(s);put('s',s.id,s);render()})},
  musPick(b){S.musSel=S.musSel===b.dataset.m?null:b.dataset.m;render()},
  musSrc(b){S.musSrc=b.dataset.s;render()},
+ aiSum(b){aiSummary(b.dataset.id)},
  metric(b){S.metric=b.dataset.m;render()},
  xPdf(b){exportPdf(b)},
  xCsv(){exportCsv()},
@@ -722,6 +732,7 @@ const IN={
  pEx(t){S.pEx=t.value;render()},
  defStep(t){if(!planEdit())return;const v=num(t.value);if(v>0)S.settings.step=Math.round(fromU(v)*1000)/1000;else delete S.settings.step;clearTimeout(IN.st);IN.st=setTimeout(()=>put('m','settings',S.settings),600)},
  stGoal(t){if(!planEdit())return;const v=parseInt(String(t.value).replace(/\D/g,''),10);S.settings.stepGoal=v>0?Math.min(100000,v):0;needR=true;clearTimeout(IN.sg);IN.sg=setTimeout(()=>put('m','settings',S.settings),600)},
+ aiSumOn(t){S.settings.aiSum=!!t.checked;if(S.ready&&!S.sample)put('m','settings',S.settings)},
  bwGoal(t){if(!planEdit())return;const v=num(t.value);S.settings.bwGoal=v>0?Math.round(fromU(v)*100)/100:0;needR=true;clearTimeout(IN.gt);IN.gt=setTimeout(()=>put('m','settings',S.settings),600)},
  newEx(t){S.newEx=t.value}
 };
@@ -740,6 +751,36 @@ window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
 
 
+
+/* ---------- AI coach summary ---------- */
+function exLine(e){return e.kind==='cardio'?{name:e.name,cardio:cardioText(e.c)}:{name:e.name,sets:e.sets.filter(z=>z.done).map(z=>`${+z.w>0?r1(toU(+z.w)):'BW'}x${z.r}${z.pr?' (record)':''}`).join(', '),...(e.note?{note:e.note}:{})}}
+function aiSumBlock(s){
+ if(S.sample)return'';
+ if(S.aiSumBusy===s.id)return`<div class="coach"><b>Coach</b><p class="mut">Claude is writing your summary…</p></div>`;
+ const err=S.aiSumErr&&S.aiSumErr.sid===s.id?S.aiSumErr.msg:'';
+ if(s.ai&&s.ai.text)return`<div class="coach"><div class="row"><b>Coach</b><button class="btn ghost sp" data-a="aiSum" data-id="${esc(s.id)}">Redo</button></div><p>${esc(s.ai.text)}</p></div>`;
+ return`<div class="row" style="margin-top:6px"><button class="btn ghost" data-a="aiSum" data-id="${esc(s.id)}" style="color:var(--blue);padding:0 4px">Summarize with AI</button>${err?`<span class="small" style="color:var(--red)">${esc(err)}</span>`:''}</div>`;
+}
+async function aiSummary(sid){
+ const s=S.sessions.find(x=>x.id===sid);if(!s||S.aiSumBusy)return;
+ S.aiSumBusy=sid;S.aiSumErr=null;render();
+ try{
+  const smp=window.claude&&window.claude.use?await window.claude.use('sample'):null;
+  if(!smp)throw{message:'AI isn\'t available here.'};
+  const before=byDate(S.sessions).filter(x=>x.id!==s.id&&(x.date<s.date||(x.date===s.date&&(x.start||0)<(s.start||0))));
+  const prevDay=before.find(x=>(s.dayId&&x.dayId===s.dayId)||(!s.dayId&&x.dayName===s.dayName));
+  const lastEach={};for(const e of s.ex){const n=norm(e.name);if(prevDay&&prevDay.ex.some(y=>norm(y.name)===n))continue;const f=before.find(x=>x.ex.some(y=>norm(y.name)===n&&(y.kind==='cardio'||y.sets.some(z=>z.done))));if(f)lastEach[e.name]={date:f.date,...exLine(f.ex.find(y=>norm(y.name)===n))}}
+  const data={unit:U(),today:{date:s.date,day:s.dayName,minutes:s.end&&s.start?Math.round((s.end-s.start)/6e4):null,notes:s.notes||'',exercises:s.ex.map(exLine)},last_time_same_day:prevDay?{date:prevDay.date,exercises:prevDay.ex.map(exLine)}:null,last_time_other_exercises:lastEach};
+  const prompt=`You are a friendly, knowledgeable strength coach. Write a short after-workout summary for this lifter.
+Workout data as JSON (weights in ${U()}, "BW" means bodyweight, sets written as weight x reps): ${JSON.stringify(data)}
+Write 2 or 3 short sentences comparing today with last time: what went up, what went down, any records. Then one specific, practical tip for next session that starts with "Next time:". If there is no earlier data, say it is a good baseline and give a tip. Plain text only, no lists or headings, under 75 words, use ${U()}.`;
+  const r=await smp(prompt,{modelTier:'default'});
+  const text=String(r&&r.text||'').replace(/\s+/g,' ').trim().slice(0,800);
+  if(!text)throw{message:'The AI sent an empty answer. Try again.'};
+  const cur=S.sessions.find(x=>x.id===sid);if(cur){cur.ai={text,at:Date.now()};put('s',cur.id,cur)}
+ }catch(e){S.aiSumErr={sid,msg:e&&e.code==='rate_limited'?'Too many AI requests just now. Try again in a minute.':e&&e.code==='not_granted'?'Claude was not allowed to answer. Tap to try again.':(e&&e.message)||'The summary failed. Try again.'}}
+ S.aiSumBusy=null;render();
+}
 /* ---------- steps ---------- */
 const stSorted=()=>[...S.st].sort((a,b)=>a.date.localeCompare(b.date));
 const nfmt=n=>Math.round(n).toLocaleString();
@@ -1009,7 +1050,7 @@ function readBackup(file){
    const d=JSON.parse(String(fr.result));
    if(!d||d.app!=='workout-log'||!Array.isArray(d.days)||!Array.isArray(d.sessions))throw 0;
    const days=d.days.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('d_')&&Array.isArray(x.ex)).map(x=>({id:x.id,name:String(x.name||'Day'),order:+x.order||0,ex:x.ex.filter(e=>e&&typeof e==='object').map(e=>({name:String(e.name||''),sets:+e.sets||0,reps:+e.reps||0,w:+e.w||0,rest:+e.rest||0,...(+e.repsMax>+e.reps?{repsMax:+e.repsMax}:{}),...(+e.step>0?{step:+e.step}:{}),...(e.kind==='cardio'||e.kind==='weights'?{kind:e.kind}:{}),...(+e.min>0?{min:+e.min}:{}),...(+e.dist>0?{dist:+e.dist}:{}),...(+e.cal>0?{cal:+e.cal}:{})}))}));
-   const sessions=d.sessions.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('s_')&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Array.isArray(x.ex)).map(x=>({id:x.id,date:x.date,dayId:String(x.dayId||''),dayName:String(x.dayName||''),start:+x.start||0,end:+x.end||0,notes:String(x.notes||''),ex:x.ex.filter(e=>e&&Array.isArray(e.sets)).map(e=>({name:String(e.name||''),rest:+e.rest||0,...(e.note?{note:String(e.note).slice(0,500)}:{}),...(e.kind==='cardio'&&e.c?{kind:'cardio',c:{min:+e.c.min||0,dist:+e.c.dist||0,cal:+e.c.cal||0}}:{}),sets:e.sets.map(z=>({w:+z.w||0,r:+z.r||0,done:!!z.done,...(REC_TXT[z.pr]?{pr:z.pr}:{})}))}))}));
+   const sessions=d.sessions.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('s_')&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Array.isArray(x.ex)).map(x=>({id:x.id,date:x.date,dayId:String(x.dayId||''),dayName:String(x.dayName||''),start:+x.start||0,end:+x.end||0,notes:String(x.notes||''),...(x.ai&&typeof x.ai.text==='string'?{ai:{text:x.ai.text.slice(0,800),at:+x.ai.at||0}}:{}),ex:x.ex.filter(e=>e&&Array.isArray(e.sets)).map(e=>({name:String(e.name||''),rest:+e.rest||0,...(e.note?{note:String(e.note).slice(0,500)}:{}),...(e.kind==='cardio'&&e.c?{kind:'cardio',c:{min:+e.c.min||0,dist:+e.c.dist||0,cal:+e.c.cal||0}}:{}),sets:e.sets.map(z=>({w:+z.w||0,r:+z.r||0,done:!!z.done,...(REC_TXT[z.pr]?{pr:z.pr}:{})}))}))}));
    const bw=(Array.isArray(d.bw)?d.bw:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&+x.kg>0).map(x=>({id:'b_'+x.date,date:x.date,kg:+x.kg}));
    const st=(Array.isArray(d.st)?d.st:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&+x.n>0).map(x=>({id:'t_'+x.date,date:x.date,n:Math.min(150000,Math.round(+x.n))}));
    pendingRestore={days,sessions,bw,st,settings:d.settings&&typeof d.settings==='object'?d.settings:null,exported:String(d.exported||'').slice(0,10)};
@@ -1032,11 +1073,11 @@ function doRestore(){
 }
 function exportPanel(){
  const P=pendingRestore;
- return`<section class="ai"><h3>Save and back up</h3><p class="mut small" style="margin:4px 0 12px">Files go to your phone's Files app or your computer's Downloads.</p>
+ return`<details class="ai xp" ${P?'open':''}><summary><h3 style="display:inline">Save and back up</h3> <span class="mut small">PDF, spreadsheets, backup</span></summary><p class="mut small" style="margin:8px 0 12px">Files go to your phone's Files app or your computer's Downloads.</p>
  <div class="row"><button class="btn dark" data-a="xPdf">Plan as PDF</button><button class="btn dark" data-a="xCsv">History as spreadsheet (CSV)</button><button class="btn dark" data-a="xBw">Body weight (CSV)</button><button class="btn dark" data-a="xSt">Steps (CSV)</button><button class="btn dark" data-a="xBak">Full backup</button>
  <label class="btn" for="restoreFile" style="display:inline-flex;align-items:center">Restore from backup</label><input id="restoreFile" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></div>
  ${P?`<div class="note" style="margin:14px 0 0"><p style="margin:0 0 10px">Backup${P.exported?' from '+esc(P.exported):''}: <b>${P.days.length} day${P.days.length===1?'':'s'}</b> and <b>${P.sessions.length} workout${P.sessions.length===1?'':'s'}</b>${P.st.length?`, <b>${P.st.length} step entr${P.st.length===1?'y':'ies'}</b>`:''}${P.bw.length?` and <b>${P.bw.length} body weight entr${P.bw.length===1?'y':'ies'}</b>`:''}. Restoring replaces your current plan and history.</p><div class="row"><button class="btn pri" data-a="xRestore">Replace with this backup</button><button class="btn" data-a="xCancel">Cancel</button></div></div>`:''}
- </section>`;
+ </details>`;
 }
 
 /* ---------- exercise suggestions ---------- */
