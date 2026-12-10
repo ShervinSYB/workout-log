@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.16.1 (2026-12-10)
+- Fixed date boxes on iPhone running past the edge of their card (steps, body weight, workout date).
+
 ## 1.16.0 (2026-12-10)
 - Body map on the Plan screen: front and back drawing coloured by weekly sets per muscle, for the plan or the last 7 days; tap a muscle for details.
 

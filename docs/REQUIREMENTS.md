@@ -231,6 +231,7 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R26.4 | Edit and delete entries (delete can be undone); the calendar day view shows that day's steps | Done |
 | R26.5 | Steps CSV export and included in the full backup / restore | Done |
 | R26.6 | Garmin Connect sync | Not possible for free (see above) |
+| R26.7 | On iPhone the date box in the Steps card ran past the card's edge and sat higher than the Steps box | Fixed: date boxes everywhere drop Safari's built-in minimum width and use the same height as other boxes |
 
 ## R27: Body map of muscles (2026-12-10)
 
