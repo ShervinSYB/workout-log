@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workout log</title>
-<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. It shows which muscles each day and the whole week train, including a front and back body map, with sets per muscle and an optional AI review of the plan. It also tracks body weight and daily steps with trend charts and goals. The plan saves as a PDF, the history as a CSV spreadsheet, and everything as a backup file that can be restored. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
+<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. It shows which muscles each day and the whole week train, including a front and back body map, and logs padel and other sports by time, with sets per muscle and an optional AI review of the plan. It also tracks body weight and daily steps with trend charts and goals. The plan saves as a PDF, the history as a CSV spreadsheet, and everything as a backup file that can be restored. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -152,6 +152,7 @@ hr.sep{border:0;border-top:2px solid var(--ink);margin:28px 0 24px;opacity:.15}
 .hp td{padding:4px 8px 4px 0;border-top:1px solid var(--line);font-size:15px;vertical-align:top}
 .hp .btn{min-height:36px;padding:0 8px}
 .cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 52px;gap:8px;align-items:end;padding:10px 14px 0}
+.cg.sp2{grid-template-columns:repeat(2,minmax(0,1fr)) 52px}
 .cg label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .cg input{text-align:center;font-variant-numeric:tabular-nums}
 .cg.done input{background:light-dark(#eaf6ea,#15261a);border-color:light-dark(#9fd3a3,#2f5a36)}
@@ -478,7 +479,7 @@ function calDetail(){
  const list=byDate(S.sessions).filter(s=>s.date===k),prIds=prIdsOf(),past=k<=today();
  return`<section class="cald" id="cald" aria-live="polite"><div class="row" style="padding-top:10px"><h3>${fd(k,{weekday:'long',day:'numeric',month:'long'})}</h3><button class="btn ghost sp" data-a="calClose">Close</button></div>
  ${(()=>{const t=S.st.find(x=>x.date===k);return t?`<p class="small" style="margin:6px 0 4px">Steps: <b>${t.n.toLocaleString()}</b>${+S.settings.stepGoal&&t.n>=S.settings.stepGoal?' · goal reached':''}</p>`:''})()}
- ${list.length?list.map(s=>histItem(s,prIds)).join(''):`<p class="mut" style="margin:8px 0 12px">No workout logged on this day.</p>${past?`<p class="small" style="margin:0 0 8px">Forgot to log it? Add a workout for this date:</p><div class="row">${S.days.map(d=>`<button class="btn" data-a="start" data-d="${esc(d.id)}" data-date="${k}">${esc(d.name)}</button>`).join('')}<button class="btn" data-a="start" data-d="" data-date="${k}">Empty workout</button></div>`:''}`}
+ ${list.length?list.map(s=>histItem(s,prIds)).join(''):`<p class="mut" style="margin:8px 0 12px">No workout logged on this day.</p>${past?`<p class="small" style="margin:0 0 8px">Forgot to log it? Add a workout for this date:</p><div class="row">${S.days.map(d=>`<button class="btn" data-a="start" data-d="${esc(d.id)}" data-date="${k}">${esc(d.name)}</button>`).join('')}<button class="btn" data-a="startSport" data-n="Padel" data-date="${k}">Padel</button><button class="btn" data-a="start" data-d="" data-date="${k}">Empty workout</button></div>`:''}`}
  </section>`;
 }
 /* ---------- views ---------- */
@@ -520,6 +521,7 @@ function vLog(){
  ${musChips(d,5)}
  <ul>${d.ex.map(e=>`<li><span>${esc(e.name)}</span><span class="nw mut">${isC(e)?[+e.min?String(e.min).replace('.',DEC)+' min':'cardio',+e.dist?fdist(e.dist)+' '+dU():''].filter(Boolean).join(' · '):`${+e.sets||0} × ${repTxt(e)} · ${fwu(e.w,e.name,'no weight set')}`}</span></li>`).join('')||'<li class="mut">No exercises yet</li>'}</ul>
  <button class="btn ${d.id===nextId?'pri':'dark'}" data-a="start" data-d="${esc(d.id)}">Start ${esc(d.name)}</button></div>`).join('')}
+ <div class="card"><h3>Padel</h3><p class="mut">${(()=>{const l=lastCardio('Padel');return l?`Last played ${fd(l.s.date,{day:'numeric',month:'short'})}: ${esc(cardioText(l.e.c))}`:'Log a match or session: time, calories and a note.'})()}</p><button class="btn dark" data-a="startSport" data-n="Padel">Log padel</button></div>
  <div class="card"><h3>Empty workout</h3><p class="mut">Add exercises as you go.</p><button class="btn" data-a="start" data-d="">Start empty</button>${S.days.length?'':' <a class="btn" href="#plan" style="display:inline-flex;align-items:center;text-decoration:none">Write a plan</a>'}</div></div>`;
 }
 
@@ -564,7 +566,7 @@ function vPlan(){
 }
 
 function histItem(s,prIds){const mins=s.end&&s.start?Math.round((s.end-s.start)/6e4):0,sets=s.ex.reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0),cmin=Math.round(s.ex.reduce((a,e)=>a+(e.kind==='cardio'&&e.c?+e.c.min||0:0),0));return`<article class="hs"><div class="when"><div class="big">${fd(s.date,{day:'numeric',month:'short'})}</div><div class="mut small">${fd(s.date,{weekday:'long'})}${pd(s.date).getFullYear()!==new Date().getFullYear()?' '+pd(s.date).getFullYear():''}</div></div>
- <div><div class="row"><h3>${esc(s.dayName||'Workout')}</h3><span class="mut small nw">${mins?mins+' min · ':''}${sets} sets · ${big(toU(vol(s)))} ${U()}${cmin?` · ${cmin} min cardio`:''}</span>
+ <div><div class="row"><h3>${esc(s.dayName||'Workout')}</h3><span class="mut small nw">${[sets&&mins?mins+' min':'',sets?sets+' sets':'',sets?big(toU(vol(s)))+' '+U():'',cmin?cmin+' min'+(sets?' cardio':''):''].filter(Boolean).join(' · ')}</span>
  <span class="row sp"><button class="btn ghost" data-a="sEdit" data-id="${esc(s.id)}">Edit</button><button class="btn ghost" data-a="sDel" data-id="${esc(s.id)}">Delete</button></span></div>
  <div class="tbl"><table><tbody>${s.ex.filter(e=>e.kind==='cardio'||e.sets.some(z=>z.done)).map(e=>`<tr><td style="width:40%">${esc(e.name)}${prIds.has(s.id+'|'+e.name.toLowerCase())||e.sets.some(z=>z.pr)?'<span class="tag">Record</span>':''}</td><td>${esc(e.kind==='cardio'?cardioText(e.c):setsText(e.sets,e.name))}${e.note?`<div class="hn">${esc(e.note)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>
  ${s.notes?`<p class="mut small" style="margin:4px 0 0">${esc(s.notes)}</p>`:''}${aiSumBlock(s)}</div></article>`}
@@ -655,6 +657,7 @@ const A={
  keep(){if(canWrite()){materialize();status('Plan saved. Your history starts with your next workout.');render()}},
  blank(){if(!canWrite())return;S.sample=false;S.days=[];S.sessions=[];S.bw=[];S.st=[];S.settings.started=true;put('m','settings',S.settings);location.hash='#plan';render()},
  start(b){startDraft(b.dataset.d,b.dataset.date)},
+ startSport(b){const n=b.dataset.n||'Padel';S.draft={id:uid('s_'),date:b.dataset.date||today(),dayId:'',dayName:n,start:Date.now(),notes:'',ex:[planCardio({name:n})]};saveDraft();location.hash='#log';render();window.scrollTo(0,0);const el=$('#cm-0');if(el)el.focus()},
  calDay(b){const k=b.dataset.k;S.calSel=S.calSel===k?null:k;render();const d=document.getElementById('cald');if(d&&S.calSel)d.scrollIntoView({block:'nearest',behavior:'smooth'})},
  calClose(){S.calSel=null;render()},
  calMonth(b){const m=b.dataset.m||'';S.calMonth=m;if(S.calSel&&m&&S.calSel.slice(0,7)!==m)S.calSel=null;render()},
@@ -840,6 +843,7 @@ const toD=km=>U()==='kg'?km:km/1.609344;
 const fromD=v=>U()==='kg'?v:v*1.609344;
 const fdist=km=>String(Math.round(toD(+km)*100)/100).replace('.',DEC);
 function cardioName(n){const k=norm(n);if(!k)return false;const L=LIB.find(x=>x.n===k);if(L)return L.label==='Cardio';const a=(S.settings.aiLib||[]).find(x=>x&&norm(x.name)===k);return!!(a&&/cardio/i.test(a.label||''))}
+const isSport=n=>{const L=LIB.find(x=>x.n===norm(n));return!!(L&&/\bsport\b/.test(L.tags))};
 const isC=e=>!!e&&(e.kind==='cardio'||(e.kind!=='weights'&&cardioName(e.name)));
 function paceTxt(c){const m=+c.min||0,d=+c.dist||0;if(!(m>0&&d>0))return'';const per=m*60/toD(d),sp=toD(d)/(m/60);return`${Math.floor(per/60)}:${pad(Math.round(per%60))} /${dU()} · ${String(r1(sp)).replace('.',DEC)} ${dU()}/h`}
 function cardioText(c){if(!c)return'';const a=[];if(+c.min>0)a.push(`${String(r1(+c.min)).replace('.',DEC)} min`);if(+c.dist>0)a.push(`${fdist(c.dist)} ${dU()}`);const pc=paceTxt(c);if(pc)a.push(pc.split(' · ')[0]);if(+c.cal>0)a.push(`${Math.round(+c.cal)} kcal`);return a.join(' · ')||'done'}
@@ -848,11 +852,11 @@ function planCardio(e){const p=lastCardio(e.name);return{name:e.name,kind:'cardi
 function cardioCard(e,i,D){
  const p=lastCardio(e.name,D.id),c=e.c||(e.c={min:'',dist:'',cal:'',done:false});
  return`<section class="ex"><div class="exh"><input id="en-${i}" data-in="en" data-e="${i}" value="${esc(e.name)}" aria-label="Exercise name" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false">
- <div class="hint">Cardio · ${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(cardioText(p.e.c))}`:'First time logging this'}</div></div>
+ <div class="hint">${isSport(e.name)?'Sport':'Cardio'} · ${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(cardioText(p.e.c))}`:'First time logging this'}</div></div>
  <div class="hbar"><button class="btn ghost" data-a="exHist" data-e="${i}" aria-expanded="${!!e.histOpen}">${e.histOpen?'Hide history':'History'}</button></div>${e.histOpen?histPanel(e,i,D):''}
- <div class="exn">${e.note||e.noteOpen?`<label for="exnote-${i}" class="mut small">Note</label><textarea id="exnote-${i}" data-in="exNote" data-e="${i}" rows="2" maxlength="500" placeholder="e.g. incline 8, level 12, intervals">${esc(e.note||'')}</textarea>`:`<button class="btn ghost" data-a="exNoteOpen" data-e="${i}">+ Add note</button>`}</div>
- <div class="cg ${c.done?'done':''}"><label>Minutes<input id="cm-${i}" data-in="cf" data-f="min" data-e="${i}" type="text" inputmode="decimal" autocomplete="off" value="${+c.min?String(c.min).replace('.',DEC):''}"></label>
- <label>Distance (${dU()})<input id="cd-${i}" data-in="cf" data-f="dist" data-e="${i}" type="text" inputmode="decimal" autocomplete="off" value="${+c.dist?fdist(c.dist):''}"></label>
+ <div class="exn">${e.note||e.noteOpen?`<label for="exnote-${i}" class="mut small">Note</label><textarea id="exnote-${i}" data-in="exNote" data-e="${i}" rows="2" maxlength="500" placeholder="${isSport(e.name)?'e.g. played with Ali, won 6-4 6-3':'e.g. incline 8, level 12, intervals'}">${esc(e.note||'')}</textarea>`:`<button class="btn ghost" data-a="exNoteOpen" data-e="${i}">+ Add note</button>`}</div>
+ <div class="cg ${c.done?'done':''} ${isSport(e.name)?'sp2':''}"><label>Minutes<input id="cm-${i}" data-in="cf" data-f="min" data-e="${i}" type="text" inputmode="decimal" autocomplete="off" value="${+c.min?String(c.min).replace('.',DEC):''}"></label>
+ ${isSport(e.name)?'':`<label>Distance (${dU()})<input id="cd-${i}" data-in="cf" data-f="dist" data-e="${i}" type="text" inputmode="decimal" autocomplete="off" value="${+c.dist?fdist(c.dist):''}"></label>`}
  <label>Calories<input id="cc-${i}" data-in="cf" data-f="cal" data-e="${i}" type="text" inputmode="numeric" autocomplete="off" value="${+c.cal?Math.round(c.cal):''}"></label>
  <button class="ck" data-a="ckC" data-e="${i}" aria-pressed="${!!c.done}" aria-label="Cardio done"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>
  <p class="pace" id="cp-${i}">${esc(paceTxt(c))}</p>
@@ -869,7 +873,7 @@ function cardioSection(){
  const d30=ds(new Date(Date.now()-29*864e5)),M={};let n=0,mins=0;
  for(const s of S.sessions){if(s.date<d30)continue;for(const e of s.ex){if(e.kind!=='cardio'||!e.c)continue;n++;mins+=+e.c.min||0;const k=norm(e.name);const r=M[k]||(M[k]={name:e.name,n:0,min:0,dist:0,best:0});r.n++;r.min+=+e.c.min||0;r.dist+=+e.c.dist||0;r.best=Math.max(r.best,+e.c.dist||0)}}
  if(!n)return'';
- return`<h2 style="margin-bottom:12px">Cardio: ${n} session${n===1?'':'s'}, ${Math.round(mins)} min in the last 30 days</h2>
+ return`<h2 style="margin-bottom:12px">Cardio and sports: ${n} session${n===1?'':'s'}, ${Math.round(mins)} min in the last 30 days</h2>
  <div class="tbl"><table class="stack"><thead><tr><th>Activity</th><th class="num">Sessions</th><th class="num">Time</th><th class="num">Distance</th><th class="num">Longest</th></tr></thead><tbody>${Object.values(M).sort((a,b)=>b.min-a.min).map(r=>`<tr><td>${esc(r.name)}</td><td class="num">${r.n}</td><td class="num nw">${Math.round(r.min)} min</td><td class="num nw">${r.dist?fdist(r.dist)+' '+dU():'–'}</td><td class="num nw">${r.best?fdist(r.best)+' '+dU():'–'}</td></tr>`).join('')}</tbody></table></div>
  <hr class="sep">`;
 }
@@ -1309,8 +1313,16 @@ Spin class|Cardio|bike cycling|/
 Swimming|Cardio|swim pool|/
 Assault bike|Cardio|air bike machine|/
 Ski erg|Cardio|machine|/
-Hiking|Cardio|walk outdoor|/`.split('\n').map(l=>{const[name,label,tags,mu]=l.split('|');const[pp,ss]=mu.split('/');return{name,label,tags,p:pp?pp.split('+'):[],s:ss?ss.split('+'):[]}});
-const FA={chest:'سینه',upper:'بالاسینه بالا',lower:'زیرسینه پایین',back:'پشت',lats:'زیربغل',shoulders:'سرشانه شانه',delts:'سرشانه',biceps:'جلوبازو جلو بازو',triceps:'پشت‌بازو پشت بازو',arms:'بازو',forearms:'ساعد',quads:'جلوپا جلو پا',hamstrings:'پشت‌پا پشت پا',glutes:'باسن',calves:'ساق',abs:'شکم',core:'شکم',obliques:'پهلو',traps:'کول ذوزنقه',legs:'پا',cable:'سیم‌کش سیمکش سیم کش',dumbbell:'دمبل db',barbell:'هالتر bb',machine:'دستگاه',smith:'اسمیت',bodyweight:'وزن‌بدن',cardio:'هوازی',running:'دویدن',dips:'دیپ',fly:'قفسه',flye:'قفسه',press:'پرس',row:'زیربغل',curl:'جلوبازو',squat:'اسکات',deadlift:'ددلیفت',lunge:'لانج',crossover:'کراس',walk:'پیاده‌روی پیاده',bike:'دوچرخه',swim:'شنا',treadmill:'تردمیل',run:'دویدن',one:'single unilateral تک',hammer:'neutral چکشی',neutral:'hammer',underhand:'reverse supinated',reverse:'underhand',seated:'نشسته',incline:'شیب‌دار',decline:'شیب‌منفی'};
+Hiking|Cardio|walk outdoor|/
+Padel|Cardio|sport racket|/
+Tennis|Cardio|sport racket|/
+Squash|Cardio|sport racket|/
+Badminton|Cardio|sport racket|/
+Table tennis|Cardio|sport racket ping pong|/
+Football|Cardio|sport soccer|/
+Basketball|Cardio|sport|/
+Volleyball|Cardio|sport|/`.split('\n').map(l=>{const[name,label,tags,mu]=l.split('|');const[pp,ss]=mu.split('/');return{name,label,tags,p:pp?pp.split('+'):[],s:ss?ss.split('+'):[]}});
+const FA={chest:'سینه',upper:'بالاسینه بالا',lower:'زیرسینه پایین',back:'پشت',lats:'زیربغل',shoulders:'سرشانه شانه',delts:'سرشانه',biceps:'جلوبازو جلو بازو',triceps:'پشت‌بازو پشت بازو',arms:'بازو',forearms:'ساعد',quads:'جلوپا جلو پا',hamstrings:'پشت‌پا پشت پا',glutes:'باسن',calves:'ساق',abs:'شکم',core:'شکم',obliques:'پهلو',traps:'کول ذوزنقه',legs:'پا',cable:'سیم‌کش سیمکش سیم کش',dumbbell:'دمبل db',barbell:'هالتر bb',machine:'دستگاه',smith:'اسمیت',bodyweight:'وزن‌بدن',cardio:'هوازی',running:'دویدن',dips:'دیپ',fly:'قفسه',flye:'قفسه',press:'پرس',row:'زیربغل',curl:'جلوبازو',squat:'اسکات',deadlift:'ددلیفت',lunge:'لانج',crossover:'کراس',walk:'پیاده‌روی پیاده',bike:'دوچرخه',swim:'شنا',treadmill:'تردمیل',run:'دویدن',padel:'پدل پادل',tennis:'تنیس',squash:'اسکواش',badminton:'بدمینتون',football:'فوتبال',soccer:'فوتبال',basketball:'بسکتبال',volleyball:'والیبال',sport:'ورزش',one:'single unilateral تک',hammer:'neutral چکشی',neutral:'hammer',underhand:'reverse supinated',reverse:'underhand',seated:'نشسته',incline:'شیب‌دار',decline:'شیب‌منفی'};
 const norm=v=>String(v||'').toLowerCase().replace(/[‌\-–_(),.]/g,' ').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').trim();
 const words=t=>{const b=norm(t).split(' ');return norm(b.concat(b.map(w=>FA[w]||'')).join(' ')).split(' ')};
 LIB.forEach(x=>{x.n=norm(x.name);x.w=words(x.name+' '+x.label+' '+x.tags)});

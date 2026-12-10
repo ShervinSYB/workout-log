@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18.0 (2026-12-10)
+- Padel: a "Log padel" card on the Train screen; sports are logged by time, calories and note, without distance.
+- Tennis, squash, badminton, table tennis, football, basketball and volleyball added to the library.
+
 ## 1.17.0 (2026-12-10)
 - AI coach summary after each workout, comparing it with last time and giving a tip; saved with the workout, with Redo and an on/off switch.
 - "Save and back up" on History is folded by default.

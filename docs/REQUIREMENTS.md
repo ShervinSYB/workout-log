@@ -251,6 +251,16 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R28.4 | A switch next to "Finish workout" turns automatic summaries off | Done |
 | R28.5 | "Save and back up" on History folds into one line so the latest workout is visible first | Done |
 
+## R29: Padel and other sports (2026-12-10)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R29.1 | Log padel sessions: minutes, calories (optional) and a note such as the score | Done ("Log padel" card on the Train screen) |
+| R29.2 | Sports skip the distance box; last time's minutes are pre-filled | Done |
+| R29.3 | Padel days count as trained in the calendar and appear in History, the CSV, the coach summary and "Cardio and sports" on Progress | Done |
+| R29.4 | Other sports in the library: tennis, squash, badminton, table tennis, football, basketball, volleyball (Persian names searchable) | Done |
+| R29.5 | Log a missed padel day from the calendar day view | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |
