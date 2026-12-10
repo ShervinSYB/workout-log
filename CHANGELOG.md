@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.0 (2026-12-10)
+- Notes per exercise during a workout; the last note is carried over next time, and notes show in History, the CSV and backups.
+
 ## 1.9.1 (2026-12-10)
 - Exercises can be moved up and down during a workout; entered sets move with them, and the plan is unchanged.
 

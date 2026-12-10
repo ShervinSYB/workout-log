@@ -171,6 +171,14 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 |----|---------|--------|
 | R20.1 | Move exercises up and down during a workout (e.g. when a machine is busy), keeping the sets already entered | Done: "↑ Up" and "↓ Down" under each exercise; only that workout changes, not the plan |
 
+## R21: Notes per exercise (2026-12-10)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R21.1 | Add a note to each exercise during a workout ("+ Add note") | Done |
+| R21.2 | Last time's note is filled in next time for that exercise (good for setup like seat height); it can be edited or cleared | Done |
+| R21.3 | Notes show in History and in the calendar day view, and are in the CSV ("Exercise note" column) and backups | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

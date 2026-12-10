@@ -125,6 +125,10 @@ hr.sep{border:0;border-top:2px solid var(--ink);margin:28px 0 24px;opacity:.15}
 .ck svg{width:22px;height:22px;stroke:transparent;fill:none;stroke-width:3.5}
 .ck[aria-pressed=true]{background:#1f9d4c;border-color:#1f9d4c}
 .ck[aria-pressed=true] svg{stroke:#fff}
+.exn{padding:8px 14px 0}
+.exn textarea{min-height:60px;font-size:16px}
+.exn .btn{padding:0 4px;min-height:36px}
+.hn{font-size:14px;color:var(--mut);font-style:italic;margin-top:2px}
 .exf{display:flex;flex-wrap:wrap;gap:4px;padding:0 10px 10px}
 /* plan */
 .day{margin-bottom:20px}
@@ -375,7 +379,7 @@ function startDraft(dayId,date){
 function planEx(e){
  const p=lastFor(e.name);let w=+e.w||0,up=false;
  if(p){const done=p.e.sets.filter(z=>z.done);w=Math.max(...done.map(z=>+z.w||0));if(w>0&&done.length>=e.sets&&done.every(z=>z.r>=e.reps)){w+=inc();up=true}}
- return{name:e.name,rest:e.rest||S.settings.rest,target:e.reps,up,sets:Array.from({length:e.sets||3},()=>({w,r:e.reps||'',done:false}))};
+ return{name:e.name,rest:e.rest||S.settings.rest,target:e.reps,up,note:p&&p.e.note?String(p.e.note):'',sets:Array.from({length:e.sets||3},()=>({w,r:e.reps||'',done:false}))};
 }
 
 
@@ -456,6 +460,7 @@ function vSession(){
  <div class="row" style="margin-bottom:16px"><label for="dDate" class="mut small">Date</label><input id="dDate" data-in="date" type="date" value="${esc(D.date)}" style="width:auto"><span class="sp mut small">Tick a set when it's done to start the rest timer.</span></div>
  ${D.ex.map((e,i)=>{const p=lastFor(e.name,D.id);return`<section class="ex"><div class="exh"><input id="en-${i}" data-in="en" data-e="${i}" value="${esc(e.name)}" aria-label="Exercise name" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false">
  <div class="hint">${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(setsText(p.e.sets,p.e.name))}`:'First time logging this exercise'}${e.up?` · <b>Up ${fw(inc())} ${U()}: you hit every rep last time</b>`:''}</div></div>
+ <div class="exn">${e.note||e.noteOpen?`<label for="exnote-${i}" class="mut small">Note</label><textarea id="exnote-${i}" data-in="exNote" data-e="${i}" rows="2" maxlength="500" placeholder="e.g. seat height 4, use the rope, left shoulder felt tight">${esc(e.note||'')}</textarea>`:`<button class="btn ghost" data-a="exNoteOpen" data-e="${i}">+ Add note</button>`}</div>
  <div class="sets"><div class="sr hd"><span>Set</span><span class="h-pv">Last</span><span>${U()}</span><span>Reps</span><span></span></div>
  ${e.sets.map((x,j)=>{const pv=p&&p.e.sets.filter(z=>z.done)[j];return`<div class="sr ${x.done?'done':''}"><span class="n">${j+1}</span><span class="pv">${pv?`${+pv.w>0?fw(pv.w):isBW(e.name)?'BW':'0'} × ${esc(pv.r)}`:'–'}</span>
  <input id="w-${i}-${j}" data-in="w" data-e="${i}" data-s="${j}" type="text" inputmode="decimal" autocomplete="off" value="${fw(x.w)}" aria-label="Set ${j+1} weight">
@@ -487,7 +492,7 @@ function vPlan(){
 function histItem(s,prIds){const mins=s.end&&s.start?Math.round((s.end-s.start)/6e4):0,sets=s.ex.reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0);return`<article class="hs"><div class="when"><div class="big">${fd(s.date,{day:'numeric',month:'short'})}</div><div class="mut small">${fd(s.date,{weekday:'long'})}${pd(s.date).getFullYear()!==new Date().getFullYear()?' '+pd(s.date).getFullYear():''}</div></div>
  <div><div class="row"><h3>${esc(s.dayName||'Workout')}</h3><span class="mut small nw">${mins?mins+' min · ':''}${sets} sets · ${big(toU(vol(s)))} ${U()}</span>
  <span class="row sp"><button class="btn ghost" data-a="sEdit" data-id="${esc(s.id)}">Edit</button><button class="btn ghost" data-a="sDel" data-id="${esc(s.id)}">Delete</button></span></div>
- <div class="tbl"><table><tbody>${s.ex.filter(e=>e.sets.some(z=>z.done)).map(e=>`<tr><td style="width:40%">${esc(e.name)}${prIds.has(s.id+'|'+e.name.toLowerCase())?'<span class="tag">Record</span>':''}</td><td>${esc(setsText(e.sets,e.name))}</td></tr>`).join('')}</tbody></table></div>
+ <div class="tbl"><table><tbody>${s.ex.filter(e=>e.sets.some(z=>z.done)).map(e=>`<tr><td style="width:40%">${esc(e.name)}${prIds.has(s.id+'|'+e.name.toLowerCase())?'<span class="tag">Record</span>':''}</td><td>${esc(setsText(e.sets,e.name))}${e.note?`<div class="hn">${esc(e.note)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>
  ${s.notes?`<p class="mut small" style="margin:4px 0 0">${esc(s.notes)}</p>`:''}</div></article>`}
 const prIdsOf=()=>new Set(Object.values(records()).flatMap(r=>r.hist.filter(h=>h.pr).map(h=>h.sid+'|'+r.name.toLowerCase())));
 function vHistory(){
@@ -579,13 +584,14 @@ const A={
  ck(b){const x=S.draft.ex[+b.dataset.e].sets[+b.dataset.s];x.done=!x.done;if(x.done&&!(+x.r>0))x.r=S.draft.ex[+b.dataset.e].target||'';if(x.done){const sec=+S.draft.ex[+b.dataset.e].rest||+S.settings.rest||90;S.rest={end:Date.now()+sec*1000}}saveDraft();render()},
  addSet(b){const e=S.draft.ex[+b.dataset.e],l=e.sets[e.sets.length-1];e.sets.push({w:l?l.w:0,r:l?l.r:'',done:false});saveDraft();render()},
  delSet(b){S.draft.ex[+b.dataset.e].sets.pop();saveDraft();render()},
+ exNoteOpen(b){const i=+b.dataset.e;S.draft.ex[i].noteOpen=true;render();const t=document.getElementById('exnote-'+i);if(t)t.focus()},
  exMv(b){const i=+b.dataset.e,v=+b.dataset.v,j=i+v,X=S.draft.ex;if(j<0||j>=X.length)return;const[e]=X.splice(i,1);X.splice(j,0,e);saveDraft();render();
   const btn=document.getElementById(`exmv-${j}-${v<0?'u':'d'}`)||document.getElementById(`exmv-${j}-${v<0?'d':'u'}`);const sec=btn&&btn.closest('.ex');if(sec)sec.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(btn&&!btn.disabled)btn.focus({preventScroll:true});toast(`Moved ${e.name||'exercise'} ${v<0?'up':'down'}.`)},
  delEx(b){if(!armed(b))return;S.draft.ex.splice(+b.dataset.e,1);saveDraft();render()},
  addEx(){const v=$('#newEx').value.trim();S.newEx='';if(!v){$('#newEx').focus();return}const pe=S.days.flatMap(d=>d.ex).find(e=>e.name.toLowerCase()===v.toLowerCase());S.draft.ex.push(planEx(pe||{name:v,sets:3,reps:10,w:0,rest:S.settings.rest}));saveDraft();render();const n=S.draft.ex.length-1;const w=document.getElementById(`w-${n}-0`);if(w)w.focus()},
  finish(){
   if(!canWrite())return;const D=S.draft;
-  const ex=D.ex.map(e=>({name:e.name.trim()||'Exercise',rest:e.rest,sets:e.sets.filter(z=>z.done).map(z=>({w:+z.w||0,r:+z.r||0,done:true}))})).filter(e=>e.sets.length);
+  const ex=D.ex.map(e=>({name:e.name.trim()||'Exercise',rest:e.rest,...(String(e.note||'').trim()?{note:String(e.note).trim().slice(0,500)}:{}),sets:e.sets.filter(z=>z.done).map(z=>({w:+z.w||0,r:+z.r||0,done:true}))})).filter(e=>e.sets.length);
   if(!ex.length){toast('Tick at least one set as done before finishing.');return}
   materialize();
   const s={id:D.id,date:D.date||today(),dayId:D.dayId,dayName:D.dayName,start:D.start,end:D.edit?D.end:Date.now(),notes:D.notes||'',ex};
@@ -619,6 +625,7 @@ const IN={
  w(t){const x=S.draft.ex[+t.dataset.e].sets[+t.dataset.s];x.w=fromU(num(t.value));saveDraft();tick()},
  r(t){S.draft.ex[+t.dataset.e].sets[+t.dataset.s].r=t.value===''?'':Math.max(0,Math.round(+t.value));saveDraft();tick()},
  en(t){S.draft.ex[+t.dataset.e].name=t.value;saveDraft()},
+ exNote(t){S.draft.ex[+t.dataset.e].note=t.value;saveDraft()},
  notes(t){S.draft.notes=t.value;saveDraft()},
  date(t){S.draft.date=t.value||today();saveDraft()},
  pn(t){if(!planEdit())return;const d=dayOf(t);d.name=t.value;saveDay(d)},
@@ -752,8 +759,8 @@ async function exportPdf(btn){
 function exportCsv(){
  if(!S.sessions.length){toast('No workouts logged yet.');return}
  const q=v=>{const t=String(v??'');return/[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
- const rows=[['Date','Day','Exercise','Set','Weight ('+U()+')','Reps','Volume ('+U()+')','Workout notes']];
- for(const s of byDate(S.sessions).reverse())for(const e of s.ex){let n=0;for(const z of e.sets.filter(z=>z.done)){n++;const w=r1(toU(+z.w||0));rows.push([s.date,s.dayName||'',e.name,n,w,+z.r||0,r1(w*(+z.r||0)),n===1&&e===s.ex[0]?s.notes||'':''])}}
+ const rows=[['Date','Day','Exercise','Set','Weight ('+U()+')','Reps','Volume ('+U()+')','Exercise note','Workout notes']];
+ for(const s of byDate(S.sessions).reverse())for(const e of s.ex){let n=0;for(const z of e.sets.filter(z=>z.done)){n++;const w=r1(toU(+z.w||0));rows.push([s.date,s.dayName||'',e.name,n,w,+z.r||0,r1(w*(+z.r||0)),n===1?e.note||'':'',n===1&&e===s.ex[0]?s.notes||'':''])}}
  return saveFile('workout-history-'+stamp()+'.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'));
 }
 function exportBackup(){
@@ -769,7 +776,7 @@ function readBackup(file){
    const d=JSON.parse(String(fr.result));
    if(!d||d.app!=='workout-log'||!Array.isArray(d.days)||!Array.isArray(d.sessions))throw 0;
    const days=d.days.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('d_')&&Array.isArray(x.ex)).map(x=>({id:x.id,name:String(x.name||'Day'),order:+x.order||0,ex:x.ex.filter(e=>e&&typeof e==='object').map(e=>({name:String(e.name||''),sets:+e.sets||0,reps:+e.reps||0,w:+e.w||0,rest:+e.rest||0}))}));
-   const sessions=d.sessions.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('s_')&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Array.isArray(x.ex)).map(x=>({id:x.id,date:x.date,dayId:String(x.dayId||''),dayName:String(x.dayName||''),start:+x.start||0,end:+x.end||0,notes:String(x.notes||''),ex:x.ex.filter(e=>e&&Array.isArray(e.sets)).map(e=>({name:String(e.name||''),rest:+e.rest||0,sets:e.sets.map(z=>({w:+z.w||0,r:+z.r||0,done:!!z.done}))}))}));
+   const sessions=d.sessions.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('s_')&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Array.isArray(x.ex)).map(x=>({id:x.id,date:x.date,dayId:String(x.dayId||''),dayName:String(x.dayName||''),start:+x.start||0,end:+x.end||0,notes:String(x.notes||''),ex:x.ex.filter(e=>e&&Array.isArray(e.sets)).map(e=>({name:String(e.name||''),rest:+e.rest||0,...(e.note?{note:String(e.note).slice(0,500)}:{}),sets:e.sets.map(z=>({w:+z.w||0,r:+z.r||0,done:!!z.done}))}))}));
    const bw=(Array.isArray(d.bw)?d.bw:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&+x.kg>0).map(x=>({id:'b_'+x.date,date:x.date,kg:+x.kg}));
    pendingRestore={days,sessions,bw,settings:d.settings&&typeof d.settings==='object'?d.settings:null,exported:String(d.exported||'').slice(0,10)};
   }catch(e){pendingRestore=null;toast('That file is not a Workout log backup.')}
