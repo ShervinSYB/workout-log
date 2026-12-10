@@ -79,3 +79,14 @@ This file collects the owner's requests. Each new request is added here, then bu
 | ID | Request | Status |
 |----|---------|--------|
 | R9.1 | Move exercises up and down inside a plan day (days could already be moved) | Done: ↑ and ↓ buttons on every exercise in the Plan |
+
+## R10: More exercises (2026-12-10)
+
+> "There are a lot of moves that are not in your suggestion database, for example hammer grip dumbbell front raise."
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R10.1 | A much bigger exercise library, including grip, angle, equipment and single-arm/leg variations | Done: about 225 exercises (was 86), including Hammer grip dumbbell front raise |
+| R10.2 | Find exercises that still aren't in the library | Done: "Search with AI" at the end of the suggestion list asks Claude for matching exercises with their muscles |
+| R10.3 | Exercises found with AI are remembered for later searches and the muscle chart | Done |
+| R10.4 | Similar words match each other: single/one arm, hammer/neutral grip, underhand/reverse | Done |

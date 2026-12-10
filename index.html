@@ -143,6 +143,8 @@ textarea{min-height:80px;resize:vertical}
 #ac button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px 12px;min-height:44px;font:16px Barlow,sans-serif;color:var(--ink);cursor:pointer}
 #ac button:hover,#ac button[aria-selected=true]{background:var(--pan)}
 #ac small{color:var(--mut);font-size:13px;white-space:nowrap}
+#ac .ask{color:var(--blue);font-weight:600;border-top:1px solid var(--line);border-radius:0 0 8px 8px}
+#ac .acm{margin:0;padding:10px 12px;color:var(--mut);font-size:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--rub);color:#fff;border-radius:10px;padding:10px 12px 10px 16px;display:none;gap:12px;align-items:center;z-index:20;box-shadow:0 4px 14px #0004;max-width:calc(100% - 32px)}
 #toast.on{display:flex}
 #toast button{background:none;border:1px solid #fff6;color:#fff;border-radius:6px;min-height:36px;padding:0 12px;font:600 15px Barlow,sans-serif;cursor:pointer}
@@ -628,8 +630,142 @@ Crunch|Abs|core|Abs/
 Russian twist|Abs|obliques core|Obliques/Abs
 Treadmill|Cardio|running|/
 Rowing machine|Cardio|machine|/
-Stationary bike|Cardio|cycling machine|/`.split('\n').map(l=>{const[name,label,tags,mu]=l.split('|');const[pp,ss]=mu.split('/');return{name,label,tags,p:pp?pp.split('+'):[],s:ss?ss.split('+'):[]}});
-const FA={chest:'سینه',upper:'بالاسینه بالا',lower:'زیرسینه پایین',back:'پشت',lats:'زیربغل',shoulders:'سرشانه شانه',delts:'سرشانه',biceps:'جلوبازو جلو بازو',triceps:'پشت‌بازو پشت بازو',arms:'بازو',forearms:'ساعد',quads:'جلوپا جلو پا',hamstrings:'پشت‌پا پشت پا',glutes:'باسن',calves:'ساق',abs:'شکم',core:'شکم',obliques:'پهلو',traps:'کول ذوزنقه',legs:'پا',cable:'سیم‌کش سیمکش سیم کش',dumbbell:'دمبل db',barbell:'هالتر bb',machine:'دستگاه',smith:'اسمیت',bodyweight:'وزن‌بدن',cardio:'هوازی',running:'دویدن',dips:'دیپ',fly:'قفسه',flye:'قفسه',press:'پرس',row:'زیربغل',curl:'جلوبازو',squat:'اسکات',deadlift:'ددلیفت',lunge:'لانج',crossover:'کراس'};
+Stationary bike|Cardio|cycling machine|/
+Wide-grip bench press|Chest|barbell|Chest/Front delts+Triceps
+Paused bench press|Chest|barbell|Chest/Front delts+Triceps
+Smith machine bench press|Chest|smith machine|Chest/Front delts+Triceps
+Hammer Strength chest press|Chest|machine plate loaded|Chest/Front delts+Triceps
+Hammer Strength incline press|Upper chest|machine plate loaded|Upper chest/Front delts+Triceps
+Decline dumbbell press|Lower chest|dumbbell|Chest/Triceps+Front delts
+Neutral-grip dumbbell press|Chest|dumbbell hammer grip|Chest/Triceps+Front delts
+Squeeze press|Chest|dumbbell hammer grip|Chest/Triceps+Front delts
+Incline cable fly|Upper chest|cable crossover flye bench|Upper chest/Front delts
+Single-arm cable fly|Chest|cable crossover flye one arm|Chest/Front delts
+Cable chest press|Chest|cable|Chest/Front delts+Triceps
+Machine fly|Chest|machine pec deck flye|Chest/Front delts
+Dumbbell pullover|Chest|dumbbell lats|Chest+Lats/Triceps
+Decline push-up|Upper chest|bodyweight pushup|Upper chest/Triceps+Front delts
+Incline push-up|Chest|bodyweight pushup|Chest/Triceps+Front delts
+Diamond push-up|Triceps|bodyweight pushup close|Triceps+Chest/Front delts
+Landmine press|Upper chest|barbell shoulders|Upper chest+Front delts/Triceps
+Wide-grip pull-up|Back|lats bodyweight pullup|Lats/Biceps+Upper back
+Neutral-grip pull-up|Back|lats bodyweight pullup hammer grip|Lats/Biceps+Upper back+Forearms
+Weighted pull-up|Back|lats pullup|Lats/Biceps+Upper back
+Assisted pull-up machine|Back|lats machine pullup|Lats/Biceps+Upper back
+Wide-grip lat pulldown|Back|lats cable|Lats/Biceps+Upper back
+Reverse-grip lat pulldown|Back|lats cable underhand|Lats/Biceps+Upper back
+Neutral-grip lat pulldown|Back|lats cable hammer grip|Lats/Biceps+Upper back
+Single-arm lat pulldown|Back|lats cable one arm|Lats/Biceps
+Machine lat pulldown|Back|lats machine|Lats/Biceps+Upper back
+Cable pullover|Back|lats cable rope|Lats/Triceps
+Pendlay row|Back|barbell|Upper back+Lats/Biceps+Rear delts+Lower back
+Underhand barbell row|Back|barbell reverse grip yates|Lats+Upper back/Biceps+Rear delts
+Seal row|Back|barbell dumbbell bench|Upper back+Lats/Biceps+Rear delts
+Meadows row|Back|landmine barbell one arm|Lats+Upper back/Biceps+Rear delts
+Kroc row|Back|dumbbell one arm|Lats+Upper back/Biceps+Forearms
+Incline dumbbell row|Back|dumbbell chest supported bench|Upper back+Lats/Biceps+Rear delts
+Wide-grip seated cable row|Back|cable|Upper back/Rear delts+Lats+Biceps
+Single-arm cable row|Back|cable one arm|Lats+Upper back/Biceps
+Machine row|Back|machine|Upper back+Lats/Biceps+Rear delts
+Inverted row|Back|bodyweight|Upper back+Lats/Biceps+Rear delts
+Sumo deadlift|Back|barbell legs|Glutes+Quads+Hamstrings/Lower back+Adductors+Traps
+Trap bar deadlift|Back|hex bar legs|Quads+Glutes+Hamstrings/Lower back+Traps
+Good morning|Hamstrings|barbell lower back|Hamstrings+Lower back/Glutes
+Superman|Lower back|bodyweight|Lower back/Glutes
+Cable shrug|Traps|cable|Traps/Forearms
+Smith machine shrug|Traps|smith machine|Traps/Forearms
+Farmer's walk|Traps|dumbbell carry grip|Traps+Forearms/Abs
+Hammer grip dumbbell front raise|Front delts|shoulders dumbbell neutral|Front delts/Upper chest
+Cable front raise|Front delts|shoulders cable|Front delts/Upper chest
+Barbell front raise|Front delts|shoulders barbell|Front delts/Upper chest
+Plate front raise|Front delts|shoulders plate|Front delts/Upper chest
+Seated dumbbell lateral raise|Side delts|shoulders dumbbell|Side delts/Traps
+Machine lateral raise|Side delts|shoulders machine|Side delts/Traps
+Lean-away lateral raise|Side delts|shoulders dumbbell cable one arm|Side delts/
+Y-raise|Side delts|shoulders dumbbell cable|Side delts+Rear delts/Traps
+Cable rear delt fly|Rear delts|shoulders cable crossover|Rear delts/Upper back
+Bent-over rear delt raise|Rear delts|shoulders dumbbell|Rear delts/Upper back
+Seated barbell overhead press|Shoulders|barbell military|Front delts/Side delts+Triceps
+Push press|Shoulders|barbell|Front delts/Side delts+Triceps+Quads
+Smith machine shoulder press|Shoulders|smith machine|Front delts/Side delts+Triceps
+Standing dumbbell shoulder press|Shoulders|dumbbell|Front delts/Side delts+Triceps+Abs
+Single-arm dumbbell shoulder press|Shoulders|dumbbell one arm|Front delts/Side delts+Triceps+Obliques
+Behind-the-neck press|Shoulders|barbell|Front delts+Side delts/Triceps
+Cable upright row|Shoulders|cable traps|Side delts+Traps/Biceps
+Dumbbell upright row|Shoulders|dumbbell traps|Side delts+Traps/Biceps
+Band pull-apart|Rear delts|band shoulders|Rear delts+Upper back/
+External rotation|Rear delts|shoulders cable dumbbell rotator cuff|Rear delts/
+Spider curl|Biceps|arms dumbbell barbell|Biceps/
+Bayesian cable curl|Biceps|arms cable|Biceps/
+Cable hammer curl|Biceps|arms cable rope hammer grip|Biceps+Forearms/
+Cross-body hammer curl|Biceps|arms dumbbell hammer grip|Biceps+Forearms/
+Reverse curl|Forearms|arms barbell ez-bar|Forearms+Biceps/
+Drag curl|Biceps|arms barbell|Biceps/
+Machine curl|Biceps|arms machine|Biceps/
+Zottman curl|Biceps|arms dumbbell|Biceps+Forearms/
+21s|Biceps|arms barbell|Biceps/Forearms
+High cable curl|Biceps|arms cable|Biceps/
+Wrist curl|Forearms|arms dumbbell barbell|Forearms/
+Reverse wrist curl|Forearms|arms dumbbell barbell|Forearms/
+Straight-bar pushdown|Triceps|arms cable|Triceps/
+V-bar pushdown|Triceps|arms cable|Triceps/
+Single-arm cable pushdown|Triceps|arms cable one arm|Triceps/
+Reverse-grip pushdown|Triceps|arms cable underhand|Triceps/
+EZ-bar skull crusher|Triceps|arms lying extension|Triceps/
+Dumbbell skull crusher|Triceps|arms dumbbell lying extension|Triceps/
+JM press|Triceps|arms barbell|Triceps/Chest
+Machine triceps extension|Triceps|arms machine|Triceps/
+Bench dip|Triceps|arms bodyweight dips|Triceps/Front delts+Chest
+Machine dip|Triceps|arms machine dips|Triceps/Chest+Front delts
+Tate press|Triceps|arms dumbbell|Triceps/
+High-bar squat|Quads|legs barbell|Quads+Glutes/Adductors+Lower back
+Low-bar squat|Quads|legs barbell|Glutes+Quads/Hamstrings+Lower back+Adductors
+Box squat|Quads|legs barbell|Quads+Glutes/Hamstrings
+Pause squat|Quads|legs barbell|Quads+Glutes/Adductors
+Smith machine squat|Quads|legs smith machine|Quads+Glutes/Adductors
+Belt squat|Quads|legs machine|Quads+Glutes/Adductors
+Pendulum squat|Quads|legs machine|Quads/Glutes
+Sissy squat|Quads|legs bodyweight|Quads/
+Single-leg leg press|Quads|legs machine one leg|Quads+Glutes/Hamstrings
+Reverse lunge|Quads|legs glutes dumbbell barbell|Quads+Glutes/Hamstrings+Adductors
+Static lunge|Quads|legs split squat dumbbell|Quads+Glutes/Adductors
+Step-up|Quads|legs glutes dumbbell box|Quads+Glutes/Hamstrings
+Single-leg extension|Quads|legs machine one leg|Quads/
+Dumbbell Romanian deadlift|Hamstrings|legs dumbbell glutes|Hamstrings+Glutes/Lower back
+Single-leg Romanian deadlift|Hamstrings|legs dumbbell glutes one leg|Hamstrings+Glutes/Lower back+Obliques
+Stiff-leg deadlift|Hamstrings|legs barbell|Hamstrings/Glutes+Lower back
+Standing leg curl|Hamstrings|legs machine one leg|Hamstrings/Calves
+Nordic curl|Hamstrings|legs bodyweight|Hamstrings/Calves
+Glute-ham raise|Hamstrings|legs bodyweight|Hamstrings/Glutes+Calves
+Kettlebell swing|Glutes|legs kettlebell|Glutes+Hamstrings/Lower back+Abs
+Machine hip thrust|Glutes|legs machine|Glutes/Hamstrings
+Single-leg hip thrust|Glutes|legs bodyweight one leg|Glutes/Hamstrings
+Cable pull-through|Glutes|legs cable|Glutes+Hamstrings/Lower back
+Frog pump|Glutes|legs bodyweight|Glutes/
+Hip adduction machine|Adductors|legs machine inner thigh|Adductors/
+Copenhagen plank|Adductors|legs bodyweight inner thigh|Adductors/Obliques
+Leg press calf raise|Calves|legs machine|Calves/
+Smith machine calf raise|Calves|legs smith machine|Calves/
+Single-leg calf raise|Calves|legs dumbbell one leg|Calves/
+Donkey calf raise|Calves|legs machine|Calves/
+Decline crunch|Abs|core bench|Abs/
+Machine crunch|Abs|core machine|Abs/
+Hanging knee raise|Abs|core|Abs/Forearms
+Captain's chair leg raise|Abs|core|Abs/
+Lying leg raise|Abs|core|Abs/
+Reverse crunch|Abs|core|Abs/
+Sit-up|Abs|core|Abs/
+Side plank|Obliques|core|Obliques/Abs
+Cable woodchopper|Obliques|core cable|Obliques/Abs
+Pallof press|Obliques|core cable anti rotation|Obliques+Abs/
+Dead bug|Abs|core|Abs/
+Mountain climber|Abs|core cardio|Abs/Front delts
+Dumbbell side bend|Obliques|core dumbbell|Obliques/
+Elliptical|Cardio|machine|/
+Stair climber|Cardio|machine stairmaster|/
+Jump rope|Cardio|skipping|/
+Burpee|Cardio|bodyweight|/`.split('\n').map(l=>{const[name,label,tags,mu]=l.split('|');const[pp,ss]=mu.split('/');return{name,label,tags,p:pp?pp.split('+'):[],s:ss?ss.split('+'):[]}});
+const FA={chest:'سینه',upper:'بالاسینه بالا',lower:'زیرسینه پایین',back:'پشت',lats:'زیربغل',shoulders:'سرشانه شانه',delts:'سرشانه',biceps:'جلوبازو جلو بازو',triceps:'پشت‌بازو پشت بازو',arms:'بازو',forearms:'ساعد',quads:'جلوپا جلو پا',hamstrings:'پشت‌پا پشت پا',glutes:'باسن',calves:'ساق',abs:'شکم',core:'شکم',obliques:'پهلو',traps:'کول ذوزنقه',legs:'پا',cable:'سیم‌کش سیمکش سیم کش',dumbbell:'دمبل db',barbell:'هالتر bb',machine:'دستگاه',smith:'اسمیت',bodyweight:'وزن‌بدن',cardio:'هوازی',running:'دویدن',dips:'دیپ',fly:'قفسه',flye:'قفسه',press:'پرس',row:'زیربغل',curl:'جلوبازو',squat:'اسکات',deadlift:'ددلیفت',lunge:'لانج',crossover:'کراس',one:'single unilateral تک',hammer:'neutral چکشی',neutral:'hammer',underhand:'reverse supinated',reverse:'underhand',seated:'نشسته',incline:'شیب‌دار',decline:'شیب‌منفی'};
 const norm=v=>String(v||'').toLowerCase().replace(/[‌\-–_(),.]/g,' ').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').trim();
 const words=t=>{const b=norm(t).split(' ');return norm(b.concat(b.map(w=>FA[w]||'')).join(' ')).split(' ')};
 LIB.forEach(x=>{x.n=norm(x.name);x.w=words(x.name+' '+x.label+' '+x.tags)});
@@ -640,7 +776,8 @@ const CARDIO=new Set(['treadmill','rowing machine','stationary bike']);
 function musOf(name){
  const n=norm(name);if(!n)return null;
  const L=LIB.find(x=>x.n===n);if(L)return L;
- const a=S.settings.ai&&S.settings.ai.map&&S.settings.ai.map[n];return a?{p:a.p||[],s:a.s||[],ai:1}:null;
+ const a=S.settings.ai&&S.settings.ai.map&&S.settings.ai.map[n];if(a)return{p:a.p||[],s:a.s||[],ai:1};
+ const b=(S.settings.aiLib||[]).find(x=>x&&norm(x.name)===n);return b?{p:b.p||[],s:b.s||[],ai:1}:null;
 }
 function dayMus(d){
  const m={},g={},unknown=[];
@@ -705,9 +842,10 @@ Use only the allowed muscle names. Include every exercise and every day. Write i
 function acSearch(q){
  const t=norm(q).split(' ').filter(Boolean),qn=norm(q);if(!t.length)return[];
  const mine=new Set(names().map(n=>n.toLowerCase()));
- const own=names().filter(n=>!LIB.some(x=>x.name.toLowerCase()===n.toLowerCase())).map(n=>({name:n,label:'Used before',n:norm(n),w:words(n),used:1}));
+ const aiL=(S.settings.aiLib||[]).filter(x=>x&&x.name&&!LIB.some(y=>y.n===norm(x.name))).map(x=>({name:x.name,label:x.label||'',p:x.p||[],s:x.s||[],n:norm(x.name),w:words(x.name+' '+(x.label||'')+' '+(x.p||[]).join(' ')),ai:1}));
+ const own=names().filter(n=>!LIB.some(x=>x.name.toLowerCase()===n.toLowerCase())&&!aiL.some(x=>x.n===norm(n))).map(n=>({name:n,label:'Used before',n:norm(n),w:words(n),used:1}));
  const res=[];
- for(const x of own.concat(LIB)){
+ for(const x of own.concat(aiL,LIB)){
   if(x.n===qn)continue;
   if(!t.every(k=>x.w.some(w=>w.startsWith(k))||(k.length>2&&x.n.includes(k))))continue;
   const inName=t.every(k=>x.n.split(' ').some(w=>w.startsWith(k)));
@@ -729,15 +867,42 @@ function acPlace(){
 }
 function acUpdate(inp){
  acIn=inp;acList=acSearch(inp.value);acI=-1;
- if(!acList.length){AC.hidden=true;return}
- AC.innerHTML=acList.map((x,i)=>`<button type="button" role="option" data-i="${i}" aria-selected="false"><span>${esc(x.name)}</span><small>${esc(x.label)}</small></button>`).join('');
+ const q=inp.value.trim();
+ if(norm(q).length>=3&&!acList.some(x=>x.n===norm(q)))acList.push({ask:q,name:q});
+ acShow();
+}
+function acShow(msg){
+ if(!acList.length&&!msg){AC.hidden=true;return}
+ AC.innerHTML=acList.map((x,i)=>x.ask?`<button type="button" role="option" class="ask" data-i="${i}" aria-selected="false"><span>Search with AI: “${esc(x.ask)}”</span><small>Claude</small></button>`:`<button type="button" role="option" data-i="${i}" aria-selected="false"><span>${esc(x.name)}</span><small>${esc(x.label)}${x.ai?' · AI':''}</small></button>`).join('')+(msg?`<p class="acm">${esc(msg)}</p>`:'');
  AC.hidden=false;acPlace();
 }
 function acPick(i){
  const x=acList[i],inp=acIn;if(!x||!inp)return;
+ if(x.ask){acAsk(x.ask);return}
  inp.value=x.name;acClose();
+ if(x.ai&&x.p){const L=(S.settings.aiLib||[]).filter(y=>y&&norm(y.name)!==x.n);L.push({name:x.name,label:x.label,p:x.p,s:x.s});S.settings.aiLib=L.slice(-200);setTimeout(()=>{if(S.ready&&!S.sample)put('m','settings',S.settings)},0)}
  inp.dispatchEvent(new Event('input',{bubbles:true}));acClose();
  if(inp.id==='newEx')A.addEx();
+}
+let acBusy=false;
+async function acAsk(q){
+ if(acBusy)return;acBusy=true;const inp=acIn;
+ acList=[];acShow('Asking Claude for exercises like “'+q+'”…');
+ try{
+  const smp=window.claude&&window.claude.use?await window.claude.use('sample'):null;
+  if(!smp)throw{message:'AI search isn\'t available here. You can still keep your own name.'};
+  const prompt=`List up to 6 real gym exercises that best match what a lifter typed: ${JSON.stringify(q)}. It may be English or Persian, misspelled, or name a muscle, equipment or a variation (grip, angle, single-arm). Put the closest match first. Use common English exercise names.
+Allowed muscle names: ${MLIST.join(', ')}.
+Reply with JSON only: {"exercises":[{"name":"Exercise name","muscle":"main muscle in two or three words","primary":["muscle"],"secondary":["muscle"]}]}`;
+  let v;
+  if(typeof smp.json==='function')v=await smp.json(prompt,{modelTier:'quick'});
+  else{const r=await smp(prompt,{modelTier:'quick'});const t=String(r.text||'');v=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+  const ok=a=>Array.isArray(a)?a.filter(m=>MLIST.includes(m)):[];
+  const list=(v&&Array.isArray(v.exercises)?v.exercises:[]).filter(x=>x&&typeof x.name==='string'&&x.name.trim()).slice(0,6).map(x=>({name:x.name.trim().slice(0,80),label:String(x.muscle||'').slice(0,30),p:ok(x.primary),s:ok(x.secondary),n:norm(x.name),ai:1}));
+  if(acIn!==inp||!document.contains(inp)){acBusy=false;return}
+  acList=list;acI=-1;acShow(list.length?'':'No matches found. You can keep the name you typed.');
+ }catch(e){if(acIn===inp){acList=[];acShow(e&&e.code==='rate_limited'?'Too many AI searches just now. Try again in a minute.':(e&&e.message)||'AI search failed. You can keep the name you typed.')}}
+ acBusy=false;
 }
 function acKey(e){
  if(AC.hidden||!acList.length||e.target!==acIn)return false;
