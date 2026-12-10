@@ -219,6 +219,19 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 | R25.5 | Progress shows cardio for the last 30 days: sessions, time, distance and longest per activity | Done |
 | R25.6 | Distance in km with kg, miles with lb; decimal comma or dot | Done |
 
+## R26: Steps (2026-12-10)
+
+Garmin Connect can't be connected for free (the only connector, athletedata, is a paid third-party service) and the Garmin Connect app has no steps export, so steps are typed in by hand.
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R26.1 | Type daily steps with a date (default today) on the Train screen and on Progress; one entry per day, saving again replaces it | Done |
+| R26.2 | Progress shows the latest day, 30-day average, days at goal (or best day), and a bar chart of the last 30 days with the goal line | Done |
+| R26.3 | Optional daily step goal | Done |
+| R26.4 | Edit and delete entries (delete can be undone); the calendar day view shows that day's steps | Done |
+| R26.5 | Steps CSV export and included in the full backup / restore | Done |
+| R26.6 | Garmin Connect sync | Not possible for free (see above) |
+
 ## Ideas not wanted
 
 | Idea | Decision |

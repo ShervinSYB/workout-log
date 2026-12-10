@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.15.0 (2026-12-10)
+- Daily steps: quick entry on the Train screen, 30-day chart with goal line and averages on Progress, steps in the calendar day view, CSV export and backups.
+
 ## 1.14.0 (2026-12-10)
 - Cardio entries: minutes, distance and calories with pace and speed, in the plan, workouts, history, exports and a 30-day cardio summary on Progress.
 
