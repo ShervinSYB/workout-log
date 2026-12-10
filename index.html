@@ -125,6 +125,9 @@ hr.sep{border:0;border-top:2px solid var(--ink);margin:28px 0 24px;opacity:.15}
 .ck svg{width:22px;height:22px;stroke:transparent;fill:none;stroke-width:3.5}
 .ck[aria-pressed=true]{background:#1f9d4c;border-color:#1f9d4c}
 .ck[aria-pressed=true] svg{stroke:#fff}
+.sr.isrec .n{background:var(--yel);color:#141414;border-radius:8px;line-height:36px}
+.recl{margin:2px 14px 6px;font-size:14px;font-weight:600;color:light-dark(#8a6400,var(--yel))}
+@media (prefers-reduced-motion:no-preference){.sr.isrec .n{animation:rpop .45s ease-out}@keyframes rpop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}}
 .exn{padding:8px 14px 0}
 .exn textarea{min-height:60px;font-size:16px}
 .exn .btn{padding:0 4px;min-height:36px}
@@ -472,17 +475,18 @@ function vLog(){
 }
 
 function vSession(){
- const D=S.draft,sug=names();
+ const D=S.draft,sug=names(),RX=draftRecords(D),RK=new Map(RX.map(r=>[r.i+'-'+r.j,r.t]));S.recN=RX.length;
  return`<div class="bar"><b>${esc(D.dayName)}</b><span id="el" class="nw"></span><span id="sum" class="nw"></span><span class="rest" id="rest"></span></div>
  <div class="row" style="margin-bottom:16px"><label for="dDate" class="mut small">Date</label><input id="dDate" data-in="date" type="date" value="${esc(D.date)}" style="width:auto"><span class="sp mut small">Tick a set when it's done to start the rest timer.</span></div>
  ${D.ex.map((e,i)=>{const p=lastFor(e.name,D.id);return`<section class="ex"><div class="exh"><input id="en-${i}" data-in="en" data-e="${i}" value="${esc(e.name)}" aria-label="Exercise name" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false">
  <div class="hint">${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(setsText(p.e.sets,p.e.name))}`:'First time logging this exercise'}${e.msg?` · <b>${esc(e.msg)}</b>`:''}</div></div>
  <div class="exn">${e.note||e.noteOpen?`<label for="exnote-${i}" class="mut small">Note</label><textarea id="exnote-${i}" data-in="exNote" data-e="${i}" rows="2" maxlength="500" placeholder="e.g. seat height 4, use the rope, left shoulder felt tight">${esc(e.note||'')}</textarea>`:`<button class="btn ghost" data-a="exNoteOpen" data-e="${i}">+ Add note</button>`}</div>
  <div class="sets"><div class="sr hd"><span>Set</span><span class="h-pv">Last</span><span>${U()}</span><span>Reps</span><span></span></div>
- ${e.sets.map((x,j)=>{const pv=p&&p.e.sets.filter(z=>z.done)[j];return`<div class="sr ${x.done?'done':''}"><span class="n">${j+1}</span><span class="pv">${pv?`${+pv.w>0?fw(pv.w):isBW(e.name)?'BW':'0'} × ${esc(pv.r)}`:'–'}</span>
+ ${e.sets.map((x,j)=>{const pv=p&&p.e.sets.filter(z=>z.done)[j];const rt=RK.get(i+'-'+j);return`<div class="sr ${x.done?'done':''} ${rt?'isrec':''}"><span class="n" ${rt?`title="Record: ${REC_TXT[rt]}"`:''}>${j+1}</span><span class="pv">${pv?`${+pv.w>0?fw(pv.w):isBW(e.name)?'BW':'0'} × ${esc(pv.r)}`:'–'}</span>
  <input id="w-${i}-${j}" data-in="w" data-e="${i}" data-s="${j}" type="text" inputmode="decimal" autocomplete="off" value="${fw(x.w)}" aria-label="Set ${j+1} weight">
  <input id="r-${i}-${j}" data-in="r" data-e="${i}" data-s="${j}" type="number" inputmode="numeric" min="0" value="${esc(x.r)}" aria-label="Set ${j+1} reps">
  <button class="ck" data-a="ck" data-e="${i}" data-s="${j}" aria-pressed="${!!x.done}" aria-label="Set ${j+1} done"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>`}).join('')}</div>
+ ${RX.filter(r=>r.i===i).map(r=>`<p class="recl">New record on set ${r.j+1}: ${fwu(e.sets[r.j].w,e.name,'no weight')} × ${esc(e.sets[r.j].r)}, ${REC_TXT[r.t]}</p>`).join('')}
  <div class="exf"><button class="btn ghost" data-a="addSet" data-e="${i}">+ Add set</button>${e.sets.length?`<button class="btn ghost" data-a="delSet" data-e="${i}">Remove last set</button>`:''}<span class="row sp" style="gap:0"><button class="btn ghost" id="exmv-${i}-u" data-a="exMv" data-e="${i}" data-v="-1" ${i?'':'disabled'} aria-label="Move ${esc(e.name)} up">↑ Up</button><button class="btn ghost" id="exmv-${i}-d" data-a="exMv" data-e="${i}" data-v="1" ${i<D.ex.length-1?'':'disabled'} aria-label="Move ${esc(e.name)} down">↓ Down</button><button class="btn ghost" data-a="delEx" data-e="${i}">Remove exercise</button></span></div></section>`}).join('')}
  <div class="row" style="margin:8px 0 24px"><input id="newEx" data-in="newEx" value="${esc(S.newEx||'')}" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Add an exercise: try upper chest or cable" style="flex:1 1 240px"><button class="btn dark" data-a="addEx">Add exercise</button></div>
  <label for="notes" class="mut small">Notes</label><textarea id="notes" data-in="notes" placeholder="How did it feel? Sleep, pain, anything to remember.">${esc(D.notes)}</textarea>
@@ -511,7 +515,7 @@ function vPlan(){
 function histItem(s,prIds){const mins=s.end&&s.start?Math.round((s.end-s.start)/6e4):0,sets=s.ex.reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0);return`<article class="hs"><div class="when"><div class="big">${fd(s.date,{day:'numeric',month:'short'})}</div><div class="mut small">${fd(s.date,{weekday:'long'})}${pd(s.date).getFullYear()!==new Date().getFullYear()?' '+pd(s.date).getFullYear():''}</div></div>
  <div><div class="row"><h3>${esc(s.dayName||'Workout')}</h3><span class="mut small nw">${mins?mins+' min · ':''}${sets} sets · ${big(toU(vol(s)))} ${U()}</span>
  <span class="row sp"><button class="btn ghost" data-a="sEdit" data-id="${esc(s.id)}">Edit</button><button class="btn ghost" data-a="sDel" data-id="${esc(s.id)}">Delete</button></span></div>
- <div class="tbl"><table><tbody>${s.ex.filter(e=>e.sets.some(z=>z.done)).map(e=>`<tr><td style="width:40%">${esc(e.name)}${prIds.has(s.id+'|'+e.name.toLowerCase())?'<span class="tag">Record</span>':''}</td><td>${esc(setsText(e.sets,e.name))}${e.note?`<div class="hn">${esc(e.note)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>
+ <div class="tbl"><table><tbody>${s.ex.filter(e=>e.sets.some(z=>z.done)).map(e=>`<tr><td style="width:40%">${esc(e.name)}${prIds.has(s.id+'|'+e.name.toLowerCase())||e.sets.some(z=>z.pr)?'<span class="tag">Record</span>':''}</td><td>${esc(setsText(e.sets,e.name))}${e.note?`<div class="hn">${esc(e.note)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>
  ${s.notes?`<p class="mut small" style="margin:4px 0 0">${esc(s.notes)}</p>`:''}</div></article>`}
 const prIdsOf=()=>new Set(Object.values(records()).flatMap(r=>r.hist.filter(h=>h.pr).map(h=>h.sid+'|'+r.name.toLowerCase())));
 function vHistory(){
@@ -573,7 +577,7 @@ function tick(){
  const sec=Math.max(0,Math.floor((Date.now()-D.start)/1000));
  el.textContent=D.edit?'':`${Math.floor(sec/60)}:${pad(sec%60)}`;
  const all=D.ex.reduce((a,e)=>a+e.sets.length,0),dn=D.ex.reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0);
- sm.textContent=`${dn}/${all} sets · ${big(toU(vol(D)))} ${U()}`;
+ sm.textContent=`${dn}/${all} sets · ${big(toU(vol(D)))} ${U()}${S.recN?` · ${S.recN} record${S.recN===1?'':'s'}`:''}`;
  const R=S.rest;
  if(R){const left=Math.ceil((R.end-Date.now())/1000);
   if(left<=-4){S.rest=null;rs.innerHTML=''}
@@ -600,7 +604,7 @@ const A={
  calDay(b){const k=b.dataset.k;S.calSel=S.calSel===k?null:k;render();const d=document.getElementById('cald');if(d&&S.calSel)d.scrollIntoView({block:'nearest',behavior:'smooth'})},
  calClose(){S.calSel=null;render()},
  calMonth(b){const m=b.dataset.m||'';S.calMonth=m;if(S.calSel&&m&&S.calSel.slice(0,7)!==m)S.calSel=null;render()},
- ck(b){const x=S.draft.ex[+b.dataset.e].sets[+b.dataset.s];x.done=!x.done;if(x.done&&!(+x.r>0))x.r=S.draft.ex[+b.dataset.e].target||'';if(x.done){const sec=+S.draft.ex[+b.dataset.e].rest||+S.settings.rest||90;S.rest={end:Date.now()+sec*1000}}saveDraft();render()},
+ ck(b){const x=S.draft.ex[+b.dataset.e].sets[+b.dataset.s];x.done=!x.done;if(x.done&&!(+x.r>0))x.r=S.draft.ex[+b.dataset.e].target||'';if(x.done){const sec=+S.draft.ex[+b.dataset.e].rest||+S.settings.rest||90;S.rest={end:Date.now()+sec*1000};const rt=setRecord(S.draft,+b.dataset.e,+b.dataset.s);if(rt){const ex=S.draft.ex[+b.dataset.e];toast(`New record! ${ex.name}: ${fwu(x.w,ex.name,'no weight')} × ${x.r}, ${REC_TXT[rt]}`);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}}saveDraft();render()},
  addSet(b){const e=S.draft.ex[+b.dataset.e],l=e.sets[e.sets.length-1];e.sets.push({w:l?l.w:0,r:l?l.r:'',done:false});saveDraft();render()},
  delSet(b){S.draft.ex[+b.dataset.e].sets.pop();saveDraft();render()},
  exNoteOpen(b){const i=+b.dataset.e;S.draft.ex[i].noteOpen=true;render();const t=document.getElementById('exnote-'+i);if(t)t.focus()},
@@ -610,12 +614,13 @@ const A={
  addEx(){const v=$('#newEx').value.trim();S.newEx='';if(!v){$('#newEx').focus();return}const pe=S.days.flatMap(d=>d.ex).find(e=>e.name.toLowerCase()===v.toLowerCase());S.draft.ex.push(planEx(pe||{name:v,sets:3,reps:10,w:0,rest:S.settings.rest}));saveDraft();render();const n=S.draft.ex.length-1;const w=document.getElementById(`w-${n}-0`);if(w)w.focus()},
  finish(){
   if(!canWrite())return;const D=S.draft;
-  const ex=D.ex.map(e=>({name:e.name.trim()||'Exercise',rest:e.rest,...(String(e.note||'').trim()?{note:String(e.note).trim().slice(0,500)}:{}),sets:e.sets.filter(z=>z.done).map(z=>({w:+z.w||0,r:+z.r||0,done:true}))})).filter(e=>e.sets.length);
+  const RX=draftRecords(D),RK=new Map(RX.map(r=>[r.i+'-'+r.j,r.t]));
+  const ex=D.ex.map((e,i)=>({name:e.name.trim()||'Exercise',rest:e.rest,...(String(e.note||'').trim()?{note:String(e.note).trim().slice(0,500)}:{}),sets:e.sets.map((z,j)=>({z,t:RK.get(i+'-'+j)})).filter(o=>o.z.done).map(({z,t})=>({w:+z.w||0,r:+z.r||0,done:true,...(t?{pr:t}:{})}))})).filter(e=>e.sets.length);
   if(!ex.length){toast('Tick at least one set as done before finishing.');return}
   materialize();
   const s={id:D.id,date:D.date||today(),dayId:D.dayId,dayName:D.dayName,start:D.start,end:D.edit?D.end:Date.now(),notes:D.notes||'',ex};
   const i=S.sessions.findIndex(x=>x.id===s.id);if(i>=0)S.sessions[i]=s;else S.sessions.push(s);
-  put('s',s.id,s);S.draft=null;S.rest=null;saveDraft();location.hash='#history';render();window.scrollTo(0,0);toast(D.edit?'Changes saved.':`Workout saved: ${big(toU(vol(s)))} ${U()} lifted.`);
+  put('s',s.id,s);S.draft=null;S.rest=null;saveDraft();location.hash='#history';render();window.scrollTo(0,0);toast(D.edit?'Changes saved.':`Workout saved: ${big(toU(vol(s)))} ${U()} lifted${RX.length?`, ${RX.length} new record${RX.length===1?'':'s'}`:''}.`);
  },
  discard(b){if(!S.draft.edit&&!armed(b))return;S.draft=null;S.rest=null;saveDraft();render()},
  restAdd(){if(S.rest){S.rest.end+=15000;S.rest.buzzed=false;tick()}},
@@ -668,6 +673,28 @@ window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
 
 
+
+/* ---------- records during a workout ---------- */
+const REC_TXT={weight:'heaviest ever',e1:'best set ever',reps:'most reps at this weight'};
+function histPool(name,skip){
+ const n=norm(name),out=[];
+ for(const s of S.sessions){if(s.id===skip)continue;for(const e of s.ex)if(norm(e.name)===n)for(const z of e.sets)if(z.done&&+z.r>0)out.push({w:+z.w||0,r:+z.r})}
+ return out;
+}
+function setRecord(D,ei,si,cache){
+ const ex=D.ex[ei],x=ex&&ex.sets[si];if(!x||!x.done||!(+x.r>0))return null;
+ const n=norm(ex.name);if(!n)return null;
+ const base=cache?(cache[n]||(cache[n]=histPool(ex.name,D.id))):histPool(ex.name,D.id);
+ if(!base.length)return null;
+ const pool=base.slice();
+ D.ex.forEach((e,k)=>{if(norm(e.name)!==n||k>ei)return;e.sets.forEach((z,j)=>{if((k<ei||j<si)&&z.done&&+z.r>0)pool.push({w:+z.w||0,r:+z.r})})});
+ const w=+x.w||0,r=+x.r;
+ const maxW=Math.max(0,...pool.map(q=>q.w));if(w>0&&w>maxW+1e-9)return'weight';
+ const maxE=Math.max(0,...pool.map(q=>e1(q.w,q.r)));if(w>0&&e1(w,r)>maxE+.01)return'e1';
+ const atLeast=pool.filter(q=>q.w>=w-1e-9);const maxR=atLeast.length?Math.max(...atLeast.map(q=>q.r)):Infinity;if(r>maxR)return'reps';
+ return null;
+}
+function draftRecords(D){const c={},out=[];D.ex.forEach((e,i)=>e.sets.forEach((z,j)=>{const t=setRecord(D,i,j,c);if(t)out.push({i,j,t})}));return out}
 /* ---------- body weight ---------- */
 const bwSorted=()=>[...S.bw].sort((a,b)=>a.date.localeCompare(b.date));
 function bwDelta(L,days){
@@ -799,7 +826,7 @@ function readBackup(file){
    const d=JSON.parse(String(fr.result));
    if(!d||d.app!=='workout-log'||!Array.isArray(d.days)||!Array.isArray(d.sessions))throw 0;
    const days=d.days.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('d_')&&Array.isArray(x.ex)).map(x=>({id:x.id,name:String(x.name||'Day'),order:+x.order||0,ex:x.ex.filter(e=>e&&typeof e==='object').map(e=>({name:String(e.name||''),sets:+e.sets||0,reps:+e.reps||0,w:+e.w||0,rest:+e.rest||0,...(+e.repsMax>+e.reps?{repsMax:+e.repsMax}:{}),...(+e.step>0?{step:+e.step}:{})}))}));
-   const sessions=d.sessions.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('s_')&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Array.isArray(x.ex)).map(x=>({id:x.id,date:x.date,dayId:String(x.dayId||''),dayName:String(x.dayName||''),start:+x.start||0,end:+x.end||0,notes:String(x.notes||''),ex:x.ex.filter(e=>e&&Array.isArray(e.sets)).map(e=>({name:String(e.name||''),rest:+e.rest||0,...(e.note?{note:String(e.note).slice(0,500)}:{}),sets:e.sets.map(z=>({w:+z.w||0,r:+z.r||0,done:!!z.done}))}))}));
+   const sessions=d.sessions.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('s_')&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Array.isArray(x.ex)).map(x=>({id:x.id,date:x.date,dayId:String(x.dayId||''),dayName:String(x.dayName||''),start:+x.start||0,end:+x.end||0,notes:String(x.notes||''),ex:x.ex.filter(e=>e&&Array.isArray(e.sets)).map(e=>({name:String(e.name||''),rest:+e.rest||0,...(e.note?{note:String(e.note).slice(0,500)}:{}),sets:e.sets.map(z=>({w:+z.w||0,r:+z.r||0,done:!!z.done,...(REC_TXT[z.pr]?{pr:z.pr}:{})}))}))}));
    const bw=(Array.isArray(d.bw)?d.bw:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&+x.kg>0).map(x=>({id:'b_'+x.date,date:x.date,kg:+x.kg}));
    pendingRestore={days,sessions,bw,settings:d.settings&&typeof d.settings==='object'?d.settings:null,exported:String(d.exported||'').slice(0,10)};
   }catch(e){pendingRestore=null;toast('That file is not a Workout log backup.')}

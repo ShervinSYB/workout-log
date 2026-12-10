@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.0 (2026-12-10)
+- Record alerts during a workout: heaviest weight, best set (estimated 1RM) or most reps at a weight, shown the moment a set is ticked and saved with the workout.
+
 ## 1.11.0 (2026-12-10)
 - Rep ranges (e.g. 8–12) with double progression: the workout sheet suggests one more rep per set each session and more weight once every set reaches the top of the range.
 - Weight step per exercise and a default weight step.

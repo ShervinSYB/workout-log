@@ -189,6 +189,16 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 | R22.4 | Weight step per exercise (blank = default), plus a default weight step for the whole plan (2.5 kg / 5 lb) | Done |
 | R22.5 | Suggestions only pre-fill the boxes; the owner can always type their own weight and reps, and what is typed is saved | Done |
 
+## R23: Record alerts during a workout (2026-12-10)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R23.1 | When a ticked set beats the best for that exercise, show "New record!" straight away | Done |
+| R23.2 | Record kinds, checked in order: heaviest weight ever; best set ever (highest estimated 1RM); most reps at that weight or heavier | Done |
+| R23.3 | Mark the set (yellow set number), explain it under the sets, and count records in the top bar and the finish message | Done |
+| R23.4 | Save the record with the workout so History shows the Record tag | Done |
+| R23.5 | The first time an exercise is logged does not count as a record | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |
