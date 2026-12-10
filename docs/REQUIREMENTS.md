@@ -170,3 +170,9 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 | ID | Request | Status |
 |----|---------|--------|
 | R20.1 | Move exercises up and down during a workout (e.g. when a machine is busy), keeping the sets already entered | Done: "↑ Up" and "↓ Down" under each exercise; only that workout changes, not the plan |
+
+## Ideas not wanted
+
+| Idea | Decision |
+|------|----------|
+| Plate calculator (which plates to load on each side of the bar) | Not wanted by the owner (2026-12-10) |
