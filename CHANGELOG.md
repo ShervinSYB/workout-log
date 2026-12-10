@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.3 (2026-12-10)
+- Long exercise names fit: on phones the name takes the whole row in the plan, and "Remove exercise" moved to the bottom of each exercise in a workout.
+
 ## 1.5.2 (2026-12-10)
 - "Search with AI" shows as soon as an exercise box is tapped, with recently used exercises, and stays pinned at the bottom of the list.
 

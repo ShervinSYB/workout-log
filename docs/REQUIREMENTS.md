@@ -104,3 +104,11 @@ This file collects the owner's requests. Each new request is added here, then bu
 |----|---------|--------|
 | R12.1 | Show "Search with AI" as soon as the cursor is in an exercise box, before typing | Done: shown with up to 5 recently used exercises; tapping it while empty explains to type or describe the move first |
 | R12.2 | Keep the AI option visible while typing | Done: shown for any text (was 3+ letters) and pinned to the bottom of the list |
+
+## R13: Long exercise names (2026-12-10)
+
+| ID | Problem | Status |
+|----|---------|--------|
+| R13.1 | Long names (e.g. "Overhead cable triceps extension") were cut off in the plan's exercise box on a phone | Fixed: on phones the name gets the whole row; ↑ ↓ × sit beside the numbers |
+| R13.2 | Same on the workout sheet | Fixed: "Remove exercise" moved to the bottom of each exercise so the name has the full width |
+| R13.3 | Number boxes must still fit values like 150 and 112,5 on narrow phones | Done (checked at 360 and 390 px wide) |

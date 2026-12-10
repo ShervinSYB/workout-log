@@ -79,7 +79,7 @@ textarea{min-height:80px;resize:vertical}
 .bar .rest .big{font-size:26px;color:var(--yel);min-width:3ch;text-align:right}
 .bar .btn{min-height:36px;padding:0 10px;background:#2b2c30;color:#fff;border-color:#3b3c40}
 .ex{border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden}
-.exh{background:var(--pan);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.exh{background:var(--pan);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px 10px;align-items:center}
 .exh input{font:700 22px "Barlow Condensed",sans-serif;border-color:transparent;background:transparent;padding:4px 6px;min-height:40px}
 .exh input:hover{border-color:var(--line)}
 .exh .hint{grid-column:1/-1;font-size:14px;color:var(--mut);padding-left:6px}
@@ -156,10 +156,16 @@ nav a{padding:8px 10px 10px;font-size:16px}
 .sr{grid-template-columns:1.6em minmax(0,1fr) minmax(0,1fr) 48px}
 .sr .pv{display:none}
 .sr.hd .h-pv{display:none}
-.pr{grid-template-columns:repeat(4,minmax(0,1fr)) 44px}
-.pr .nm{grid-row:1;grid-column:1/4}
-.pr .mv{grid-row:1;grid-column:4/6;justify-content:flex-end}
+.pr{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1.2fr) 30px 30px 30px;gap:8px 5px}
+.day.card{padding:14px 12px}
+.pr>input:not(.nm){padding:8px 2px;text-align:center;font-variant-numeric:tabular-nums}
+.pr.hd>span{text-align:center}
+.pr.hd>span.h-nm{text-align:start}
+.pr .nm{grid-row:1;grid-column:1/-1}
+.pr .mv{grid-row:2;grid-column:5/7;justify-content:space-between}
+.pr .x{width:30px}
 .pr>input:not(.nm),.pr>.x{grid-row:2}
+.pr>.x{grid-column:7}
 .pr.hd .h-mv{display:none}
 .pr.hd>span{grid-row:auto}
 .pr{border-top:1px solid var(--line);padding:8px 0}
@@ -384,14 +390,13 @@ function vSession(){
  return`<div class="bar"><b>${esc(D.dayName)}</b><span id="el" class="nw"></span><span id="sum" class="nw"></span><span class="rest" id="rest"></span></div>
  <div class="row" style="margin-bottom:16px"><label for="dDate" class="mut small">Date</label><input id="dDate" data-in="date" type="date" value="${esc(D.date)}" style="width:auto"><span class="sp mut small">Tick a set when it's done to start the rest timer.</span></div>
  ${D.ex.map((e,i)=>{const p=lastFor(e.name,D.id);return`<section class="ex"><div class="exh"><input id="en-${i}" data-in="en" data-e="${i}" value="${esc(e.name)}" aria-label="Exercise name" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false">
- <button class="btn ghost" data-a="delEx" data-e="${i}">Remove</button>
  <div class="hint">${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(setsText(p.e.sets,p.e.name))}`:'First time logging this exercise'}${e.up?` · <b>Up ${fw(inc())} ${U()}: you hit every rep last time</b>`:''}</div></div>
  <div class="sets"><div class="sr hd"><span>Set</span><span class="h-pv">Last</span><span>${U()}</span><span>Reps</span><span></span></div>
  ${e.sets.map((x,j)=>{const pv=p&&p.e.sets.filter(z=>z.done)[j];return`<div class="sr ${x.done?'done':''}"><span class="n">${j+1}</span><span class="pv">${pv?`${+pv.w>0?fw(pv.w):isBW(e.name)?'BW':'0'} × ${esc(pv.r)}`:'–'}</span>
  <input id="w-${i}-${j}" data-in="w" data-e="${i}" data-s="${j}" type="text" inputmode="decimal" autocomplete="off" value="${fw(x.w)}" aria-label="Set ${j+1} weight">
  <input id="r-${i}-${j}" data-in="r" data-e="${i}" data-s="${j}" type="number" inputmode="numeric" min="0" value="${esc(x.r)}" aria-label="Set ${j+1} reps">
  <button class="ck" data-a="ck" data-e="${i}" data-s="${j}" aria-pressed="${!!x.done}" aria-label="Set ${j+1} done"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>`}).join('')}</div>
- <div class="exf"><button class="btn ghost" data-a="addSet" data-e="${i}">+ Add set</button>${e.sets.length?`<button class="btn ghost" data-a="delSet" data-e="${i}">Remove last set</button>`:''}</div></section>`}).join('')}
+ <div class="exf"><button class="btn ghost" data-a="addSet" data-e="${i}">+ Add set</button>${e.sets.length?`<button class="btn ghost" data-a="delSet" data-e="${i}">Remove last set</button>`:''}<button class="btn ghost sp" data-a="delEx" data-e="${i}">Remove exercise</button></div></section>`}).join('')}
  <div class="row" style="margin:8px 0 24px"><input id="newEx" data-in="newEx" value="${esc(S.newEx||'')}" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Add an exercise: try upper chest or cable" style="flex:1 1 240px"><button class="btn dark" data-a="addEx">Add exercise</button></div>
  <label for="notes" class="mut small">Notes</label><textarea id="notes" data-in="notes" placeholder="How did it feel? Sleep, pain, anything to remember.">${esc(D.notes)}</textarea>
  <div class="row" style="margin-top:20px"><button class="btn pri" data-a="finish" ${S.ready?'':'disabled'}>${D.edit?'Save changes':'Finish workout'}</button><button class="btn" data-a="discard">${D.edit?'Cancel edit':'Discard'}</button></div>`;
@@ -407,7 +412,7 @@ function vPlan(){
  ${musChips(d)}
  <div class="pr hd"><span class="h-nm">Exercise</span><span>Sets</span><span>Reps</span><span>${U()}</span><span>Rest s</span><span class="h-mv"></span><span></span></div>
  ${d.ex.map((e,i)=>`<div class="pr"><input class="nm" id="pf-${esc(d.id)}-${i}-name" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="name" value="${esc(e.name)}" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Exercise or muscle, e.g. upper chest" aria-label="Exercise name">
- ${['sets','reps','w','rest'].map(f=>`<input id="pf-${esc(d.id)}-${i}-${f}" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="${f}" type="${f==='w'?'text':'number'}" inputmode="${f==='w'?'decimal':'numeric'}" autocomplete="off" min="0" value="${f==='w'?fw(e.w):esc(e[f])}" aria-label="${f==='w'?'Weight':f}">`).join('')}
+ ${['sets','reps','w','rest'].map(f=>`<input id="pf-${esc(d.id)}-${i}-${f}" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="${f}" type="text" inputmode="${f==='w'?'decimal':'numeric'}" autocomplete="off" min="0" value="${f==='w'?fw(e.w):esc(e[f])}" aria-label="${f==='w'?'Weight':f}">`).join('')}
  <span class="mv"><button class="x" id="mv-${esc(d.id)}-${i}-u" data-a="rowMv" data-d="${esc(d.id)}" data-i="${i}" data-v="-1" ${i?'':'disabled'} aria-label="Move ${esc(e.name)} up">↑</button><button class="x" id="mv-${esc(d.id)}-${i}-d" data-a="rowMv" data-d="${esc(d.id)}" data-i="${i}" data-v="1" ${i<d.ex.length-1?'':'disabled'} aria-label="Move ${esc(e.name)} down">↓</button></span>
  <button class="x" data-a="rowDel" data-d="${esc(d.id)}" data-i="${i}" aria-label="Remove ${esc(e.name)}">×</button></div>`).join('')}
  <button class="btn ghost" data-a="rowAdd" data-d="${esc(d.id)}" style="margin-top:6px">+ Add exercise</button></section>`).join('')}
