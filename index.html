@@ -177,7 +177,9 @@ const U=()=>S.settings.unit;
 const toU=kg=>U()==='kg'?kg:kg*LB;
 const fromU=v=>U()==='kg'?v:v/LB;
 const r1=v=>Math.round(v*10)/10;
-const fw=kg=>kg==null||kg===''?'':String(r1(toU(+kg)));
+const DEC=(1.5).toLocaleString().includes(',')?',':'.';
+const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)&&n>0?n:0};
+const fw=kg=>kg==null||kg===''?'':String(r1(toU(+kg))).replace('.',DEC);
 const fwu=kg=>(+kg>0?fw(kg)+' '+U():'BW');
 const inc=()=>U()==='kg'?2.5:5/LB;
 const e1=(w,r)=>r>0&&w>0?(r===1?w:w*(1+r/30)):0;
@@ -359,7 +361,7 @@ function vSession(){
  <div class="hint">${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(setsText(p.e.sets))}`:'First time logging this exercise'}${e.up?` · <b>Up ${fw(inc())} ${U()}: you hit every rep last time</b>`:''}</div></div>
  <div class="sets"><div class="sr hd"><span>Set</span><span class="h-pv">Last</span><span>${U()}</span><span>Reps</span><span></span></div>
  ${e.sets.map((x,j)=>{const pv=p&&p.e.sets.filter(z=>z.done)[j];return`<div class="sr ${x.done?'done':''}"><span class="n">${j+1}</span><span class="pv">${pv?`${+pv.w>0?fw(pv.w):'BW'} × ${esc(pv.r)}`:'–'}</span>
- <input id="w-${i}-${j}" data-in="w" data-e="${i}" data-s="${j}" type="number" inputmode="decimal" step="any" min="0" value="${fw(x.w)}" aria-label="Set ${j+1} weight">
+ <input id="w-${i}-${j}" data-in="w" data-e="${i}" data-s="${j}" type="text" inputmode="decimal" autocomplete="off" value="${fw(x.w)}" aria-label="Set ${j+1} weight">
  <input id="r-${i}-${j}" data-in="r" data-e="${i}" data-s="${j}" type="number" inputmode="numeric" min="0" value="${esc(x.r)}" aria-label="Set ${j+1} reps">
  <button class="ck" data-a="ck" data-e="${i}" data-s="${j}" aria-pressed="${!!x.done}" aria-label="Set ${j+1} done"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>`}).join('')}</div>
  <div class="exf"><button class="btn ghost" data-a="addSet" data-e="${i}">+ Add set</button>${e.sets.length?`<button class="btn ghost" data-a="delSet" data-e="${i}">Remove last set</button>`:''}</div></section>`}).join('')}
@@ -376,7 +378,7 @@ function vPlan(){
  <span class="row sp"><button class="btn ghost" data-a="dayMv" data-d="${esc(d.id)}" data-v="-1" ${di?'':'disabled'} aria-label="Move up">Move up</button><button class="btn ghost" data-a="dayMv" data-d="${esc(d.id)}" data-v="1" ${di<S.days.length-1?'':'disabled'} aria-label="Move down">Move down</button><button class="btn ghost" data-a="dayDel" data-d="${esc(d.id)}">Delete day</button></span></div>
  <div class="pr hd"><span class="h-nm">Exercise</span><span>Sets</span><span>Reps</span><span>${U()}</span><span>Rest s</span><span></span></div>
  ${d.ex.map((e,i)=>`<div class="pr"><input class="nm" id="pf-${esc(d.id)}-${i}-name" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="name" value="${esc(e.name)}" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Exercise or muscle, e.g. upper chest" aria-label="Exercise name">
- ${['sets','reps','w','rest'].map(f=>`<input id="pf-${esc(d.id)}-${i}-${f}" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="${f}" type="number" inputmode="decimal" min="0" step="any" value="${f==='w'?fw(e.w):esc(e[f])}" aria-label="${f==='w'?'Weight':f}">`).join('')}
+ ${['sets','reps','w','rest'].map(f=>`<input id="pf-${esc(d.id)}-${i}-${f}" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="${f}" type="${f==='w'?'text':'number'}" inputmode="${f==='w'?'decimal':'numeric'}" autocomplete="off" min="0" value="${f==='w'?fw(e.w):esc(e[f])}" aria-label="${f==='w'?'Weight':f}">`).join('')}
  <button class="x" data-a="rowDel" data-d="${esc(d.id)}" data-i="${i}" aria-label="Remove ${esc(e.name)}">×</button></div>`).join('')}
  <button class="btn ghost" data-a="rowAdd" data-d="${esc(d.id)}" style="margin-top:6px">+ Add exercise</button></section>`).join('')}
  <div class="row"><label for="defRest" class="mut small">Default rest between sets (seconds)</label><input id="defRest" data-in="defRest" type="number" min="0" value="${esc(S.settings.rest)}" style="width:110px"></div>`;
@@ -494,13 +496,13 @@ const A={
  metric(b){S.metric=b.dataset.m;render()}
 };
 const IN={
- w(t){const x=S.draft.ex[+t.dataset.e].sets[+t.dataset.s];x.w=t.value===''?0:fromU(+t.value);saveDraft();tick()},
+ w(t){const x=S.draft.ex[+t.dataset.e].sets[+t.dataset.s];x.w=fromU(num(t.value));saveDraft();tick()},
  r(t){S.draft.ex[+t.dataset.e].sets[+t.dataset.s].r=t.value===''?'':Math.max(0,Math.round(+t.value));saveDraft();tick()},
  en(t){S.draft.ex[+t.dataset.e].name=t.value;saveDraft()},
  notes(t){S.draft.notes=t.value;saveDraft()},
  date(t){S.draft.date=t.value||today();saveDraft()},
  pn(t){if(!planEdit())return;const d=dayOf(t);d.name=t.value;saveDay(d)},
- pf(t){if(!planEdit())return;const d=dayOf(t),e=d.ex[+t.dataset.i],f=t.dataset.f;e[f]=f==='name'?t.value:f==='w'?fromU(+t.value||0):Math.max(0,Math.round(+t.value||0));saveDay(d)},
+ pf(t){if(!planEdit())return;const d=dayOf(t),e=d.ex[+t.dataset.i],f=t.dataset.f;e[f]=f==='name'?t.value:f==='w'?fromU(num(t.value)):Math.max(0,Math.round(+t.value||0));saveDay(d)},
  defRest(t){if(!planEdit())return;S.settings.rest=Math.max(0,Math.round(+t.value||0));clearTimeout(IN.rt);IN.rt=setTimeout(()=>put('m','settings',S.settings),500)},
  pEx(t){S.pEx=t.value;render()},
  newEx(t){S.newEx=t.value}

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.3 (2026-12-10)
+- Weights accept a decimal comma (7,5) as well as a dot (7.5), and are shown with the phone's own decimal mark.
+
 ## 1.2.2 (2026-12-10)
 - Fixed the root cause of typed exercise names and new exercises disappearing in the plan: data loaded from the account is read-only, and edits to it were silently ignored. The app now works on a copy.
 
