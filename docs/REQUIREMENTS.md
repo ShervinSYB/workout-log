@@ -28,3 +28,16 @@ This file collects the owner's requests. Each new request is added here, then bu
 |----|-------------|--------|
 | R3.1 | Keep the code in the owner's GitHub account as a project | Done (github.com/ShervinSYB/workout-log) |
 | R3.2 | Keep the owner's requirements with the code | Done (this file) |
+
+## R4: Exercise name suggestions (2026-12-10)
+
+> "Can you make auto correct options for the exercises I am trying to write? So when I am trying to write upper chest then it shows upper chest dumbbell, barbell, fly (cable machine) … or if I wanted to type something else I still can do it."
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R4.1 | Show suggestions while typing an exercise name (plan, workout, "add an exercise") | Done |
+| R4.2 | Search by muscle, e.g. "upper chest" → incline dumbbell press, incline barbell press, incline dumbbell fly, low-to-high cable fly … | Done |
+| R4.3 | Search by equipment: dumbbell, barbell, cable (cable machine / cable crossover = دستگاه سیم‌کش), machine | Done |
+| R4.4 | Persian words also work, e.g. سیم کش, سینه, دمبل, پشت بازو | Done |
+| R4.5 | Free text still allowed: suggestions never replace what you type unless you tap one | Done |
+| R4.6 | Exercises you have used before are suggested first | Done |

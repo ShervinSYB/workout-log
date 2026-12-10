@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (2026-12-10)
+- Exercise name suggestions from a library of about 85 exercises, searchable by name, muscle (e.g. "upper chest"), equipment (dumbbell, barbell, cable, machine) or Persian words (سیم کش، سینه، دمبل).
+- Exercises you have used before come first. You can still type any name.
+- Tapping a suggestion in "Add an exercise" adds it to the workout straight away.
+
 ## 1.1.0 (2026-12-10)
 - Fixed slow typing on iPhone: the screen no longer redraws while you type.
 - Fixed typed text disappearing when adding exercises: a late saved copy no longer overwrites newer edits.

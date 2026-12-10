@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workout log</title>
-<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
+<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -120,6 +120,11 @@ textarea{min-height:80px;resize:vertical}
 .tbl td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line)}
 .tbl th.num{text-align:right}
 .empty{padding:40px 0;color:var(--mut)}
+#ac{position:absolute;z-index:30;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003;overflow-y:auto;padding:4px;-webkit-overflow-scrolling:touch}
+#ac[hidden]{display:none}
+#ac button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px 12px;min-height:44px;font:16px Barlow,sans-serif;color:var(--ink);cursor:pointer}
+#ac button:hover,#ac button[aria-selected=true]{background:var(--pan)}
+#ac small{color:var(--mut);font-size:13px;white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--rub);color:#fff;border-radius:10px;padding:10px 12px 10px 16px;display:none;gap:12px;align-items:center;z-index:20;box-shadow:0 4px 14px #0004;max-width:calc(100% - 32px)}
 #toast.on{display:flex}
 #toast button{background:none;border:1px solid #fff6;color:#fff;border-radius:6px;min-height:36px;padding:0 12px;font:600 15px Barlow,sans-serif;cursor:pointer}
@@ -150,6 +155,7 @@ table{font-size:14px}
  <p id="status">Loading your log…</p>
 </header>
 <main id="app"></main>
+<div id="ac" role="listbox" aria-label="Exercise suggestions" hidden></div>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Undo</button></div>
 <script>
 {
@@ -348,7 +354,7 @@ function vSession(){
  const D=S.draft,sug=names();
  return`<div class="bar"><b>${esc(D.dayName)}</b><span id="el" class="nw"></span><span id="sum" class="nw"></span><span class="rest" id="rest"></span></div>
  <div class="row" style="margin-bottom:16px"><label for="dDate" class="mut small">Date</label><input id="dDate" data-in="date" type="date" value="${esc(D.date)}" style="width:auto"><span class="sp mut small">Tick a set when it's done to start the rest timer.</span></div>
- ${D.ex.map((e,i)=>{const p=lastFor(e.name,D.id);return`<section class="ex"><div class="exh"><input id="en-${i}" data-in="en" data-e="${i}" value="${esc(e.name)}" aria-label="Exercise name" list="exl">
+ ${D.ex.map((e,i)=>{const p=lastFor(e.name,D.id);return`<section class="ex"><div class="exh"><input id="en-${i}" data-in="en" data-e="${i}" value="${esc(e.name)}" aria-label="Exercise name" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false">
  <button class="btn ghost" data-a="delEx" data-e="${i}">Remove</button>
  <div class="hint">${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(setsText(p.e.sets))}`:'First time logging this exercise'}${e.up?` · <b>Up ${fw(inc())} ${U()}: you hit every rep last time</b>`:''}</div></div>
  <div class="sets"><div class="sr hd"><span>Set</span><span class="h-pv">Last</span><span>${U()}</span><span>Reps</span><span></span></div>
@@ -357,8 +363,7 @@ function vSession(){
  <input id="r-${i}-${j}" data-in="r" data-e="${i}" data-s="${j}" type="number" inputmode="numeric" min="0" value="${esc(x.r)}" aria-label="Set ${j+1} reps">
  <button class="ck" data-a="ck" data-e="${i}" data-s="${j}" aria-pressed="${!!x.done}" aria-label="Set ${j+1} done"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>`}).join('')}</div>
  <div class="exf"><button class="btn ghost" data-a="addSet" data-e="${i}">+ Add set</button>${e.sets.length?`<button class="btn ghost" data-a="delSet" data-e="${i}">Remove last set</button>`:''}</div></section>`}).join('')}
- <datalist id="exl">${sug.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
- <div class="row" style="margin:8px 0 24px"><input id="newEx" data-in="newEx" value="${esc(S.newEx||'')}" list="exl" placeholder="Add an exercise, e.g. Lateral raise" style="flex:1 1 240px"><button class="btn dark" data-a="addEx">Add exercise</button></div>
+ <div class="row" style="margin:8px 0 24px"><input id="newEx" data-in="newEx" value="${esc(S.newEx||'')}" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Add an exercise: try upper chest or cable" style="flex:1 1 240px"><button class="btn dark" data-a="addEx">Add exercise</button></div>
  <label for="notes" class="mut small">Notes</label><textarea id="notes" data-in="notes" placeholder="How did it feel? Sleep, pain, anything to remember.">${esc(D.notes)}</textarea>
  <div class="row" style="margin-top:20px"><button class="btn pri" data-a="finish" ${S.ready?'':'disabled'}>${D.edit?'Save changes':'Finish workout'}</button><button class="btn" data-a="discard">${D.edit?'Cancel edit':'Discard'}</button></div>`;
 }
@@ -370,11 +375,10 @@ function vPlan(){
  ${S.days.map((d,di)=>`<section class="day card"><div class="dh"><input id="pn-${esc(d.id)}" data-in="pn" data-d="${esc(d.id)}" value="${esc(d.name)}" aria-label="Day name">
  <span class="row sp"><button class="btn ghost" data-a="dayMv" data-d="${esc(d.id)}" data-v="-1" ${di?'':'disabled'} aria-label="Move up">Move up</button><button class="btn ghost" data-a="dayMv" data-d="${esc(d.id)}" data-v="1" ${di<S.days.length-1?'':'disabled'} aria-label="Move down">Move down</button><button class="btn ghost" data-a="dayDel" data-d="${esc(d.id)}">Delete day</button></span></div>
  <div class="pr hd"><span class="h-nm">Exercise</span><span>Sets</span><span>Reps</span><span>${U()}</span><span>Rest s</span><span></span></div>
- ${d.ex.map((e,i)=>`<div class="pr"><input class="nm" id="pf-${esc(d.id)}-${i}-name" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="name" value="${esc(e.name)}" list="exl2" placeholder="Exercise name" aria-label="Exercise name">
+ ${d.ex.map((e,i)=>`<div class="pr"><input class="nm" id="pf-${esc(d.id)}-${i}-name" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="name" value="${esc(e.name)}" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Exercise or muscle, e.g. upper chest" aria-label="Exercise name">
  ${['sets','reps','w','rest'].map(f=>`<input id="pf-${esc(d.id)}-${i}-${f}" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="${f}" type="number" inputmode="decimal" min="0" step="any" value="${f==='w'?fw(e.w):esc(e[f])}" aria-label="${f==='w'?'Weight':f}">`).join('')}
  <button class="x" data-a="rowDel" data-d="${esc(d.id)}" data-i="${i}" aria-label="Remove ${esc(e.name)}">×</button></div>`).join('')}
  <button class="btn ghost" data-a="rowAdd" data-d="${esc(d.id)}" style="margin-top:6px">+ Add exercise</button></section>`).join('')}
- <datalist id="exl2">${names().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
  <div class="row"><label for="defRest" class="mut small">Default rest between sets (seconds)</label><input id="defRest" data-in="defRest" type="number" min="0" value="${esc(S.settings.rest)}" style="width:110px"></div>`;
 }
 
@@ -502,9 +506,151 @@ const IN={
  newEx(t){S.newEx=t.value}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]&&!b.disabled)A[b.dataset.a](b)});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&IN[t.dataset.in])IN[t.dataset.in](t)});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='newEx'){e.preventDefault();A.addEx()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&IN[t.dataset.in])IN[t.dataset.in](t);if(t.dataset&&t.dataset.ac&&e.isTrusted)acUpdate(t)});
+document.addEventListener('keydown',e=>{if(acKey(e))return;if(e.key==='Enter'&&e.target.id==='newEx'){e.preventDefault();A.addEx()}});
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+
+
+/* ---------- exercise suggestions ---------- */
+const LIB=`Bench press|Chest|barbell flat
+Incline barbell press|Upper chest|barbell
+Incline dumbbell press|Upper chest|dumbbell
+Incline dumbbell fly|Upper chest|dumbbell flye
+Low-to-high cable fly|Upper chest|cable crossover flye
+Incline machine press|Upper chest|machine
+Incline Smith machine press|Upper chest|smith machine
+Dumbbell bench press|Chest|dumbbell flat
+Dumbbell fly|Chest|dumbbell flat flye
+Cable crossover|Chest|cable fly flye
+Pec deck|Chest|machine fly butterfly
+Chest press machine|Chest|machine
+Decline bench press|Lower chest|barbell
+High-to-low cable fly|Lower chest|cable crossover flye
+Chest dip|Lower chest|bodyweight dips
+Push-up|Chest|bodyweight pushup
+Deadlift|Back|hamstrings glutes barbell
+Pull-up|Back|lats bodyweight pullup
+Chin-up|Back|lats biceps bodyweight chinup
+Lat pulldown|Back|lats cable
+Close-grip lat pulldown|Back|lats cable
+Straight-arm cable pulldown|Back|lats cable
+Barbell row|Back|barbell bent over
+Dumbbell row|Back|dumbbell one arm
+Seated cable row|Back|cable
+T-bar row|Back|barbell
+Chest-supported row|Back|machine
+Rack pull|Back|traps barbell
+Back extension|Lower back|hyperextension
+Face pull|Rear delts|shoulders cable rope
+Overhead press|Shoulders|barbell military
+Seated dumbbell shoulder press|Shoulders|dumbbell
+Arnold press|Shoulders|dumbbell
+Machine shoulder press|Shoulders|machine
+Lateral raise|Side delts|shoulders dumbbell
+Cable lateral raise|Side delts|shoulders cable
+Front raise|Front delts|shoulders dumbbell
+Rear delt fly|Rear delts|shoulders dumbbell
+Reverse pec deck|Rear delts|shoulders machine
+Upright row|Shoulders|traps barbell
+Barbell shrug|Traps|barbell
+Dumbbell shrug|Traps|dumbbell
+Barbell curl|Biceps|arms barbell
+EZ-bar curl|Biceps|arms
+Dumbbell curl|Biceps|arms dumbbell
+Hammer curl|Biceps|forearms arms dumbbell
+Incline dumbbell curl|Biceps|arms dumbbell
+Preacher curl|Biceps|arms machine
+Cable curl|Biceps|arms cable
+Concentration curl|Biceps|arms dumbbell
+Triceps pushdown|Triceps|arms cable
+Rope triceps pushdown|Triceps|arms cable
+Overhead cable triceps extension|Triceps|arms cable
+Skull crusher|Triceps|arms barbell lying extension
+Close-grip bench press|Triceps|chest arms barbell
+Triceps dip|Triceps|arms bodyweight dips
+Dumbbell overhead triceps extension|Triceps|arms dumbbell
+Triceps kickback|Triceps|arms dumbbell cable
+Back squat|Quads|legs glutes barbell
+Front squat|Quads|legs barbell
+Leg press|Quads|legs glutes machine
+Hack squat|Quads|legs machine
+Bulgarian split squat|Quads|legs glutes dumbbell
+Walking lunge|Quads|legs glutes dumbbell
+Leg extension|Quads|legs machine
+Goblet squat|Quads|legs dumbbell
+Romanian deadlift|Hamstrings|legs glutes barbell
+Lying leg curl|Hamstrings|legs machine
+Seated leg curl|Hamstrings|legs machine
+Hip thrust|Glutes|legs barbell
+Glute bridge|Glutes|legs
+Cable glute kickback|Glutes|legs cable
+Hip abduction machine|Glutes|legs machine
+Calf raise|Calves|legs machine
+Standing calf raise|Calves|legs machine
+Seated calf raise|Calves|legs machine
+Plank|Abs|core
+Hanging leg raise|Abs|core
+Cable crunch|Abs|core cable
+Ab wheel rollout|Abs|core
+Crunch|Abs|core
+Russian twist|Abs|obliques core
+Treadmill|Cardio|running
+Rowing machine|Cardio|machine
+Stationary bike|Cardio|cycling machine`.split('\n').map(l=>{const[name,label,tags]=l.split('|');return{name,label,tags}});
+const FA={chest:'سینه',upper:'بالاسینه بالا',lower:'زیرسینه پایین',back:'پشت',lats:'زیربغل',shoulders:'سرشانه شانه',delts:'سرشانه',biceps:'جلوبازو جلو بازو',triceps:'پشت‌بازو پشت بازو',arms:'بازو',forearms:'ساعد',quads:'جلوپا جلو پا',hamstrings:'پشت‌پا پشت پا',glutes:'باسن',calves:'ساق',abs:'شکم',core:'شکم',obliques:'پهلو',traps:'کول ذوزنقه',legs:'پا',cable:'سیم‌کش سیمکش سیم کش',dumbbell:'دمبل db',barbell:'هالتر bb',machine:'دستگاه',smith:'اسمیت',bodyweight:'وزن‌بدن',cardio:'هوازی',running:'دویدن',dips:'دیپ',fly:'قفسه',flye:'قفسه',press:'پرس',row:'زیربغل',curl:'جلوبازو',squat:'اسکات',deadlift:'ددلیفت',lunge:'لانج',crossover:'کراس'};
+const norm=v=>String(v||'').toLowerCase().replace(/[‌\-–_(),.]/g,' ').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').trim();
+const words=t=>{const b=norm(t).split(' ');return norm(b.concat(b.map(w=>FA[w]||'')).join(' ')).split(' ')};
+LIB.forEach(x=>{x.n=norm(x.name);x.w=words(x.name+' '+x.label+' '+x.tags)});
+function acSearch(q){
+ const t=norm(q).split(' ').filter(Boolean),qn=norm(q);if(!t.length)return[];
+ const mine=new Set(names().map(n=>n.toLowerCase()));
+ const own=names().filter(n=>!LIB.some(x=>x.name.toLowerCase()===n.toLowerCase())).map(n=>({name:n,label:'Used before',n:norm(n),w:words(n),used:1}));
+ const res=[];
+ for(const x of own.concat(LIB)){
+  if(x.n===qn)continue;
+  if(!t.every(k=>x.w.some(w=>w.startsWith(k))||(k.length>2&&x.n.includes(k))))continue;
+  const inName=t.every(k=>x.n.split(' ').some(w=>w.startsWith(k)));
+  res.push({x,sc:(x.n.startsWith(qn)?0:inName?40:80)-(x.used||mine.has(x.name.toLowerCase())?30:0)+x.name.length*.1});
+ }
+ return res.sort((a,b)=>a.sc-b.sc).slice(0,8).map(r=>r.x);
+}
+const AC=$('#ac');let acIn=null,acList=[],acI=-1;
+function acClose(){AC.hidden=true;acIn=null;acList=[];acI=-1}
+function acPlace(){
+ if(!acIn||!document.contains(acIn)){acClose();return}
+ const r=acIn.getBoundingClientRect(),vv=window.visualViewport,vh=vv?vv.height+vv.offsetTop:innerHeight;
+ const below=vh-r.bottom,above=r.top,up=below<220&&above>below;
+ const w=Math.min(Math.max(r.width,280),innerWidth-16);
+ AC.style.width=w+'px';AC.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+scrollX+'px';
+ AC.style.maxHeight=Math.max(140,Math.min(330,(up?above:below)-12))+'px';
+ AC.style.top=(up?r.top+scrollY-AC.offsetHeight-4:r.bottom+scrollY+4)+'px';
+}
+function acUpdate(inp){
+ acIn=inp;acList=acSearch(inp.value);acI=-1;
+ if(!acList.length){AC.hidden=true;return}
+ AC.innerHTML=acList.map((x,i)=>`<button type="button" role="option" data-i="${i}" aria-selected="false"><span>${esc(x.name)}</span><small>${esc(x.label)}</small></button>`).join('');
+ AC.hidden=false;acPlace();
+}
+function acPick(i){
+ const x=acList[i],inp=acIn;if(!x||!inp)return;
+ inp.value=x.name;acClose();
+ inp.dispatchEvent(new Event('input',{bubbles:true}));acClose();
+ if(inp.id==='newEx')A.addEx();
+}
+function acKey(e){
+ if(AC.hidden||!acList.length||e.target!==acIn)return false;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();acI=(acI+(e.key==='ArrowDown'?1:-1)+acList.length)%acList.length;AC.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-selected',i===acI));return true}
+ if(e.key==='Escape'){acClose();return true}
+ if(e.key==='Enter'&&acI>=0){e.preventDefault();acPick(acI);return true}
+ return false;
+}
+AC.addEventListener('pointerdown',e=>e.preventDefault());
+AC.addEventListener('click',e=>{const b=e.target.closest('button');if(b)acPick(+b.dataset.i)});
+document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.ac)acUpdate(e.target)});
+document.addEventListener('focusout',e=>{if(e.target===acIn)setTimeout(()=>{if(document.activeElement!==acIn)acClose()},120)});
+window.addEventListener('scroll',()=>{if(!AC.hidden)acPlace()},{passive:true});
+window.addEventListener('resize',()=>{if(!AC.hidden)acPlace()});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if(!AC.hidden)acPlace()});
 
 /* ---------- boot ---------- */
 function boot(h){
