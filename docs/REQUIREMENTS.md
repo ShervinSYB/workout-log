@@ -208,6 +208,17 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 | R24.2 | Show the best set ever with its date, a mini chart (estimated 1RM per session, or total reps for bodyweight), and the last 8 sessions with notes | Done |
 | R24.3 | "Use" copies a past session's weights and reps into today's sets (ticked sets are kept); every box stays editable | Done |
 
+## R25: Cardio entries (2026-12-10)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R25.1 | Log cardio as minutes, distance and calories (all optional) instead of weight × reps | Done |
+| R25.2 | Cardio exercises are recognised automatically (treadmill, bike, rowing, elliptical, stair climber, running, walking, cycling, swimming…); any exercise can be switched with the "Cardio" button in the plan | Done |
+| R25.3 | Pace and speed worked out from minutes and distance; last time's numbers pre-filled | Done |
+| R25.4 | Cardio appears in History, the day view, exercise History ("Use" copies it), the top bar, the CSV (Minutes, Distance, Calories) and backups | Done |
+| R25.5 | Progress shows cardio for the last 30 days: sessions, time, distance and longest per activity | Done |
+| R25.6 | Distance in km with kg, miles with lb; decimal comma or dot | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |
