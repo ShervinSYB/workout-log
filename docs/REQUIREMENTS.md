@@ -260,6 +260,7 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R29.3 | Padel days count as trained in the calendar and appear in History, the CSV, the coach summary and "Cardio and sports" on Progress | Done |
 | R29.4 | Other sports in the library: tennis, squash, badminton, table tennis, football, basketball, volleyball (Persian names searchable) | Done |
 | R29.5 | Log a missed padel day from the calendar day view | Done |
+| R29.6 | Padel (and other sport) days are light blue in the calendar; a day with both lifting and padel is split red and blue | Done |
 
 ## Ideas not wanted
 

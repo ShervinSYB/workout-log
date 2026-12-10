@@ -68,6 +68,9 @@ input[type=date]::-webkit-calendar-picker-indicator{margin:0}
 .cal .c{border-radius:3px;background:var(--pan);border:1px solid var(--line);padding:0;margin:0;cursor:pointer;min-width:0}
 .cal .c:hover{border-color:var(--ink)}
 .cal .c.on{background:var(--red);border-color:var(--red)}
+.cal .c.on.spt{background:var(--sport);border-color:var(--sport)}
+.cal .c.on.mix{background:linear-gradient(135deg,var(--red) 50%,var(--sport) 50%);border-color:var(--sport)}
+.cal .c.on.rec.mix{background:linear-gradient(135deg,var(--yel) 50%,var(--sport) 50%)}
 .cal .c.on.rec{background:var(--yel);border-color:var(--yel)}
 .cal .c.fut{opacity:.25;cursor:default}
 .cal .c.td{outline:2px solid var(--ink);outline-offset:1px}
@@ -85,6 +88,9 @@ input[type=date]::-webkit-calendar-picker-indicator{margin:0}
 .mcal .dh{font-size:13px;color:var(--mut);text-align:center}
 .mcal .c{height:44px;border-radius:8px;background:var(--pan);border:1px solid var(--line);font:600 15px Barlow,sans-serif;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
 .mcal .c.on{background:var(--red);border-color:var(--red);color:#fff}
+.mcal .c.on.spt{background:var(--sport);border-color:var(--sport);color:#10233f}
+.mcal .c.on.mix{background:linear-gradient(135deg,var(--red) 50%,var(--sport) 50%);border-color:var(--sport);color:#fff;text-shadow:0 1px 2px #0008}
+.mcal .c.on.rec.mix{background:linear-gradient(135deg,var(--yel) 50%,var(--sport) 50%);color:#141414;text-shadow:none}
 .mcal .c.on.rec{background:var(--yel);border-color:var(--yel);color:#141414}
 .mcal .c.fut{opacity:.35;cursor:default}
 .mcal .c.td{outline:2px solid var(--ink);outline-offset:1px}
@@ -102,6 +108,7 @@ input[type=date]::-webkit-calendar-picker-indicator{margin:0}
 .bwlist summary{cursor:pointer;font-weight:600;padding:8px 0}
 .bwlist td{padding:2px 8px 2px 0}
 hr.sep{border:0;border-top:2px solid var(--ink);margin:28px 0 24px;opacity:.15}
+:root{--sport:light-dark(#8cbcff,#8fb8ff)}
 :root{--msil:light-dark(#d9d9d5,#34363b);--mnone:light-dark(#f2f2ef,#4a4c52)}
 .bmap{margin:0 0 18px}
 .bsvg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
@@ -453,6 +460,9 @@ function planEx(e){
 
 const ym=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
 const mName=(k,o={month:'short'})=>{const[y,m]=k.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString(undefined,o)};
+let KIND={};
+function dayKinds(){KIND={};for(const x of S.sessions){const o=KIND[x.date]||(KIND[x.date]={l:0,s:0});for(const e of x.ex){if(e.kind==='cardio'&&isSport(e.name))o.s=1;else o.l=1}}}
+const kindCls=k=>{const o=KIND[k];return!o?'':o.s&&o.l?'mix':o.s?'spt':''};
 function calBlock(cells,mon,done,prDays){
  const t=new Date(),cur=ym(t);
  const M=S.calMonth===undefined?cur:/^\d{4}-\d\d$/.test(S.calMonth||'')?S.calMonth:null;
@@ -463,16 +473,16 @@ function calBlock(cells,mon,done,prDays){
   if(!L.length||L[0][0]>2)L.unshift([0,new Date(mon.getFullYear(),mon.getMonth(),mon.getDate())]);
   const lab=L.map(([w,d])=>`<button class="ml" style="grid-column:${w+1}/span ${Math.min(3,12-w)}" data-a="calMonth" data-m="${ym(d)}">${d.toLocaleDateString(undefined,{month:'short'})}</button>`).join('');
   return`${chips}<div class="wk"><span></span><div class="calm">${lab}</div><div class="wkl">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal" aria-label="Training days, last 12 weeks">${cells}</div>
- <span></span><span class="mut small">Last 12 weeks, one column per week. Red: trained. Yellow: set a record. Outlined: today. Tap a day or a month.</span></div>`;
+ <span></span><span class="mut small">Last 12 weeks, one column per week. Red: trained. Yellow: set a record. Light blue: padel or sport. Outlined: today. Tap a day or a month.</span></div>`;
  }
  const[y,m]=M.split('-').map(Number),f=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),lead=(f.getDay()+6)%7;
  const prev=ym(new Date(y,m-2,1)),next=ym(new Date(y,m,1));
  const ses=S.sessions.filter(x=>x.date.slice(0,7)===M);
  let c='';for(let j=0;j<lead;j++)c+='<span></span>';
- for(let d=1;d<=n;d++){const k=M+'-'+pad(d);c+=`<button type="button" class="c ${done.has(k)?'on':''} ${prDays.has(k)?'rec':''} ${k>today()?'fut':''} ${k===today()?'td':''} ${S.calSel===k?'sel':''}" data-a="calDay" data-k="${k}" ${k>today()?'disabled':''} aria-label="${fd(k)}${done.has(k)?', trained':''}" aria-pressed="${S.calSel===k}">${d}</button>`}
+ for(let d=1;d<=n;d++){const k=M+'-'+pad(d);c+=`<button type="button" class="c ${done.has(k)?'on':''} ${kindCls(k)} ${prDays.has(k)?'rec':''} ${k>today()?'fut':''} ${k===today()?'td':''} ${S.calSel===k?'sel':''}" data-a="calDay" data-k="${k}" ${k>today()?'disabled':''} aria-label="${fd(k)}${done.has(k)?', trained':''}" aria-pressed="${S.calSel===k}">${d}</button>`}
  return`${chips}<div class="mv2"><div class="row"><button class="btn ghost" data-a="calMonth" data-m="${prev||''}" ${prev?'':'disabled'} aria-label="Previous month">‹</button><h3 style="flex:1;text-align:center">${esc(mName(M,{month:'long',year:'numeric'}))}</h3><button class="btn ghost" data-a="calMonth" data-m="${next||''}" ${next?'':'disabled'} aria-label="Next month">›</button></div>
  <div class="mcal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span class="dh">${x}</span>`).join('')}${c}</div>
- <p class="mut small" style="margin:10px 0 0">${ses.length} workout${ses.length===1?'':'s'} · ${big(toU(ses.reduce((a,x)=>a+vol(x),0)))} ${U()} lifted. Tap a day to see it.</p></div>`;
+ <p class="mut small" style="margin:10px 0 0">${ses.length} workout${ses.length===1?'':'s'} · ${big(toU(ses.reduce((a,x)=>a+vol(x),0)))} ${U()} lifted.</p><p class="mut small" style="margin:4px 0 0"><i class="sw" style="background:var(--red);margin-left:0"></i>trained <i class="sw" style="background:var(--yel)"></i>record <i class="sw" style="background:var(--sport)"></i>padel or sport · tap a day to see it</p></div>`;
 }
 function calDetail(){
  const k=S.calSel;if(!k)return'';
@@ -499,9 +509,9 @@ function sampleNote(){return`<div class="note row"><span>This is <b>example data
 
 function vLog(){
  if(S.draft)return vSession();
- const done=new Set(S.sessions.map(s=>s.date)),rec=records(),prDays=new Set(Object.values(rec).flatMap(r=>r.hist.filter(h=>h.pr).map(h=>h.date)));
+ dayKinds();const done=new Set(S.sessions.map(s=>s.date)),rec=records(),prDays=new Set(Object.values(rec).flatMap(r=>r.hist.filter(h=>h.pr).map(h=>h.date)));
  const t=new Date(),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)-11*7);
- let cells='';for(let i=0;i<12*7;i++){const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=ds(d);cells+=`<button type="button" class="c ${done.has(k)?'on':''} ${prDays.has(k)?'rec':''} ${k>today()?'fut':''} ${k===today()?'td':''} ${S.calSel===k?'sel':''}" data-a="calDay" data-k="${k}" ${k>today()?'disabled':''} aria-label="${fd(k)}${done.has(k)?', trained':''}" aria-pressed="${S.calSel===k}"></button>`}
+ let cells='';for(let i=0;i<12*7;i++){const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=ds(d);cells+=`<button type="button" class="c ${done.has(k)?'on':''} ${kindCls(k)} ${prDays.has(k)?'rec':''} ${k>today()?'fut':''} ${k===today()?'td':''} ${S.calSel===k?'sel':''}" data-a="calDay" data-k="${k}" ${k>today()?'disabled':''} aria-label="${fd(k)}${done.has(k)?', trained':''}" aria-pressed="${S.calSel===k}"></button>`}
  const wkStart=ds(new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)));
  const thisWk=S.sessions.filter(s=>s.date>=wkStart);
  const d30=ds(new Date(t.getFullYear(),t.getMonth(),t.getDate()-29));

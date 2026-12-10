@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.18.1 (2026-12-10)
+- Padel and sport days are light blue in the calendar; days with both lifting and padel are split red and blue.
+
 ## 1.18.0 (2026-12-10)
 - Padel: a "Log padel" card on the Train screen; sports are logged by time, calories and note, without distance.
 - Tennis, squash, badminton, table tennis, football, basketball and volleyball added to the library.
