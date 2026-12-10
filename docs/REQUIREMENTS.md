@@ -26,5 +26,5 @@ This file collects the owner's requests. Each new request is added here, then bu
 
 | ID | Requirement | Status |
 |----|-------------|--------|
-| R3.1 | Keep the code in the owner's GitHub account as a project | In progress |
+| R3.1 | Keep the code in the owner's GitHub account as a project | Done (github.com/ShervinSYB/workout-log) |
 | R3.2 | Keep the owner's requirements with the code | Done (this file) |
