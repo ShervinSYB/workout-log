@@ -68,9 +68,9 @@ textarea{min-height:80px;resize:vertical}
 .cal i.td{outline:2px solid var(--ink);outline-offset:1px}
 .wkl{display:grid;grid-template-rows:repeat(7,16px);gap:4px;font-size:13px;color:var(--mut)}
 .wkl span{line-height:1;display:flex;align-items:center;aspect-ratio:auto}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:12px;margin:0 0 28px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 28px}
 .fg{border-top:4px solid var(--ink);padding-top:8px}
-.fg .big{font-size:clamp(34px,5vw,46px)}
+.fg .big{font-size:clamp(26px,6.5vw,46px);white-space:nowrap}
 .fg:nth-child(1){border-color:var(--red)}.fg:nth-child(2){border-color:var(--blue)}.fg:nth-child(3){border-color:var(--yel)}
 /* session */
 .bar{position:sticky;top:0;z-index:5;background:var(--rub);color:#f4f4f2;border-radius:12px;padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 20px}
@@ -180,7 +180,8 @@ const r1=v=>Math.round(v*10)/10;
 const DEC=(1.5).toLocaleString().includes(',')?',':'.';
 const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)&&n>0?n:0};
 const fw=kg=>kg==null||kg===''?'':String(r1(toU(+kg))).replace('.',DEC);
-const fwu=kg=>(+kg>0?fw(kg)+' '+U():'BW');
+const isBW=name=>/pull ?up|chin ?up|push ?up|\bdips?\b|plank|crunch|sit ?up|leg raise|ab wheel|russian twist|glute bridge|back extension|burpee/.test(norm(name));
+const fwu=(kg,name,none='no weight')=>+kg>0?fw(kg)+' '+U():isBW(name||'')?'BW':none;
 const inc=()=>U()==='kg'?2.5:5/LB;
 const e1=(w,r)=>r>0&&w>0?(r===1?w:w*(1+r/30)):0;
 const vol=s=>s.ex.reduce((a,e)=>a+e.sets.reduce((b,x)=>b+(x.done?(+x.w||0)*(+x.r||0):0),0),0);
@@ -283,8 +284,8 @@ function lastFor(name,skip){
  return null;
 }
 const names=()=>[...new Set([...S.days.flatMap(d=>d.ex.map(e=>e.name)),...S.sessions.flatMap(s=>s.ex.map(e=>e.name))].filter(Boolean))].sort();
-function setsText(sets){
- const out=[];for(const x of sets.filter(z=>z.done)){const w=fwu(x.w);const l=out[out.length-1];if(l&&l.w===w)l.r.push(x.r);else out.push({w,r:[x.r]})}
+function setsText(sets,name){
+ const out=[];for(const x of sets.filter(z=>z.done)){const w=fwu(x.w,name);const l=out[out.length-1];if(l&&l.w===w)l.r.push(x.r);else out.push({w,r:[x.r]})}
  return out.map(g=>`${g.w} × ${g.r.join(', ')}`).join(' · ');
 }
 function records(){
@@ -340,14 +341,14 @@ function vLog(){
  const lastDay=id=>{const s=byDate(S.sessions).find(x=>x.dayId===id);if(!s)return'Not done yet';const n=Math.round((pd(today())-pd(s.date))/864e5);return n===0?'Last done today':n===1?'Last done yesterday':`Last done ${n} days ago`};
  const nextId=(()=>{const l=byDate(S.sessions)[0];if(!l||!S.days.length)return S.days[0]&&S.days[0].id;const i=S.days.findIndex(d=>d.id===l.dayId);return S.days[(i+1)%S.days.length].id})();
  return`<h2 style="margin-bottom:14px">${thisWk.length} workout${thisWk.length===1?'':'s'} this week</h2>
- <div class="figs"><div class="fg"><div class="big">${S.sessions.filter(s=>s.date>=d30).length}</div><span class="mut small">workouts, last 30 days</span></div>
+ <div class="figs"><div class="fg"><div class="big">${S.sessions.filter(s=>s.date>=d30).length}</div><span class="mut small">workouts in 30 days</span></div>
  <div class="fg"><div class="big nw">${big(toU(thisWk.reduce((a,s)=>a+vol(s),0)))} ${U()}</div><span class="mut small">lifted this week</span></div>
- <div class="fg"><div class="big">${prs}</div><span class="mut small">workouts with a record, last 30 days</span></div></div>
- <div class="wk"><div class="wkl">${['Mon','','Wed','','Fri','','Sun'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal" aria-label="Training days, last 16 weeks">${cells}</div>
- <span></span><span class="mut small">Last 16 weeks. Red: trained. Yellow: set a record.</span></div>
+ <div class="fg"><div class="big">${prs}</div><span class="mut small">record days in 30 days</span></div></div>
+ <div class="wk"><div class="wkl">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal" aria-label="Training days, last 16 weeks">${cells}</div>
+ <span></span><span class="mut small">Last 16 weeks, one column per week. Red: trained. Yellow: set a record. Outlined: today.</span></div>
  <div class="row" style="margin-bottom:12px"><h3>Start a workout</h3></div>
  <div class="grid">${S.days.map(d=>`<div class="card"><div class="row"><h3>${esc(d.name)}</h3>${d.id===nextId?'<span class="tag" style="margin:0">Up next</span>':''}<span class="sp mut small">${lastDay(d.id)}</span></div>
- <ul>${d.ex.map(e=>`<li><span>${esc(e.name)}</span><span class="nw mut">${+e.sets||0} × ${+e.reps||0} · ${fwu(e.w)}</span></li>`).join('')||'<li class="mut">No exercises yet</li>'}</ul>
+ <ul>${d.ex.map(e=>`<li><span>${esc(e.name)}</span><span class="nw mut">${+e.sets||0} × ${+e.reps||0} · ${fwu(e.w,e.name,'no weight set')}</span></li>`).join('')||'<li class="mut">No exercises yet</li>'}</ul>
  <button class="btn ${d.id===nextId?'pri':'dark'}" data-a="start" data-d="${esc(d.id)}">Start ${esc(d.name)}</button></div>`).join('')}
  <div class="card"><h3>Empty workout</h3><p class="mut">Add exercises as you go.</p><button class="btn" data-a="start" data-d="">Start empty</button>${S.days.length?'':' <a class="btn" href="#plan" style="display:inline-flex;align-items:center;text-decoration:none">Write a plan</a>'}</div></div>`;
 }
@@ -358,9 +359,9 @@ function vSession(){
  <div class="row" style="margin-bottom:16px"><label for="dDate" class="mut small">Date</label><input id="dDate" data-in="date" type="date" value="${esc(D.date)}" style="width:auto"><span class="sp mut small">Tick a set when it's done to start the rest timer.</span></div>
  ${D.ex.map((e,i)=>{const p=lastFor(e.name,D.id);return`<section class="ex"><div class="exh"><input id="en-${i}" data-in="en" data-e="${i}" value="${esc(e.name)}" aria-label="Exercise name" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false">
  <button class="btn ghost" data-a="delEx" data-e="${i}">Remove</button>
- <div class="hint">${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(setsText(p.e.sets))}`:'First time logging this exercise'}${e.up?` · <b>Up ${fw(inc())} ${U()}: you hit every rep last time</b>`:''}</div></div>
+ <div class="hint">${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(setsText(p.e.sets,p.e.name))}`:'First time logging this exercise'}${e.up?` · <b>Up ${fw(inc())} ${U()}: you hit every rep last time</b>`:''}</div></div>
  <div class="sets"><div class="sr hd"><span>Set</span><span class="h-pv">Last</span><span>${U()}</span><span>Reps</span><span></span></div>
- ${e.sets.map((x,j)=>{const pv=p&&p.e.sets.filter(z=>z.done)[j];return`<div class="sr ${x.done?'done':''}"><span class="n">${j+1}</span><span class="pv">${pv?`${+pv.w>0?fw(pv.w):'BW'} × ${esc(pv.r)}`:'–'}</span>
+ ${e.sets.map((x,j)=>{const pv=p&&p.e.sets.filter(z=>z.done)[j];return`<div class="sr ${x.done?'done':''}"><span class="n">${j+1}</span><span class="pv">${pv?`${+pv.w>0?fw(pv.w):isBW(e.name)?'BW':'0'} × ${esc(pv.r)}`:'–'}</span>
  <input id="w-${i}-${j}" data-in="w" data-e="${i}" data-s="${j}" type="text" inputmode="decimal" autocomplete="off" value="${fw(x.w)}" aria-label="Set ${j+1} weight">
  <input id="r-${i}-${j}" data-in="r" data-e="${i}" data-s="${j}" type="number" inputmode="numeric" min="0" value="${esc(x.r)}" aria-label="Set ${j+1} reps">
  <button class="ck" data-a="ck" data-e="${i}" data-s="${j}" aria-pressed="${!!x.done}" aria-label="Set ${j+1} done"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>`}).join('')}</div>
@@ -392,7 +393,7 @@ function vHistory(){
  ${list.map(s=>{const mins=s.end&&s.start?Math.round((s.end-s.start)/6e4):0,sets=s.ex.reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0);return`<article class="hs"><div class="when"><div class="big">${fd(s.date,{day:'numeric',month:'short'})}</div><div class="mut small">${fd(s.date,{weekday:'long'})}${pd(s.date).getFullYear()!==new Date().getFullYear()?' '+pd(s.date).getFullYear():''}</div></div>
  <div><div class="row"><h3>${esc(s.dayName||'Workout')}</h3><span class="mut small nw">${mins?mins+' min · ':''}${sets} sets · ${big(toU(vol(s)))} ${U()}</span>
  <span class="row sp"><button class="btn ghost" data-a="sEdit" data-id="${esc(s.id)}">Edit</button><button class="btn ghost" data-a="sDel" data-id="${esc(s.id)}">Delete</button></span></div>
- <div class="tbl"><table><tbody>${s.ex.filter(e=>e.sets.some(z=>z.done)).map(e=>`<tr><td style="width:40%">${esc(e.name)}${prIds.has(s.id+'|'+e.name.toLowerCase())?'<span class="tag">Record</span>':''}</td><td>${esc(setsText(e.sets))}</td></tr>`).join('')}</tbody></table></div>
+ <div class="tbl"><table><tbody>${s.ex.filter(e=>e.sets.some(z=>z.done)).map(e=>`<tr><td style="width:40%">${esc(e.name)}${prIds.has(s.id+'|'+e.name.toLowerCase())?'<span class="tag">Record</span>':''}</td><td>${esc(setsText(e.sets,e.name))}</td></tr>`).join('')}</tbody></table></div>
  ${s.notes?`<p class="mut small" style="margin:4px 0 0">${esc(s.notes)}</p>`:''}</div></article>`}).join('')}`;
 }
 
@@ -409,7 +410,7 @@ function vProgress(){
  <div class="fig"><svg id="ch" role="img" aria-label="${esc(r.name)} ${lab} over time"></svg></div>
  <h3 style="margin-bottom:8px">Personal records</h3>
  <div class="tbl"><table class="stack"><thead><tr><th>Exercise</th><th class="num">Best set</th><th class="num">Est. 1RM</th><th class="num">Sessions</th><th class="num">Last done</th></tr></thead>
- <tbody>${list.map(x=>`<tr><td>${esc(x.name)}</td><td class="num nw">${x.bw>0?fw(x.bw)+' '+U()+' × '+x.br:'BW × '+x.br}</td><td class="num nw">${x.b1?big(toU(x.b1))+' '+U():'–'}</td><td class="num">${x.n}</td><td class="num nw">${fd(x.last,{day:'numeric',month:'short'})}</td></tr>`).join('')}</tbody></table></div>
+ <tbody>${list.map(x=>`<tr><td>${esc(x.name)}</td><td class="num nw">${fwu(x.bw,x.name)+' × '+x.br}</td><td class="num nw">${x.b1?big(toU(x.b1))+' '+U():'–'}</td><td class="num">${x.n}</td><td class="num nw">${fd(x.last,{day:'numeric',month:'short'})}</td></tr>`).join('')}</tbody></table></div>
  <p class="mut small">Estimated 1RM uses the Epley formula: weight × (1 + reps ÷ 30). It's a guide, not a tested max.</p>`;
 }
 

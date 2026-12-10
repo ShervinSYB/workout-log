@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 (2026-12-10)
+- 16-week grid labels every day and explains that the outlined square is today.
+- "BW" now appears only for bodyweight exercises; other exercises with no weight show "no weight set".
+- The three figures on the Train screen stay in one row on phones.
+
 ## 1.2.3 (2026-12-10)
 - Weights accept a decimal comma (7,5) as well as a dot (7.5), and are shown with the phone's own decimal mark.
 

@@ -55,3 +55,11 @@ This file collects the owner's requests. Each new request is added here, then bu
 | ID | Problem | Status |
 |----|---------|--------|
 | R6.1 | Typing "7,5" kg on the iPhone keypad (which has a comma, not a dot) became 75 | Fixed: weight boxes accept both comma and dot, and show weights with the phone's own decimal mark |
+
+## R7: Clearer labels (2026-12-10)
+
+| ID | Request | Status |
+|----|---------|--------|
+| R7.1 | Explain the outlined square in the 16-week grid (it is today) | Done: all seven days labelled, legend says "Outlined: today" |
+| R7.2 | Show "no weight set" instead of "BW" when an exercise has no weight; keep "BW" for real bodyweight exercises (pull-up, dip, push-up, plank…) | Done |
+| R7.3 | The three figures on the Train screen should not wrap awkwardly on a phone | Done: always three columns, shorter labels |
