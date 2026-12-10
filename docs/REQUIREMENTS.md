@@ -151,3 +151,16 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 | R18.1 | Show the last 12 weeks in the grid, with bigger squares | Done |
 | R18.2 | The calendar opens on the current month by default; "12 weeks" is one tap away | Done |
 | R18.3 | Only two buttons above the calendar, "12 weeks" and "Month" (no row of past months); ‹ › move to the previous / next month without limit, including future months | Done |
+
+## R19: Body weight tracking (2026-12-10)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R19.1 | Log body weight with a date (default today); one entry per day, saving again replaces it | Done (Progress screen) |
+| R19.2 | Show current weight, change since the previous entry, change over 30 days, and 7-day average | Done |
+| R19.3 | Chart of weight over time with a 7-day average line (from 5 entries) | Done |
+| R19.4 | Optional goal weight shown on the chart, with how much is left to lose or gain | Done |
+| R19.5 | List of entries with edit and delete (with undo) | Done |
+| R19.6 | Quick link on the Train screen showing the latest weight | Done |
+| R19.7 | Body weight in the full backup / restore and as its own CSV | Done |
+| R19.8 | kg and lb, decimal comma or dot | Done |

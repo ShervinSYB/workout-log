@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workout log</title>
-<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. It shows which muscles each day and the whole week train, with sets per muscle and an optional AI review of the plan. The plan saves as a PDF, the history as a CSV spreadsheet, and everything as a backup file that can be restored. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
+<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. It shows which muscles each day and the whole week train, with sets per muscle and an optional AI review of the plan. It also tracks body weight with a trend chart and goal. The plan saves as a PDF, the history as a CSV spreadsheet, and everything as a backup file that can be restored. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -85,6 +85,14 @@ textarea{min-height:80px;resize:vertical}
 .mcal .c.fut{opacity:.35;cursor:default}
 .mcal .c.td{outline:2px solid var(--ink);outline-offset:1px}
 .mcal .c.sel{outline:3px solid var(--blue);outline-offset:1px}
+.bwl{margin:-12px 0 24px}
+.bwf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;max-width:560px}
+.bwf input{font-size:18px}
+@media(max-width:600px){.bwf{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}.bwf .btn{grid-column:1/-1}}
+.bwlist{margin:6px 0 10px}
+.bwlist summary{cursor:pointer;font-weight:600;padding:8px 0}
+.bwlist td{padding:2px 8px 2px 0}
+hr.sep{border:0;border-top:2px solid var(--ink);margin:28px 0 24px;opacity:.15}
 .cald{border:1px solid var(--line);border-radius:12px;padding:6px 16px 12px;margin:-12px 0 28px}
 .cald .hs{grid-template-columns:1fr}
 .cald .hs .when{display:none}
@@ -225,7 +233,7 @@ const LS='wlog.v1',LSD='wlog.draft',LSU='wlog.unit';
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
-const S={days:[],sessions:[],settings:{unit:lsGet(LSU)||'kg',rest:90},sample:true,mode:'pending',ready:false,draft:null,rest:null,metric:'e1rm',pEx:''};
+const S={days:[],sessions:[],settings:{unit:lsGet(LSU)||'kg',rest:90},sample:true,mode:'pending',ready:false,draft:null,rest:null,metric:'e1rm',pEx:'',bw:[]};
 const U=()=>S.settings.unit;
 const toU=kg=>U()==='kg'?kg:kg*LB;
 const fromU=v=>U()==='kg'?v:v/LB;
@@ -259,30 +267,31 @@ function sample(){
  }
  return{days,sessions};
 }
-function loadSample(){const s=sample();S.days=s.days;S.sessions=s.sessions;S.sample=true}
+function loadSample(){const s=sample();S.days=s.days;S.sessions=s.sessions;S.sample=true;
+ const t=new Date();let seed=11,w=82.4;S.bw=[];for(let b=34;b>=0;b-=1){if(b%2&&b%5)continue;const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-b);seed=seed*16807%2147483647;w+=-.06+(seed/2147483647-.5)*.5;S.bw.push({id:'b_'+ds(d),date:ds(d),kg:Math.round(w*10)/10})}}
 
 /* ---------- storage: account db, else this browser ---------- */
-const gone={};let DB=null,MP='',SP='';const q={},pend={},touched={};let needR=false;
+const gone={};let DB=null,MP='',SP='',BP='';const q={},pend={},touched={};let needR=false;
 const fresh=id=>pend[id]||Date.now()-(touched[id]||0)<6000;
 const editing=()=>{const a=document.activeElement;return!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&$('#app').contains(a))};
 function softRender(){if(editing()){needR=true;return}needR=false;render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(needR&&!editing())softRender()},250));
-function persistLocal(){lsSet(LS,{started:true,days:S.days,sessions:S.sessions,settings:S.settings})}
+function persistLocal(){lsSet(LS,{started:true,days:S.days,sessions:S.sessions,bw:S.bw,settings:S.settings})}
 function put(c,id,obj){
  touched[id]=Date.now();delete gone[id];
  if(S.mode!=='db'){persistLocal();return}
  const k=c+id,clean=JSON.parse(JSON.stringify(obj));
- q[k]=(q[k]||Promise.resolve()).then(()=>DB.collection(c==='s'?SP:MP).doc(id).set(clean)).catch(e=>toast('Could not save: '+(e&&e.message||'try again')));
+ q[k]=(q[k]||Promise.resolve()).then(()=>DB.collection(c==='s'?SP:c==='b'?BP:MP).doc(id).set(clean)).catch(e=>toast('Could not save: '+(e&&e.message||'try again')));
 }
 function del(c,id){
  touched[id]=Date.now();gone[id]=Date.now();
  if(S.mode!=='db'){persistLocal();return}
  const k=c+id;
- q[k]=(q[k]||Promise.resolve()).then(()=>DB.collection(c==='s'?SP:MP).doc(id).delete()).catch(e=>toast('Could not delete: '+(e&&e.message||'try again')));
+ q[k]=(q[k]||Promise.resolve()).then(()=>DB.collection(c==='s'?SP:c==='b'?BP:MP).doc(id).delete()).catch(e=>toast('Could not delete: '+(e&&e.message||'try again')));
 }
 function materialize(){
  if(!S.sample)return;
- S.sample=false;S.sessions=[];S.settings.started=true;
+ S.sample=false;S.sessions=[];S.bw=[];S.settings.started=true;
  put('m','settings',S.settings);S.days.forEach(d=>put('m',d.id,d));
 }
 function saveDay(d){pend[d.id]=1;touched[d.id]=Date.now();clearTimeout(pend['t'+d.id]);pend['t'+d.id]=setTimeout(()=>{delete pend[d.id];put('m',d.id,d)},500)}
@@ -296,11 +305,11 @@ async function connect(){
   try{
    const u=await window.claude.use('user');const id=u&&await u.id();
    if(!id)throw 0;
-   DB=db;MP='data/users/'+id;SP=MP+'/lists/sessions';S.mode='db';
-   const got={m:false,s:false},docs={m:null,s:null};
+   DB=db;MP='data/users/'+id;SP=MP+'/lists/sessions';BP=MP+'/lists/bodyweight';S.mode='db';
+   const got={m:false,s:false,b:false},docs={m:null,s:null,b:null};
    const timer=setTimeout(()=>{if(!S.ready)status('Your saved log is slow to load. Showing examples until it arrives.')},10000);
    const apply=()=>{
-    const any=(docs.m&&docs.m.length)||(docs.s&&docs.s.length);
+    const any=(docs.m&&docs.m.length)||(docs.s&&docs.s.length)||(docs.b&&docs.b.length);
     if(any){
      S.sample=false;
      const m=docs.m||[];
@@ -313,19 +322,21 @@ async function connect(){
      S.days=merge(S.days,m.filter(d=>String(d.id).startsWith('d_'))).sort((a,b)=>(a.order??0)-(b.order??0));
      const st=m.find(d=>d.id==='settings');if(st&&!fresh('settings'))S.settings={...S.settings,...st};
      if(docs.s)S.sessions=merge(S.sessions,docs.s);
+     if(docs.b)S.bw=merge(S.bw,docs.b);
     }
     if(any||(got.m&&got.s)){S.ready=true;clearTimeout(timer);status(S.sample?'Showing example data. Your first save replaces it.':'Saved to your account.')}
     softRender();
    };
    const rows=snap=>snap.docs.map(x=>{const d=JSON.parse(JSON.stringify(x.data()||{}));d.id=d.id||x.id;return d});
    db.collection(MP).onSnapshot(snap=>{docs.m=rows(snap);if(!(snap.metadata&&snap.metadata.fromCache))got.m=true;apply()},e=>status('Could not load your plan: '+(e&&e.message||'error')));
+   db.collection(BP).onSnapshot(snap=>{docs.b=rows(snap);if(!(snap.metadata&&snap.metadata.fromCache))got.b=true;apply()},e=>status('Could not load your body weight: '+(e&&e.message||'error')));
    db.collection(SP).onSnapshot(snap=>{docs.s=rows(snap);if(!(snap.metadata&&snap.metadata.fromCache))got.s=true;apply()},e=>status('Could not load your history: '+(e&&e.message||'error')));
    return;
   }catch(e){}
  }
  S.mode='local';
  const d=lsGet(LS);
- if(d&&d.started){S.sample=false;S.days=d.days||[];S.sessions=d.sessions||[];S.settings={...S.settings,...d.settings}}
+ if(d&&d.started){S.sample=false;S.days=d.days||[];S.sessions=d.sessions||[];S.bw=d.bw||[];S.settings={...S.settings,...d.settings}}
  S.ready=true;status(S.sample?'Showing example data. Saved in this browser only.':'Saved in this browser only.');render();
 }
 
@@ -407,7 +418,7 @@ function render(){
  document.querySelectorAll('nav a').forEach(x=>x.toggleAttribute('aria-current',x.getAttribute('href')==='#'+v));
  document.querySelectorAll('[data-a=unit]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===U()));
  $('#app').innerHTML=(S.sample&&S.ready&&v!=='log'||S.sample&&S.ready&&!S.draft?sampleNote():'')+views[v]();
- if(v==='progress')drawChart();
+ if(v==='progress'){drawChart();drawBw()}
  if(fid){const el=document.getElementById(fid);if(el&&el!==document.activeElement){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}
  tick();
 }
@@ -428,6 +439,7 @@ function vLog(){
  <div class="figs"><div class="fg"><div class="big">${S.sessions.filter(s=>s.date>=d30).length}</div><span class="mut small">workouts in 30 days</span></div>
  <div class="fg"><div class="big nw">${big(toU(thisWk.reduce((a,s)=>a+vol(s),0)))} ${U()}</div><span class="mut small">lifted this week</span></div>
  <div class="fg"><div class="big">${prs}</div><span class="mut small">record days in 30 days</span></div></div>
+ ${bwLine()}
  ${calBlock(cells,mon,done,prDays)}
  ${calDetail()}
  <div class="row" style="margin-bottom:12px"><h3>Start a workout</h3></div>
@@ -487,9 +499,10 @@ function vHistory(){
  ${list.map(s=>histItem(s,prIds)).join('')}`;
 }
 
-function vProgress(){
+function vProgress(){return bwSection()+vLifts()}
+function vLifts(){
  const rec=records(),list=Object.values(rec).filter(r=>r.n).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
- if(!list.length)return'<h2>Progress</h2><p class="empty">Log a few workouts to see your progress and records.</p>';
+ if(!list.length)return'<h2>Lifts</h2><p class="empty">Log a few workouts to see your progress and records.</p>';
  if(!rec[S.pEx])S.pEx=list[0].name.toLowerCase();
  const r=rec[S.pEx],first=r.hist[0],last=r.hist[r.hist.length-1],k=S.metric==='e1rm'?'e1rm':S.metric;
  const ch=last[k]-first[k],unit=k==='reps'?'reps':U(),cv=k==='reps'?ch:toU(ch);
@@ -558,7 +571,7 @@ function planEdit(){if(!canWrite())return false;materialize();return true}
 const A={
  unit(b){S.settings.unit=b.dataset.u;lsSet(LSU,U());if(S.ready&&!S.sample)put('m','settings',S.settings);render()},
  keep(){if(canWrite()){materialize();status('Plan saved. Your history starts with your next workout.');render()}},
- blank(){if(!canWrite())return;S.sample=false;S.days=[];S.sessions=[];S.settings.started=true;put('m','settings',S.settings);location.hash='#plan';render()},
+ blank(){if(!canWrite())return;S.sample=false;S.days=[];S.sessions=[];S.bw=[];S.settings.started=true;put('m','settings',S.settings);location.hash='#plan';render()},
  start(b){startDraft(b.dataset.d,b.dataset.date)},
  calDay(b){const k=b.dataset.k;S.calSel=S.calSel===k?null:k;render();const d=document.getElementById('cald');if(d&&S.calSel)d.scrollIntoView({block:'nearest',behavior:'smooth'})},
  calClose(){S.calSel=null;render()},
@@ -592,6 +605,10 @@ const A={
  xPdf(b){exportPdf(b)},
  xCsv(){exportCsv()},
  xBak(){exportBackup()},
+ xBw(){exportBwCsv()},
+ bwSave(){bwSave()},
+ bwEdit(b){const x=S.bw.find(y=>y.id===b.dataset.id);if(!x)return;S.bwForm={date:x.date,v:fw(x.kg)};render();const el=$('#bwIn');if(el){el.focus();el.scrollIntoView({block:'center'})}},
+ bwDel(b){if(!armed(b)||!canWrite())return;const i=S.bw.findIndex(y=>y.id===b.dataset.id);if(i<0)return;const x=S.bw.splice(i,1)[0];del('b',x.id);render();toast(`Deleted ${fw(x.kg)} ${U()} on ${fd(x.date)}.`,()=>{S.bw.push(x);put('b',x.id,x);render()})},
  xRestore(b){if(armed(b))doRestore()},
  xCancel(){pendingRestore=null;render()},
  aiRun(){aiRun()}
@@ -606,16 +623,87 @@ const IN={
  pf(t){if(!planEdit())return;needR=true;const d=dayOf(t),e=d.ex[+t.dataset.i],f=t.dataset.f;e[f]=f==='name'?t.value:f==='w'?fromU(num(t.value)):Math.max(0,Math.round(+t.value||0));saveDay(d)},
  defRest(t){if(!planEdit())return;S.settings.rest=Math.max(0,Math.round(+t.value||0));clearTimeout(IN.rt);IN.rt=setTimeout(()=>put('m','settings',S.settings),500)},
  pEx(t){S.pEx=t.value;render()},
+ bwGoal(t){if(!planEdit())return;const v=num(t.value);S.settings.bwGoal=v>0?Math.round(fromU(v)*100)/100:0;needR=true;clearTimeout(IN.gt);IN.gt=setTimeout(()=>put('m','settings',S.settings),600)},
  newEx(t){S.newEx=t.value}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]&&!b.disabled)A[b.dataset.a](b)});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&IN[t.dataset.in])IN[t.dataset.in](t);if(t.dataset&&t.dataset.ac&&e.isTrusted)acUpdate(t)});
 document.addEventListener('change',e=>{if(e.target.id==='restoreFile'){readBackup(e.target.files&&e.target.files[0]);e.target.value=''}});
-document.addEventListener('keydown',e=>{if(acKey(e))return;if(e.key==='Enter'&&e.target.id==='newEx'){e.preventDefault();A.addEx()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='bwIn'||t.id==='bwDate')S.bwForm={date:($('#bwDate')||{}).value||today(),v:($('#bwIn')||{}).value||''}});
+document.addEventListener('keydown',e=>{if(acKey(e))return;if(e.key==='Enter'&&e.target.id==='bwIn'){e.preventDefault();bwSave();return}if(e.key==='Enter'&&e.target.id==='newEx'){e.preventDefault();A.addEx()}});
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
 
 
+
+/* ---------- body weight ---------- */
+const bwSorted=()=>[...S.bw].sort((a,b)=>a.date.localeCompare(b.date));
+function bwDelta(L,days){
+ if(L.length<2)return null;const last=L[L.length-1],lim=ds(new Date(pd(last.date).getTime()-days*864e5));
+ let ref=null;for(const x of L){if(x.date<=lim)ref=x}
+ if(!ref)return null;return last.kg-ref.kg;
+}
+const sgn=(v,suf)=>v==null?'–':(v>0?'+':v<0?'−':'±')+String(r1(Math.abs(toU(v)))).replace('.',DEC)+(suf?' '+U():'');
+function bwLine(){
+ const L=bwSorted(),x=L[L.length-1];
+ if(!x)return`<p class="small bwl">Body weight: not tracked yet. <a href="#progress">Log your weight</a></p>`;
+ const n=Math.round((pd(today())-pd(x.date))/864e5);
+ return`<p class="small bwl">Body weight: <b class="nw">${fw(x.kg)} ${U()}</b> <span class="mut">${n===0?'today':n===1?'yesterday':n+' days ago'}${bwDelta(L,30)!=null?' · '+sgn(bwDelta(L,30),1)+' in 30 days':''}</span> · <a href="#progress">${n===0?'Update':'Log today\'s weight'}</a></p>`;
+}
+function bwSection(){
+ const L=bwSorted(),last=L[L.length-1],first=L[0],F=S.bwForm||{date:today(),v:''},goal=+S.settings.bwGoal||0;
+ const d30=bwDelta(L,30),tot=last&&L.length>1?last.kg-first.kg:null;
+ const title=last?`Body weight: <span class="nw">${fw(last.kg)} ${U()}</span>${d30!=null&&Math.abs(d30)>=.05?`, ${d30<0?'down':'up'} <span class="nw">${String(r1(Math.abs(toU(d30)))).replace('.',DEC)} ${U()}</span> in 30 days`:''}`:'Body weight';
+ const togo=goal&&last?last.kg-goal:null;
+ return`<h2 style="margin-bottom:14px">${title}</h2>
+ <div class="bwf"><div><label for="bwIn" class="mut small">Weight (${U()})</label><input id="bwIn" type="text" inputmode="decimal" autocomplete="off" placeholder="${last?fw(last.kg):U()==='kg'?'75':'165'}" value="${esc(F.v)}"></div>
+ <div><label for="bwDate" class="mut small">Date</label><input id="bwDate" type="date" value="${esc(F.date)}" max="${today()}"></div>
+ <button class="btn pri" data-a="bwSave">Save</button></div>
+ ${L.length?`<div class="figs" style="margin:18px 0 8px">${(()=>{const prev=L[L.length-2],span=L.length>1?Math.round((pd(last.date)-pd(first.date))/864e5):0,avg7=L.filter(x=>x.date>ds(new Date(pd(last.date).getTime()-7*864e5)));const a7=avg7.reduce((a,x)=>a+x.kg,0)/avg7.length;
+  const f1=prev?[sgn(last.kg-prev.kg,0),`${U()} since ${fd(prev.date,{day:'numeric',month:'short'})}`]:['–','first entry'];
+  const f2=d30!=null?[sgn(d30,0),`${U()} in 30 days`]:tot!=null?[sgn(tot,0),`${U()} in ${span} day${span===1?'':'s'}`]:['–',`${U()} in 30 days`];
+  const f3=goal?[Math.abs(togo)<.05?'0':String(r1(Math.abs(toU(togo)))).replace('.',DEC),Math.abs(togo)<.05?'at your goal':`${U()} ${togo>0?'to lose':'to gain'} for your goal`]:[fw(a7),`${U()}, 7-day average`];
+  return[f1,f2,f3].map(([v,l])=>`<div class="fg"><div class="big nw">${v}</div><span class="mut small">${l}</span></div>`).join('')})()}</div>
+ <div class="fig" style="min-height:260px;margin-top:8px"><svg id="bwch" role="img" aria-label="Body weight over time"></svg></div>${L.length>=5?'<p class="mut small" style="margin:0 0 10px">Dots are your weigh-ins; the red line is the 7-day average, which smooths out daily ups and downs.</p>':''}`:'<p class="empty" style="padding:20px 0">Log your weight a few times a week, ideally in the morning before eating, to see the trend.</p>'}
+ <div class="row" style="margin:6px 0 10px"><label for="bwGoal" class="mut small">Goal weight (${U()}, optional)</label><input id="bwGoal" data-in="bwGoal" type="text" inputmode="decimal" autocomplete="off" value="${goal?fw(goal):''}" style="width:110px"></div>
+ ${L.length?`<details class="bwlist"><summary>All entries (${L.length})</summary><div class="tbl"><table><thead><tr><th>Date</th><th class="num">${U()}</th><th class="num">Change</th><th></th></tr></thead><tbody>${[...L].reverse().map((x,i,a)=>`<tr><td class="nw">${fd(x.date)}</td><td class="num nw">${fw(x.kg)}</td><td class="num nw mut">${a[i+1]?sgn(x.kg-a[i+1].kg,0):''}</td><td style="text-align:right;white-space:nowrap"><button class="btn ghost" data-a="bwEdit" data-id="${esc(x.id)}">Edit</button><button class="btn ghost" data-a="bwDel" data-id="${esc(x.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div></details>`:''}
+ <hr class="sep">`;
+}
+function bwSave(){
+ const el=$('#bwIn'),dt=$('#bwDate');const v=num(el&&el.value),date=dt&&/^\d{4}-\d\d-\d\d$/.test(dt.value)?dt.value:today();
+ if(!(v>0)){toast('Type your weight first.');if(el)el.focus();return}
+ if(date>today()){toast('That date is in the future.');return}
+ const kg=fromU(v);if(kg<20||kg>400){toast('That weight looks wrong. Check the number and unit.');return}
+ if(!canWrite())return;materialize();
+ const x={id:'b_'+date,date,kg:Math.round(kg*100)/100};const i=S.bw.findIndex(y=>y.id===x.id);if(i>=0)S.bw[i]=x;else S.bw.push(x);
+ put('b',x.id,x);S.bwForm=null;render();toast(`Saved ${fw(x.kg)} ${U()} for ${fd(date)}.`);
+}
+function exportBwCsv(){
+ if(S.sample||!S.bw.length){toast('No body weight logged yet.');return}
+ return saveFile('body-weight-'+stamp()+'.csv','﻿'+[['Date','Weight ('+U()+')']].concat(bwSorted().map(x=>[x.date,r1(toU(x.kg))])).map(r=>r.join(',')).join('\r\n'));
+}
+let bwro=null;
+function drawBw(){
+ const s=$('#bwch');if(!s)return;const L=bwSorted();if(!L.length)return;
+ const goal=+S.settings.bwGoal||0;
+ const pts=L.map(x=>({t:pd(x.date).getTime(),v:toU(x.kg),d:x.date}));
+ const avg=pts.length<5?pts:pts.map(p=>{const w=pts.filter(q=>q.t<=p.t&&q.t>p.t-7*864e5);return{t:p.t,v:w.reduce((a,q)=>a+q.v,0)/w.length}});
+ const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const m={l:44,r:W<520?14:76,t:16,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const vs=pts.map(p=>p.v).concat(goal?[toU(goal)]:[]);let lo=Math.min(...vs),hi=Math.max(...vs);const pad2=Math.max(.5,(hi-lo)*.12);lo=Math.floor(lo-pad2);hi=Math.ceil(hi+pad2);
+  const st=[.5,1,2,5,10].find(x=>(hi-lo)/x<=6)||10;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  const t0=pts[0].t,t1=Math.max(pts[pts.length-1].t,t0+864e5);
+  const X=t=>m.l+(t-t0)/(t1-t0)*iw,Y=v=>m.t+ih-(v-lo)/(hi-lo||1)*ih;
+  let g='';for(let v=lo;v<=hi+1e-9;v+=st)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+5}" text-anchor="end">${String(Math.round(v*10)/10).replace('.',DEC)}</text>`;
+  const n=W<520?3:5;for(let i=0;i<n;i++){const t=t0+(t1-t0)*i/(n-1);g+=`<text x="${X(t)}" y="${H-8}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</text>`}
+  if(goal){const gy=Y(toU(goal));g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${gy}" y2="${gy}" stroke="var(--blue)" stroke-width="2" stroke-dasharray="6 5"/>`+(W<520?'':`<text x="${W-m.r+8}" y="${gy+5}" style="fill:var(--blue);font-weight:600">Goal</text>`)}
+  const path=avg.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+','+Y(p.v).toFixed(1)).join('');
+  const Lp=pts[pts.length-1];
+  s.innerHTML=g+pts.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.v)}" r="3.5" fill="var(--mut)" opacity=".55"><title>${fd(p.d)}: ${String(r1(p.v)).replace('.',DEC)} ${U()}</title></circle>`).join('')+`<path d="${path}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(Lp.t)}" cy="${Y(Lp.v)}" r="5.5" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`+(W<520?'':`<text x="${X(Lp.t)+10}" y="${Y(Lp.v)+5}" style="fill:var(--ink);font-weight:600">${String(r1(Lp.v)).replace('.',DEC)} ${U()}</text>`);
+ };
+ if(bwro)bwro.disconnect();bwro=new ResizeObserver(draw);bwro.observe(s);draw();
+}
 /* ---------- export and backup ---------- */
 async function saveFile(filename,data){
  let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
@@ -667,7 +755,7 @@ function exportCsv(){
  return saveFile('workout-history-'+stamp()+'.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'));
 }
 function exportBackup(){
- const data={app:'workout-log',version:1,exported:new Date().toISOString(),days:S.sample?[]:S.days,sessions:S.sample?[]:S.sessions,settings:S.settings};
+ const data={app:'workout-log',version:1,exported:new Date().toISOString(),days:S.sample?[]:S.days,sessions:S.sample?[]:S.sessions,bw:S.sample?[]:S.bw,settings:S.settings};
  if(S.sample){toast('There is nothing of yours to back up yet.');return}
  return saveFile('workout-log-backup-'+stamp()+'.json',JSON.stringify(data,null,1));
 }
@@ -680,7 +768,8 @@ function readBackup(file){
    if(!d||d.app!=='workout-log'||!Array.isArray(d.days)||!Array.isArray(d.sessions))throw 0;
    const days=d.days.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('d_')&&Array.isArray(x.ex)).map(x=>({id:x.id,name:String(x.name||'Day'),order:+x.order||0,ex:x.ex.filter(e=>e&&typeof e==='object').map(e=>({name:String(e.name||''),sets:+e.sets||0,reps:+e.reps||0,w:+e.w||0,rest:+e.rest||0}))}));
    const sessions=d.sessions.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('s_')&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Array.isArray(x.ex)).map(x=>({id:x.id,date:x.date,dayId:String(x.dayId||''),dayName:String(x.dayName||''),start:+x.start||0,end:+x.end||0,notes:String(x.notes||''),ex:x.ex.filter(e=>e&&Array.isArray(e.sets)).map(e=>({name:String(e.name||''),rest:+e.rest||0,sets:e.sets.map(z=>({w:+z.w||0,r:+z.r||0,done:!!z.done}))}))}));
-   pendingRestore={days,sessions,settings:d.settings&&typeof d.settings==='object'?d.settings:null,exported:String(d.exported||'').slice(0,10)};
+   const bw=(Array.isArray(d.bw)?d.bw:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&+x.kg>0).map(x=>({id:'b_'+x.date,date:x.date,kg:+x.kg}));
+   pendingRestore={days,sessions,bw,settings:d.settings&&typeof d.settings==='object'?d.settings:null,exported:String(d.exported||'').slice(0,10)};
   }catch(e){pendingRestore=null;toast('That file is not a Workout log backup.')}
   render();
  };
@@ -690,18 +779,19 @@ function doRestore(){
  if(!pendingRestore||!canWrite())return;const P=pendingRestore;pendingRestore=null;
  materialize();
  const keepD=new Set(P.days.map(d=>d.id)),keepS=new Set(P.sessions.map(x=>x.id));
+ const keepB=new Set(P.bw.map(x=>x.id));S.bw.filter(x=>!keepB.has(x.id)).forEach(x=>del('b',x.id));S.bw=P.bw;P.bw.forEach(x=>put('b',x.id,x));
  S.days.filter(d=>!keepD.has(d.id)).forEach(d=>del('m',d.id));S.sessions.filter(x=>!keepS.has(x.id)).forEach(x=>del('s',x.id));
  S.days=P.days.sort((a,b)=>a.order-b.order);S.sessions=P.sessions;
- if(P.settings){const st=P.settings;S.settings={...S.settings,unit:st.unit==='lb'?'lb':'kg',rest:+st.rest||S.settings.rest,ai:st.ai&&typeof st.ai==='object'?st.ai:S.settings.ai,aiLib:Array.isArray(st.aiLib)?st.aiLib.slice(-200):S.settings.aiLib,started:true}}
+ if(P.settings){const st=P.settings;S.settings={...S.settings,unit:st.unit==='lb'?'lb':'kg',rest:+st.rest||S.settings.rest,ai:st.ai&&typeof st.ai==='object'?st.ai:S.settings.ai,aiLib:Array.isArray(st.aiLib)?st.aiLib.slice(-200):S.settings.aiLib,bwGoal:+st.bwGoal>0?+st.bwGoal:S.settings.bwGoal,started:true}}
  S.days.forEach(d=>put('m',d.id,d));S.sessions.forEach(x=>put('s',x.id,x));put('m','settings',S.settings);
  render();toast(`Restored ${S.days.length} day${S.days.length===1?'':'s'} and ${S.sessions.length} workout${S.sessions.length===1?'':'s'}.`);
 }
 function exportPanel(){
  const P=pendingRestore;
  return`<section class="ai"><h3>Save and back up</h3><p class="mut small" style="margin:4px 0 12px">Files go to your phone's Files app or your computer's Downloads.</p>
- <div class="row"><button class="btn dark" data-a="xPdf">Plan as PDF</button><button class="btn dark" data-a="xCsv">History as spreadsheet (CSV)</button><button class="btn dark" data-a="xBak">Full backup</button>
+ <div class="row"><button class="btn dark" data-a="xPdf">Plan as PDF</button><button class="btn dark" data-a="xCsv">History as spreadsheet (CSV)</button><button class="btn dark" data-a="xBw">Body weight (CSV)</button><button class="btn dark" data-a="xBak">Full backup</button>
  <label class="btn" for="restoreFile" style="display:inline-flex;align-items:center">Restore from backup</label><input id="restoreFile" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></div>
- ${P?`<div class="note" style="margin:14px 0 0"><p style="margin:0 0 10px">Backup${P.exported?' from '+esc(P.exported):''}: <b>${P.days.length} day${P.days.length===1?'':'s'}</b> and <b>${P.sessions.length} workout${P.sessions.length===1?'':'s'}</b>. Restoring replaces your current plan and history.</p><div class="row"><button class="btn pri" data-a="xRestore">Replace with this backup</button><button class="btn" data-a="xCancel">Cancel</button></div></div>`:''}
+ ${P?`<div class="note" style="margin:14px 0 0"><p style="margin:0 0 10px">Backup${P.exported?' from '+esc(P.exported):''}: <b>${P.days.length} day${P.days.length===1?'':'s'}</b> and <b>${P.sessions.length} workout${P.sessions.length===1?'':'s'}</b>${P.bw.length?` and <b>${P.bw.length} body weight entr${P.bw.length===1?'y':'ies'}</b>`:''}. Restoring replaces your current plan and history.</p><div class="row"><button class="btn pri" data-a="xRestore">Replace with this backup</button><button class="btn" data-a="xCancel">Cancel</button></div></div>`:''}
  </section>`;
 }
 

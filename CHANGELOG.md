@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.0 (2026-12-10)
+- Body weight tracking on the Progress screen: log by date, trend chart with 7-day average, optional goal, entry list with edit/delete, latest weight on the Train screen, CSV export and included in backups.
+
 ## 1.8.3 (2026-12-10)
 - Calendar has just two buttons, "12 weeks" and "Month"; ‹ › go to any previous or next month.
 
