@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.0 (2026-12-10)
+- Month names above the 16-week grid and a row of month buttons; tapping a month opens a calendar of that month with date numbers, workout totals and ‹ › navigation.
+
 ## 1.7.0 (2026-12-10)
 - Tap any day in the 16-week grid to see that day's workout, or log a missed workout for that date.
 

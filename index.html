@@ -68,6 +68,23 @@ textarea{min-height:80px;resize:vertical}
 .cal .c.fut{opacity:.25;cursor:default}
 .cal .c.td{outline:2px solid var(--ink);outline-offset:1px}
 .cal .c.sel{outline:3px solid var(--blue);outline-offset:1px}
+.mrow{display:flex;gap:6px;margin:0 0 14px;padding-bottom:4px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mch{flex:none;font:600 15px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+.mch[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.calm{display:grid;grid-template-columns:repeat(16,minmax(0,22px));gap:4px;height:20px}
+.ml{grid-row:1;background:none;border:0;padding:0;font:600 13px Barlow,sans-serif;color:var(--mut);text-align:start;cursor:pointer;white-space:nowrap}
+.ml:hover{color:var(--ink);text-decoration:underline}
+.mv2{border:1px solid var(--line);border-radius:12px;padding:8px 12px 14px;margin:0 0 28px;max-width:520px}
+.mv2 .btn.ghost{font-size:30px;line-height:1;width:48px;padding:0;color:var(--ink)}
+.mv2 .btn.ghost:disabled{opacity:.2}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.mcal .dh{font-size:13px;color:var(--mut);text-align:center}
+.mcal .c{height:44px;border-radius:8px;background:var(--pan);border:1px solid var(--line);font:600 15px Barlow,sans-serif;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.mcal .c.on{background:var(--red);border-color:var(--red);color:#fff}
+.mcal .c.on.rec{background:var(--yel);border-color:var(--yel);color:#141414}
+.mcal .c.fut{opacity:.35;cursor:default}
+.mcal .c.td{outline:2px solid var(--ink);outline-offset:1px}
+.mcal .c.sel{outline:3px solid var(--blue);outline-offset:1px}
 .cald{border:1px solid var(--line);border-radius:12px;padding:6px 16px 12px;margin:-12px 0 28px}
 .cald .hs{grid-template-columns:1fr}
 .cald .hs .when{display:none}
@@ -350,6 +367,33 @@ function planEx(e){
  return{name:e.name,rest:e.rest||S.settings.rest,target:e.reps,up,sets:Array.from({length:e.sets||3},()=>({w,r:e.reps||'',done:false}))};
 }
 
+
+const ym=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const mName=(k,o={month:'short'})=>{const[y,m]=k.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString(undefined,o)};
+function calBlock(cells,mon,done,prDays){
+ const t=new Date(),cur=ym(t);
+ let first=new Date(t.getFullYear(),t.getMonth()-11,1);
+ for(const s of S.sessions){const d=pd(s.date);if(d<first)first=new Date(d.getFullYear(),d.getMonth(),1)}
+ const months=[];for(let d=new Date(t.getFullYear(),t.getMonth(),1);d>=first&&months.length<36;d=new Date(d.getFullYear(),d.getMonth()-1,1))months.push(ym(d));
+ const M=S.calMonth&&months.includes(S.calMonth)?S.calMonth:null;
+ const chip=(k,txt)=>`<button class="mch" data-a="calMonth" data-m="${k}" aria-pressed="${(M||'')===k}">${txt}</button>`;
+ const chips=`<div class="mrow scroll">${chip('','16 weeks')}${months.map(k=>chip(k,mName(k,k.slice(0,4)===String(t.getFullYear())?{month:'short'}:{month:'short',year:'numeric'}))).join('')}</div>`;
+ if(!M){
+  const L=[];for(let w=0;w<16;w++)for(let k=0;k<7;k++){const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+w*7+k);if(d.getDate()===1)L.push([w,d])}
+  if(!L.length||L[0][0]>2)L.unshift([0,new Date(mon.getFullYear(),mon.getMonth(),mon.getDate())]);
+  const lab=L.map(([w,d])=>`<button class="ml" style="grid-column:${w+1}/span ${Math.min(3,16-w)}" data-a="calMonth" data-m="${ym(d)}">${d.toLocaleDateString(undefined,{month:'short'})}</button>`).join('');
+  return`${chips}<div class="wk"><span></span><div class="calm">${lab}</div><div class="wkl">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal" aria-label="Training days, last 16 weeks">${cells}</div>
+ <span></span><span class="mut small">Last 16 weeks, one column per week. Red: trained. Yellow: set a record. Outlined: today. Tap a day or a month.</span></div>`;
+ }
+ const[y,m]=M.split('-').map(Number),f=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),lead=(f.getDay()+6)%7;
+ const i=months.indexOf(M),prev=months[i+1],next=months[i-1];
+ const ses=S.sessions.filter(x=>x.date.slice(0,7)===M);
+ let c='';for(let j=0;j<lead;j++)c+='<span></span>';
+ for(let d=1;d<=n;d++){const k=M+'-'+pad(d);c+=`<button type="button" class="c ${done.has(k)?'on':''} ${prDays.has(k)?'rec':''} ${k>today()?'fut':''} ${k===today()?'td':''} ${S.calSel===k?'sel':''}" data-a="calDay" data-k="${k}" ${k>today()?'disabled':''} aria-label="${fd(k)}${done.has(k)?', trained':''}" aria-pressed="${S.calSel===k}">${d}</button>`}
+ return`${chips}<div class="mv2"><div class="row"><button class="btn ghost" data-a="calMonth" data-m="${prev||''}" ${prev?'':'disabled'} aria-label="Previous month">‹</button><h3 style="flex:1;text-align:center">${esc(mName(M,{month:'long',year:'numeric'}))}</h3><button class="btn ghost" data-a="calMonth" data-m="${next||''}" ${next?'':'disabled'} aria-label="Next month">›</button></div>
+ <div class="mcal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span class="dh">${x}</span>`).join('')}${c}</div>
+ <p class="mut small" style="margin:10px 0 0">${ses.length} workout${ses.length===1?'':'s'} · ${big(toU(ses.reduce((a,x)=>a+vol(x),0)))} ${U()} lifted. Tap a day to see it.</p></div>`;
+}
 function calDetail(){
  const k=S.calSel;if(!k)return'';
  const list=byDate(S.sessions).filter(s=>s.date===k),prIds=prIdsOf(),past=k<=today();
@@ -387,8 +431,7 @@ function vLog(){
  <div class="figs"><div class="fg"><div class="big">${S.sessions.filter(s=>s.date>=d30).length}</div><span class="mut small">workouts in 30 days</span></div>
  <div class="fg"><div class="big nw">${big(toU(thisWk.reduce((a,s)=>a+vol(s),0)))} ${U()}</div><span class="mut small">lifted this week</span></div>
  <div class="fg"><div class="big">${prs}</div><span class="mut small">record days in 30 days</span></div></div>
- <div class="wk"><div class="wkl">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal" aria-label="Training days, last 16 weeks">${cells}</div>
- <span></span><span class="mut small">Last 16 weeks, one column per week. Red: trained. Yellow: set a record. Outlined: today. Tap a day to see it.</span></div>
+ ${calBlock(cells,mon,done,prDays)}
  ${calDetail()}
  <div class="row" style="margin-bottom:12px"><h3>Start a workout</h3></div>
  <div class="grid">${S.days.map(d=>`<div class="card"><div class="row"><h3>${esc(d.name)}</h3>${d.id===nextId?'<span class="tag" style="margin:0">Up next</span>':''}<span class="sp mut small">${lastDay(d.id)}</span></div>
@@ -522,6 +565,7 @@ const A={
  start(b){startDraft(b.dataset.d,b.dataset.date)},
  calDay(b){const k=b.dataset.k;S.calSel=S.calSel===k?null:k;render();const d=document.getElementById('cald');if(d&&S.calSel)d.scrollIntoView({block:'nearest',behavior:'smooth'})},
  calClose(){S.calSel=null;render()},
+ calMonth(b){const m=b.dataset.m||null;S.calMonth=m;if(S.calSel&&m&&S.calSel.slice(0,7)!==m)S.calSel=null;render()},
  ck(b){const x=S.draft.ex[+b.dataset.e].sets[+b.dataset.s];x.done=!x.done;if(x.done&&!(+x.r>0))x.r=S.draft.ex[+b.dataset.e].target||'';if(x.done){const sec=+S.draft.ex[+b.dataset.e].rest||+S.settings.rest||90;S.rest={end:Date.now()+sec*1000}}saveDraft();render()},
  addSet(b){const e=S.draft.ex[+b.dataset.e],l=e.sets[e.sets.length-1];e.sets.push({w:l?l.w:0,r:l?l.r:'',done:false});saveDraft();render()},
  delSet(b){S.draft.ex[+b.dataset.e].sets.pop();saveDraft();render()},

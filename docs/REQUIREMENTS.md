@@ -135,3 +135,11 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 |----|---------|--------|
 | R16.1 | Tapping a day in the grid shows that day's workout(s): exercises, sets, records, notes, with Edit and Delete | Done |
 | R16.2 | A day without a workout says so; for past days you can log a workout for that date (any plan day or empty) | Done |
+
+## R17: Months in the calendar (2026-12-10)
+
+| ID | Request | Status |
+|----|---------|--------|
+| R17.1 | Month names above the 16-week grid; tapping one opens that month | Done |
+| R17.2 | A month view: calendar with date numbers, trained and record days coloured, ‹ › to change month, totals for the month, tap a day to see its workout | Done |
+| R17.3 | Month buttons to jump to any month (last 12 months, or back to the first workout) and back to "16 weeks" | Done |
