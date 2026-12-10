@@ -122,3 +122,9 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 | R14.1 | Save the plan as a PDF: days, exercises, sets, reps, weight, rest, muscles per day, weekly sets per muscle group, AI review | Done ("Plan as PDF" on History, "Save as PDF" on Plan) |
 | R14.2 | Save the history as a spreadsheet: one row per set with date, day, exercise, weight, reps, volume, notes | Done (CSV; opens in Excel, Numbers, Google Sheets) |
 | R14.3 | Full backup of plan, history and settings, and restore from it | Done ("Full backup" and "Restore from backup"; restore asks for confirmation and replaces current data) |
+
+## R15: Home Screen icon (2026-12-10)
+
+| ID | Request | Status |
+|----|---------|--------|
+| R15.1 | A proper app icon instead of Claude's generic chart symbol | Done: `assets/icon-1024.png` (source `assets/icon.svg`), added to the Home Screen with the iPhone Shortcuts app |

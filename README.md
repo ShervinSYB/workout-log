@@ -29,3 +29,11 @@ The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaS
 
 - [Requirements](docs/REQUIREMENTS.md): what the app must do, from the owner's requests.
 - [Changelog](CHANGELOG.md)
+
+## Home Screen icon (iPhone)
+
+`assets/icon-1024.png` is the app icon. To use it:
+
+1. Save `icon-1024.png` to Photos or Files.
+2. In the **Shortcuts** app, tap **+**, add the action **Open URLs**, and paste the app's link.
+3. Tap the shortcut's name at the top, choose **Add to Home Screen**, tap the small icon, pick the saved picture, and name it "Workout log".
