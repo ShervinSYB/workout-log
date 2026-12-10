@@ -41,3 +41,10 @@ This file collects the owner's requests. Each new request is added here, then bu
 | R4.4 | Persian words also work, e.g. سیم کش, سینه, دمبل, پشت بازو | Done |
 | R4.5 | Free text still allowed: suggestions never replace what you type unless you tap one | Done |
 | R4.6 | Exercises you have used before are suggested first | Done |
+
+## R5: Bug report (2026-12-10)
+
+| ID | Problem | Status |
+|----|---------|--------|
+| R5.1 | Tapping a suggestion on iPhone did not add the exercise; the list just disappeared | Fixed: the list now reacts to the touch itself, before the keyboard closes and the page moves |
+| R5.2 | Searching a muscle (e.g. "hamstr") listed exercises that only partly train it first | Fixed: matches on the muscle rank above matches on extra keywords |

@@ -610,7 +610,8 @@ function acSearch(q){
   if(x.n===qn)continue;
   if(!t.every(k=>x.w.some(w=>w.startsWith(k))||(k.length>2&&x.n.includes(k))))continue;
   const inName=t.every(k=>x.n.split(' ').some(w=>w.startsWith(k)));
-  res.push({x,sc:(x.n.startsWith(qn)?0:inName?40:80)-(x.used||mine.has(x.name.toLowerCase())?30:0)+x.name.length*.1});
+  const inLabel=x.label&&t.every(k=>words(x.label+' '+x.name).some(w=>w.startsWith(k)));
+  res.push({x,sc:(x.n.startsWith(qn)?0:inName?40:inLabel?60:80)-(x.used||mine.has(x.name.toLowerCase())?30:0)+x.name.length*.1});
  }
  return res.sort((a,b)=>a.sc-b.sc).slice(0,8).map(r=>r.x);
 }
@@ -644,13 +645,19 @@ function acKey(e){
  if(e.key==='Enter'&&acI>=0){e.preventDefault();acPick(acI);return true}
  return false;
 }
-AC.addEventListener('pointerdown',e=>e.preventDefault());
+let acT=null;
+AC.addEventListener('mousedown',e=>e.preventDefault());
+AC.addEventListener('touchstart',e=>{const t=e.touches[0];acT={x:t.clientX,y:t.clientY,b:e.target.closest('button')}},{passive:true});
+AC.addEventListener('touchmove',e=>{const t=e.touches[0];if(acT&&Math.hypot(t.clientX-acT.x,t.clientY-acT.y)>10)acT.b=null},{passive:true});
+AC.addEventListener('touchend',e=>{const b=acT&&acT.b;acT=null;if(b){e.preventDefault();acPick(+b.dataset.i)}},{passive:false});
+AC.addEventListener('touchcancel',()=>{acT=null});
 AC.addEventListener('click',e=>{const b=e.target.closest('button');if(b)acPick(+b.dataset.i)});
 document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.ac)acUpdate(e.target)});
-document.addEventListener('focusout',e=>{if(e.target===acIn)setTimeout(()=>{if(document.activeElement!==acIn)acClose()},120)});
-window.addEventListener('scroll',()=>{if(!AC.hidden)acPlace()},{passive:true});
-window.addEventListener('resize',()=>{if(!AC.hidden)acPlace()});
-if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if(!AC.hidden)acPlace()});
+document.addEventListener('focusout',e=>{if(e.target===acIn)setTimeout(()=>{if(document.activeElement!==acIn&&!acT)acClose()},300)});
+const acRe=()=>{if(!AC.hidden&&!acT)acPlace()};
+window.addEventListener('scroll',acRe,{passive:true});
+window.addEventListener('resize',acRe);
+if(window.visualViewport){window.visualViewport.addEventListener('resize',acRe);window.visualViewport.addEventListener('scroll',acRe)}
 
 /* ---------- boot ---------- */
 function boot(h){

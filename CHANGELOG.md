@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (2026-12-10)
+- Fixed: tapping a suggestion on iPhone now adds the exercise. Before, the keyboard closed, the page moved and the tap was lost.
+- Suggestions for a muscle now list exercises for that muscle first.
+
 ## 1.2.0 (2026-12-10)
 - Exercise name suggestions from a library of about 85 exercises, searchable by name, muscle (e.g. "upper chest"), equipment (dumbbell, barbell, cable, machine) or Persian words (سیم کش، سینه، دمبل).
 - Exercises you have used before come first. You can still type any name.
