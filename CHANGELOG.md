@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.2 (2026-12-10)
+- The Train screen calendar opens on the current month; the 12-week grid is under the "12 weeks" button.
+
 ## 1.8.1 (2026-12-10)
 - The training grid shows the last 12 weeks (was 16), with bigger squares that fill the width.
 
