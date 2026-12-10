@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.13.0 (2026-12-10)
+- "History" on each exercise during a workout: best set, mini chart, last 8 sessions, and "Use" to copy a past session's numbers.
+
 ## 1.12.1 (2026-12-10)
 - During a workout, messages show at the top under the workout bar; record messages are yellow.
 

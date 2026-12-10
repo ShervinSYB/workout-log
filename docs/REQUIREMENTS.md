@@ -200,6 +200,14 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 | R23.5 | The first time an exercise is logged does not count as a record | Done |
 | R23.6 | During a workout, messages appear at the top, just under the workout bar, so they don't cover the sets; record messages are yellow | Done |
 
+## R24: Exercise history during a workout (2026-12-10)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R24.1 | A "History" button on each exercise in the workout sheet opens its past sessions inside the card | Done |
+| R24.2 | Show the best set ever with its date, a mini chart (estimated 1RM per session, or total reps for bodyweight), and the last 8 sessions with notes | Done |
+| R24.3 | "Use" copies a past session's weights and reps into today's sets (ticked sets are kept); every box stays editable | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |
