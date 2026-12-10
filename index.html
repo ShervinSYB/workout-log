@@ -189,6 +189,9 @@ hr.sep{border:0;border-top:2px solid var(--ink);margin:28px 0 24px;opacity:.15}
 #ac .acm{margin:0;padding:10px 12px;color:var(--mut);font-size:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--rub);color:#fff;border-radius:10px;padding:10px 12px 10px 16px;display:none;gap:12px;align-items:center;z-index:20;box-shadow:0 4px 14px #0004;max-width:calc(100% - 32px)}
 #toast.on{display:flex}
+#toast.rec{background:var(--yel);color:#141414;font-weight:600}
+#toast.top{left:16px;right:16px;transform:none;max-width:none;justify-content:center;text-align:center}
+@media (prefers-reduced-motion:no-preference){#toast.top.on{animation:tdrop .25s ease-out}@keyframes tdrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}}
 #toast button{background:none;border:1px solid #fff6;color:#fff;border-radius:6px;min-height:36px;padding:0 12px;font:600 15px Barlow,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.sr.done{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.98)}}}
 @media(max-width:600px){
@@ -589,7 +592,9 @@ setInterval(tick,500);
 
 /* ---------- toast ---------- */
 let tt=null,undoFn=null;
-function toast(msg,undo){$('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').style.display=undo?'':'none';$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?7000:4000)}
+function toast(msg,undo,kind){const T=$('#toast');$('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').style.display=undo?'':'none';
+ const bar=$('.bar');if(bar){const r=bar.getBoundingClientRect();T.style.top=Math.max(8,r.bottom+8)+'px';T.style.bottom='auto';T.classList.add('top')}else{T.style.top='';T.style.bottom='';T.classList.remove('top')}
+ T.classList.toggle('rec',kind==='rec');T.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?7000:4000)}
 $('#tundo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')});
 
 /* ---------- actions ---------- */
@@ -604,7 +609,7 @@ const A={
  calDay(b){const k=b.dataset.k;S.calSel=S.calSel===k?null:k;render();const d=document.getElementById('cald');if(d&&S.calSel)d.scrollIntoView({block:'nearest',behavior:'smooth'})},
  calClose(){S.calSel=null;render()},
  calMonth(b){const m=b.dataset.m||'';S.calMonth=m;if(S.calSel&&m&&S.calSel.slice(0,7)!==m)S.calSel=null;render()},
- ck(b){const x=S.draft.ex[+b.dataset.e].sets[+b.dataset.s];x.done=!x.done;if(x.done&&!(+x.r>0))x.r=S.draft.ex[+b.dataset.e].target||'';if(x.done){const sec=+S.draft.ex[+b.dataset.e].rest||+S.settings.rest||90;S.rest={end:Date.now()+sec*1000};const rt=setRecord(S.draft,+b.dataset.e,+b.dataset.s);if(rt){const ex=S.draft.ex[+b.dataset.e];toast(`New record! ${ex.name}: ${fwu(x.w,ex.name,'no weight')} × ${x.r}, ${REC_TXT[rt]}`);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}}saveDraft();render()},
+ ck(b){const x=S.draft.ex[+b.dataset.e].sets[+b.dataset.s];x.done=!x.done;if(x.done&&!(+x.r>0))x.r=S.draft.ex[+b.dataset.e].target||'';if(x.done){const sec=+S.draft.ex[+b.dataset.e].rest||+S.settings.rest||90;S.rest={end:Date.now()+sec*1000};const rt=setRecord(S.draft,+b.dataset.e,+b.dataset.s);if(rt){const ex=S.draft.ex[+b.dataset.e];setTimeout(()=>toast(`New record! ${ex.name}: ${fwu(x.w,ex.name,'no weight')} × ${x.r}, ${REC_TXT[rt]}`,null,'rec'),0);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}}saveDraft();render()},
  addSet(b){const e=S.draft.ex[+b.dataset.e],l=e.sets[e.sets.length-1];e.sets.push({w:l?l.w:0,r:l?l.r:'',done:false});saveDraft();render()},
  delSet(b){S.draft.ex[+b.dataset.e].sets.pop();saveDraft();render()},
  exNoteOpen(b){const i=+b.dataset.e;S.draft.ex[i].noteOpen=true;render();const t=document.getElementById('exnote-'+i);if(t)t.focus()},

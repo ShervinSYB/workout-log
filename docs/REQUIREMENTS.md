@@ -198,6 +198,7 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 | R23.3 | Mark the set (yellow set number), explain it under the sets, and count records in the top bar and the finish message | Done |
 | R23.4 | Save the record with the workout so History shows the Record tag | Done |
 | R23.5 | The first time an exercise is logged does not count as a record | Done |
+| R23.6 | During a workout, messages appear at the top, just under the workout bar, so they don't cover the sets; record messages are yellow | Done |
 
 ## Ideas not wanted
 

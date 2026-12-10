@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.1 (2026-12-10)
+- During a workout, messages show at the top under the workout bar; record messages are yellow.
+
 ## 1.12.0 (2026-12-10)
 - Record alerts during a workout: heaviest weight, best set (estimated 1RM) or most reps at a weight, shown the moment a set is ticked and saved with the workout.
 
