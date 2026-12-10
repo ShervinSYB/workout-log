@@ -100,10 +100,14 @@ textarea{min-height:80px;resize:vertical}
 .day{margin-bottom:20px}
 .day .dh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .day .dh input{font:700 24px "Barlow Condensed",sans-serif;max-width:340px;flex:1 1 200px}
-.pr{display:grid;grid-template-columns:minmax(0,2.6fr) repeat(4,minmax(0,1fr)) 44px;gap:8px;align-items:center;padding:4px 0}
+.pr{display:grid;grid-template-columns:minmax(0,2.6fr) repeat(4,minmax(0,1fr)) 88px 44px;gap:8px;align-items:center;padding:4px 0}
 .pr.hd{font-size:13px;color:var(--mut)}
 .pr .x{width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;border-radius:8px}
 .pr .x:hover{color:var(--red);background:var(--bg)}
+.pr .mv{display:flex}
+.pr .mv .x{font-size:20px}
+.pr .mv .x:hover{color:var(--ink)}
+.pr .x:disabled{opacity:.25;cursor:default;background:none}
 /* history */
 .hs{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 20px;padding:18px 0;border-top:1px solid var(--line)}
 .hs .when .big{font-size:30px}
@@ -150,7 +154,11 @@ nav a{padding:8px 10px 10px;font-size:16px}
 .sr .pv{display:none}
 .sr.hd .h-pv{display:none}
 .pr{grid-template-columns:repeat(4,minmax(0,1fr)) 44px}
-.pr .nm{grid-column:1/-1}
+.pr .nm{grid-row:1;grid-column:1/4}
+.pr .mv{grid-row:1;grid-column:4/6;justify-content:flex-end}
+.pr>input:not(.nm),.pr>.x{grid-row:2}
+.pr.hd .h-mv{display:none}
+.pr.hd>span{grid-row:auto}
 .pr{border-top:1px solid var(--line);padding:8px 0}
 .pr.hd .h-nm{display:none}
 .hs{grid-template-columns:1fr}
@@ -394,9 +402,10 @@ function vPlan(){
  ${S.days.map((d,di)=>`<section class="day card"><div class="dh"><input id="pn-${esc(d.id)}" data-in="pn" data-d="${esc(d.id)}" value="${esc(d.name)}" aria-label="Day name">
  <span class="row sp"><button class="btn ghost" data-a="dayMv" data-d="${esc(d.id)}" data-v="-1" ${di?'':'disabled'} aria-label="Move up">Move up</button><button class="btn ghost" data-a="dayMv" data-d="${esc(d.id)}" data-v="1" ${di<S.days.length-1?'':'disabled'} aria-label="Move down">Move down</button><button class="btn ghost" data-a="dayDel" data-d="${esc(d.id)}">Delete day</button></span></div>
  ${musChips(d)}
- <div class="pr hd"><span class="h-nm">Exercise</span><span>Sets</span><span>Reps</span><span>${U()}</span><span>Rest s</span><span></span></div>
+ <div class="pr hd"><span class="h-nm">Exercise</span><span>Sets</span><span>Reps</span><span>${U()}</span><span>Rest s</span><span class="h-mv"></span><span></span></div>
  ${d.ex.map((e,i)=>`<div class="pr"><input class="nm" id="pf-${esc(d.id)}-${i}-name" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="name" value="${esc(e.name)}" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Exercise or muscle, e.g. upper chest" aria-label="Exercise name">
  ${['sets','reps','w','rest'].map(f=>`<input id="pf-${esc(d.id)}-${i}-${f}" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="${f}" type="${f==='w'?'text':'number'}" inputmode="${f==='w'?'decimal':'numeric'}" autocomplete="off" min="0" value="${f==='w'?fw(e.w):esc(e[f])}" aria-label="${f==='w'?'Weight':f}">`).join('')}
+ <span class="mv"><button class="x" id="mv-${esc(d.id)}-${i}-u" data-a="rowMv" data-d="${esc(d.id)}" data-i="${i}" data-v="-1" ${i?'':'disabled'} aria-label="Move ${esc(e.name)} up">↑</button><button class="x" id="mv-${esc(d.id)}-${i}-d" data-a="rowMv" data-d="${esc(d.id)}" data-i="${i}" data-v="1" ${i<d.ex.length-1?'':'disabled'} aria-label="Move ${esc(e.name)} down">↓</button></span>
  <button class="x" data-a="rowDel" data-d="${esc(d.id)}" data-i="${i}" aria-label="Remove ${esc(e.name)}">×</button></div>`).join('')}
  <button class="btn ghost" data-a="rowAdd" data-d="${esc(d.id)}" style="margin-top:6px">+ Add exercise</button></section>`).join('')}
  <div class="row"><label for="defRest" class="mut small">Default rest between sets (seconds)</label><input id="defRest" data-in="defRest" type="number" min="0" value="${esc(S.settings.rest)}" style="width:110px"></div>`;
@@ -508,6 +517,7 @@ const A={
  dayDel(b){if(!armed(b)||!planEdit())return;const d=dayOf(b);if(!d)return;const i=S.days.indexOf(d);S.days.splice(i,1);del('m',d.id);render();toast(`Deleted ${d.name}.`,()=>{S.days.splice(i,0,d);put('m',d.id,d);render()})},
  dayMv(b){if(!planEdit())return;const d=dayOf(b),i=S.days.indexOf(d),j=i+ +b.dataset.v;if(j<0||j>=S.days.length)return;S.days.splice(i,1);S.days.splice(j,0,d);S.days.forEach((x,k)=>{if(x.order!==k){x.order=k;put('m',x.id,x)}});render()},
  rowAdd(b){if(!planEdit())return;const d=dayOf(b);d.ex.push({name:'',sets:3,reps:10,w:0,rest:S.settings.rest});saveDay(d);render();const el=document.getElementById(`pf-${d.id}-${d.ex.length-1}-name`);if(el)el.focus()},
+ rowMv(b){if(!planEdit())return;const d=dayOf(b),i=+b.dataset.i,j=i+ +b.dataset.v;if(!d||j<0||j>=d.ex.length)return;const[e]=d.ex.splice(i,1);d.ex.splice(j,0,e);saveDay(d);render();const f=document.getElementById(`mv-${d.id}-${j}-${+b.dataset.v<0?'u':'d'}`);if(f&&!f.disabled)f.focus()},
  rowDel(b){if(!planEdit())return;const d=dayOf(b),i=+b.dataset.i,e=d.ex.splice(i,1)[0];saveDay(d);render();toast(`Removed ${e.name||'exercise'}.`,()=>{d.ex.splice(i,0,e);saveDay(d);render()})},
  sEdit(b){const s=S.sessions.find(x=>x.id===b.dataset.id);if(!s)return;S.draft={...JSON.parse(JSON.stringify(s)),edit:true};S.draft.ex.forEach(e=>e.target=e.sets[0]&&e.sets[0].r);saveDraft();location.hash='#log';render();window.scrollTo(0,0)},
  sDel(b){if(!armed(b)||!canWrite())return;materialize();const i=S.sessions.findIndex(x=>x.id===b.dataset.id);if(i<0)return;const s=S.sessions.splice(i,1)[0];del('s',s.id);render();toast(`Deleted workout from ${fd(s.date)}.`,()=>{S.sessions.push(s);put('s',s.id,s);render()})},

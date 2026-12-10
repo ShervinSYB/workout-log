@@ -73,3 +73,9 @@ This file collects the owner's requests. Each new request is added here, then bu
 | R8.1 | Each plan day shows the muscles it trains, with sets per muscle (main muscles highlighted, secondary muscles count as half a set) | Done (Plan and Train screens) |
 | R8.2 | The whole plan shows weekly sets for 10 muscle groups, with the usual 10–20 sets range shaded, and names groups that are missing or low | Done |
 | R8.3 | An AI review (Claude) works out muscles for exercises the library doesn't know, describes each day, and gives 3–5 suggestions | Done (on a button; saved with the plan) |
+
+## R9: Reorder exercises (2026-12-10)
+
+| ID | Request | Status |
+|----|---------|--------|
+| R9.1 | Move exercises up and down inside a plan day (days could already be moved) | Done: ↑ and ↓ buttons on every exercise in the Plan |

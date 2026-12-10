@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.1 (2026-12-10)
+- Exercises in a plan day can be moved up and down with ↑ and ↓ buttons.
+
 ## 1.4.0 (2026-12-10)
 - Muscle map: every library exercise has main and secondary muscles.
 - Each day shows the muscles it trains with sets per muscle; the Plan screen shows weekly sets per muscle group, with missing and low groups named.
