@@ -854,9 +854,10 @@ function acSearch(q){
  }
  return res.sort((a,b)=>a.sc-b.sc).slice(0,8).map(r=>r.x);
 }
-const AC=$('#ac');let acIn=null,acList=[],acI=-1;
-function acClose(){AC.hidden=true;acIn=null;acList=[];acI=-1}
+const AC=$('#ac');let acIn=null,acList=[],acI=-1,acSticky=false;
+function acClose(){AC.hidden=true;acIn=null;acList=[];acI=-1;acSticky=false}
 function acPlace(){
+ if(acIn&&!document.contains(acIn)&&acIn.id){const el=document.getElementById(acIn.id);if(el)acIn=el}
  if(!acIn||!document.contains(acIn)){acClose();return}
  const r=acIn.getBoundingClientRect(),vv=window.visualViewport,vh=vv?vv.height+vv.offsetTop:innerHeight;
  const below=vh-r.bottom,above=r.top,up=below<220&&above>below;
@@ -866,7 +867,7 @@ function acPlace(){
  AC.style.top=(up?r.top+scrollY-AC.offsetHeight-4:r.bottom+scrollY+4)+'px';
 }
 function acUpdate(inp){
- acIn=inp;acList=acSearch(inp.value);acI=-1;
+ acIn=inp;acSticky=false;acList=acSearch(inp.value);acI=-1;
  const q=inp.value.trim();
  if(norm(q).length>=3&&!acList.some(x=>x.n===norm(q)))acList.push({ask:q,name:q});
  acShow();
@@ -880,14 +881,16 @@ function acPick(i){
  const x=acList[i],inp=acIn;if(!x||!inp)return;
  if(x.ask){acAsk(x.ask);return}
  inp.value=x.name;acClose();
+ setTimeout(()=>{if(needR&&!editing())softRender()},0);
  if(x.ai&&x.p){const L=(S.settings.aiLib||[]).filter(y=>y&&norm(y.name)!==x.n);L.push({name:x.name,label:x.label,p:x.p,s:x.s});S.settings.aiLib=L.slice(-200);setTimeout(()=>{if(S.ready&&!S.sample)put('m','settings',S.settings)},0)}
  inp.dispatchEvent(new Event('input',{bubbles:true}));acClose();
  if(inp.id==='newEx')A.addEx();
 }
 let acBusy=false;
 async function acAsk(q){
- if(acBusy)return;acBusy=true;const inp=acIn;
- acList=[];acShow('Asking Claude for exercises like “'+q+'”…');
+ if(acBusy)return;acBusy=true;acSticky=true;const id=acIn&&acIn.id;
+ acList=[];acShow('Asking Claude for exercises like “'+q+'”… If Claude asks for permission, allow it.');
+ const back=()=>{const el=id&&document.getElementById(id);if(!el)return false;acIn=el;acSticky=true;return true};
  try{
   const smp=window.claude&&window.claude.use?await window.claude.use('sample'):null;
   if(!smp)throw{message:'AI search isn\'t available here. You can still keep your own name.'};
@@ -899,9 +902,9 @@ Reply with JSON only: {"exercises":[{"name":"Exercise name","muscle":"main muscl
   else{const r=await smp(prompt,{modelTier:'quick'});const t=String(r.text||'');v=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
   const ok=a=>Array.isArray(a)?a.filter(m=>MLIST.includes(m)):[];
   const list=(v&&Array.isArray(v.exercises)?v.exercises:[]).filter(x=>x&&typeof x.name==='string'&&x.name.trim()).slice(0,6).map(x=>({name:x.name.trim().slice(0,80),label:String(x.muscle||'').slice(0,30),p:ok(x.primary),s:ok(x.secondary),n:norm(x.name),ai:1}));
-  if(acIn!==inp||!document.contains(inp)){acBusy=false;return}
+  acBusy=false;if(!back()){toast('AI found '+list.length+' exercises, but the box was closed. Tap it and search again.');return}
   acList=list;acI=-1;acShow(list.length?'':'No matches found. You can keep the name you typed.');
- }catch(e){if(acIn===inp){acList=[];acShow(e&&e.code==='rate_limited'?'Too many AI searches just now. Try again in a minute.':(e&&e.message)||'AI search failed. You can keep the name you typed.')}}
+ }catch(e){acBusy=false;if(back()){acList=[{ask:q,name:q}];acShow(e&&e.code==='rate_limited'?'Too many AI searches just now. Try again in a minute.':e&&e.code==='not_granted'?'Claude was not allowed to answer. Tap “Search with AI” to try again and allow it.':(e&&e.message)||'AI search failed. You can keep the name you typed.')}}
  acBusy=false;
 }
 function acKey(e){
@@ -913,13 +916,14 @@ function acKey(e){
 }
 let acT=null;
 AC.addEventListener('mousedown',e=>e.preventDefault());
+document.addEventListener('pointerdown',e=>{if(!AC.hidden&&acSticky&&!AC.contains(e.target)&&e.target!==acIn&&!acBusy)acClose()},true);
 AC.addEventListener('touchstart',e=>{const t=e.touches[0];acT={x:t.clientX,y:t.clientY,b:e.target.closest('button')}},{passive:true});
 AC.addEventListener('touchmove',e=>{const t=e.touches[0];if(acT&&Math.hypot(t.clientX-acT.x,t.clientY-acT.y)>10)acT.b=null},{passive:true});
 AC.addEventListener('touchend',e=>{const b=acT&&acT.b;acT=null;if(b){e.preventDefault();acPick(+b.dataset.i)}},{passive:false});
 AC.addEventListener('touchcancel',()=>{acT=null});
 AC.addEventListener('click',e=>{const b=e.target.closest('button');if(b)acPick(+b.dataset.i)});
 document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.ac)acUpdate(e.target)});
-document.addEventListener('focusout',e=>{if(e.target===acIn)setTimeout(()=>{if(document.activeElement!==acIn&&!acT)acClose()},300)});
+document.addEventListener('focusout',e=>{if(e.target===acIn)setTimeout(()=>{if(document.activeElement!==acIn&&!acT&&!acBusy&&!acSticky)acClose()},300)});
 const acRe=()=>{if(!AC.hidden&&!acT)acPlace()};
 window.addEventListener('scroll',acRe,{passive:true});
 window.addEventListener('resize',acRe);

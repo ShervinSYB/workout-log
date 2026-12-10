@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.1 (2026-12-10)
+- Fixed "Search with AI" showing nothing after Claude asked for permission.
+
 ## 1.5.0 (2026-12-10)
 - Exercise library grows from 86 to about 225 exercises, with grip, angle, equipment and single-arm/leg variations.
 - "Search with AI" in the suggestion list finds exercises the library doesn't have; picked ones are remembered with their muscles.

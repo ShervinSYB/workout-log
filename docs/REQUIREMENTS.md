@@ -90,3 +90,10 @@ This file collects the owner's requests. Each new request is added here, then bu
 | R10.2 | Find exercises that still aren't in the library | Done: "Search with AI" at the end of the suggestion list asks Claude for matching exercises with their muscles |
 | R10.3 | Exercises found with AI are remembered for later searches and the muscle chart | Done |
 | R10.4 | Similar words match each other: single/one arm, hammer/neutral grip, underhand/reverse | Done |
+
+## R11: Bug report (2026-12-10)
+
+| ID | Problem | Status |
+|----|---------|--------|
+| R11.1 | "Search with AI" asked to allow Claude, then nothing happened | Fixed: the permission window took focus away and closed the list, so the answer was thrown away. Results now show even when the box has lost focus, and errors are shown with a way to try again |
+| R11.2 | Show Persian names of exercises next to the English ones | Requested, not started yet |
