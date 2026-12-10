@@ -60,7 +60,7 @@ This file collects the owner's requests. Each new request is added here, then bu
 
 | ID | Request | Status |
 |----|---------|--------|
-| R7.1 | Explain the outlined square in the 16-week grid (it is today) | Done: all seven days labelled, legend says "Outlined: today" |
+| R7.1 | Explain the outlined square in the 12-week grid (it is today) | Done: all seven days labelled, legend says "Outlined: today" |
 | R7.2 | Show "no weight set" instead of "BW" when an exercise has no weight; keep "BW" for real bodyweight exercises (pull-up, dip, push-up, plank…) | Done |
 | R7.3 | The three figures on the Train screen should not wrap awkwardly on a phone | Done: always three columns, shorter labels |
 
@@ -129,7 +129,7 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 |----|---------|--------|
 | R15.1 | A proper app icon instead of Claude's generic chart symbol | Done: `assets/icon-1024.png` (source `assets/icon.svg`), added to the Home Screen with the iPhone Shortcuts app |
 
-## R16: Tap a day in the 16-week grid (2026-12-10)
+## R16: Tap a day in the 12-week grid (2026-12-10)
 
 | ID | Request | Status |
 |----|---------|--------|
@@ -140,6 +140,12 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 
 | ID | Request | Status |
 |----|---------|--------|
-| R17.1 | Month names above the 16-week grid; tapping one opens that month | Done |
+| R17.1 | Month names above the 12-week grid; tapping one opens that month | Done |
 | R17.2 | A month view: calendar with date numbers, trained and record days coloured, ‹ › to change month, totals for the month, tap a day to see its workout | Done |
 | R17.3 | Month buttons to jump to any month (last 12 months, or back to the first workout) and back to "16 weeks" | Done |
+
+## R18: 12 weeks instead of 16 (2026-12-10)
+
+| ID | Request | Status |
+|----|---------|--------|
+| R18.1 | Show the last 12 weeks in the grid, with bigger squares | Done |

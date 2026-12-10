@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.1 (2026-12-10)
+- The training grid shows the last 12 weeks (was 16), with bigger squares that fill the width.
+
 ## 1.8.0 (2026-12-10)
 - Month names above the 16-week grid and a row of month buttons; tapping a month opens a calendar of that month with date numbers, workout totals and ‹ › navigation.
 
