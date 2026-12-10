@@ -150,3 +150,4 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 |----|---------|--------|
 | R18.1 | Show the last 12 weeks in the grid, with bigger squares | Done |
 | R18.2 | The calendar opens on the current month by default; "12 weeks" is one tap away | Done |
+| R18.3 | Only two buttons above the calendar, "12 weeks" and "Month" (no row of past months); ‹ › move to the previous / next month without limit, including future months | Done |

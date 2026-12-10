@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.3 (2026-12-10)
+- Calendar has just two buttons, "12 weeks" and "Month"; ‹ › go to any previous or next month.
+
 ## 1.8.2 (2026-12-10)
 - The Train screen calendar opens on the current month; the 12-week grid is under the "12 weeks" button.
 

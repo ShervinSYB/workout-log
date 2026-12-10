@@ -372,12 +372,9 @@ const ym=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
 const mName=(k,o={month:'short'})=>{const[y,m]=k.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString(undefined,o)};
 function calBlock(cells,mon,done,prDays){
  const t=new Date(),cur=ym(t);
- let first=new Date(t.getFullYear(),t.getMonth()-11,1);
- for(const s of S.sessions){const d=pd(s.date);if(d<first)first=new Date(d.getFullYear(),d.getMonth(),1)}
- const months=[];for(let d=new Date(t.getFullYear(),t.getMonth(),1);d>=first&&months.length<36;d=new Date(d.getFullYear(),d.getMonth()-1,1))months.push(ym(d));
- const M=S.calMonth===undefined?cur:S.calMonth&&months.includes(S.calMonth)?S.calMonth:null;
+ const M=S.calMonth===undefined?cur:/^\d{4}-\d\d$/.test(S.calMonth||'')?S.calMonth:null;
  const chip=(k,txt)=>`<button class="mch" data-a="calMonth" data-m="${k}" aria-pressed="${(M||'')===k}">${txt}</button>`;
- const chips=`<div class="mrow scroll">${chip('','12 weeks')}${months.map(k=>chip(k,mName(k,k.slice(0,4)===String(t.getFullYear())?{month:'short'}:{month:'short',year:'numeric'}))).join('')}</div>`;
+ const chips=`<div class="mrow">${chip('','12 weeks')}<button class="mch" data-a="calMonth" data-m="${cur}" aria-pressed="${!!M}">Month</button></div>`;
  if(!M){
   const L=[];for(let w=0;w<12;w++)for(let k=0;k<7;k++){const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+w*7+k);if(d.getDate()===1)L.push([w,d])}
   if(!L.length||L[0][0]>2)L.unshift([0,new Date(mon.getFullYear(),mon.getMonth(),mon.getDate())]);
@@ -386,7 +383,7 @@ function calBlock(cells,mon,done,prDays){
  <span></span><span class="mut small">Last 12 weeks, one column per week. Red: trained. Yellow: set a record. Outlined: today. Tap a day or a month.</span></div>`;
  }
  const[y,m]=M.split('-').map(Number),f=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),lead=(f.getDay()+6)%7;
- const i=months.indexOf(M),prev=months[i+1],next=months[i-1];
+ const prev=ym(new Date(y,m-2,1)),next=ym(new Date(y,m,1));
  const ses=S.sessions.filter(x=>x.date.slice(0,7)===M);
  let c='';for(let j=0;j<lead;j++)c+='<span></span>';
  for(let d=1;d<=n;d++){const k=M+'-'+pad(d);c+=`<button type="button" class="c ${done.has(k)?'on':''} ${prDays.has(k)?'rec':''} ${k>today()?'fut':''} ${k===today()?'td':''} ${S.calSel===k?'sel':''}" data-a="calDay" data-k="${k}" ${k>today()?'disabled':''} aria-label="${fd(k)}${done.has(k)?', trained':''}" aria-pressed="${S.calSel===k}">${d}</button>`}
