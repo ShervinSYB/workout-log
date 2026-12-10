@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.0 (2026-12-10)
+- Tap any day in the 16-week grid to see that day's workout, or log a missed workout for that date.
+
 ## 1.6.0 (2026-12-10)
 - Save the plan as a PDF, the history as a CSV spreadsheet, and everything as a backup file.
 - Restore from a backup file (asks before replacing current data).

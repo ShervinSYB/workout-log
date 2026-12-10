@@ -128,3 +128,10 @@ Claude's own Export / Print menu opened a PDF on iPhone and closed it without sa
 | ID | Request | Status |
 |----|---------|--------|
 | R15.1 | A proper app icon instead of Claude's generic chart symbol | Done: `assets/icon-1024.png` (source `assets/icon.svg`), added to the Home Screen with the iPhone Shortcuts app |
+
+## R16: Tap a day in the 16-week grid (2026-12-10)
+
+| ID | Request | Status |
+|----|---------|--------|
+| R16.1 | Tapping a day in the grid shows that day's workout(s): exercises, sets, records, notes, with Edit and Delete | Done |
+| R16.2 | A day without a workout says so; for past days you can log a workout for that date (any plan day or empty) | Done |

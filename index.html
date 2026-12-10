@@ -61,11 +61,16 @@ textarea{min-height:80px;resize:vertical}
 /* week grid */
 .wk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:start;margin:6px 0 28px}
 .cal{display:grid;grid-template-rows:repeat(7,16px);grid-auto-flow:column;grid-auto-columns:minmax(0,22px);gap:4px}
-.cal i{border-radius:3px;background:var(--pan);border:1px solid var(--line)}
-.cal i.on{background:var(--red);border-color:var(--red)}
-.cal i.on.rec{background:var(--yel);border-color:var(--yel)}
-.cal i.fut{opacity:.25}
-.cal i.td{outline:2px solid var(--ink);outline-offset:1px}
+.cal .c{border-radius:3px;background:var(--pan);border:1px solid var(--line);padding:0;margin:0;cursor:pointer;min-width:0}
+.cal .c:hover{border-color:var(--ink)}
+.cal .c.on{background:var(--red);border-color:var(--red)}
+.cal .c.on.rec{background:var(--yel);border-color:var(--yel)}
+.cal .c.fut{opacity:.25;cursor:default}
+.cal .c.td{outline:2px solid var(--ink);outline-offset:1px}
+.cal .c.sel{outline:3px solid var(--blue);outline-offset:1px}
+.cald{border:1px solid var(--line);border-radius:12px;padding:6px 16px 12px;margin:-12px 0 28px}
+.cald .hs{grid-template-columns:1fr}
+.cald .hs .when{display:none}
 .wkl{display:grid;grid-template-rows:repeat(7,16px);gap:4px;font-size:13px;color:var(--mut)}
 .wkl span{line-height:1;display:flex;align-items:center;aspect-ratio:auto}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 28px}
@@ -334,9 +339,9 @@ function records(){
 
 /* ---------- draft session ---------- */
 function saveDraft(){lsSet(LSD,S.draft)}
-function startDraft(dayId){
+function startDraft(dayId,date){
  const day=S.days.find(d=>d.id===dayId);
- S.draft={id:uid('s_'),date:today(),dayId:day?day.id:'',dayName:day?day.name:'Workout',start:Date.now(),notes:'',ex:day?day.ex.map(planEx):[]};
+ S.draft={id:uid('s_'),date:date||today(),dayId:day?day.id:'',dayName:day?day.name:'Workout',start:Date.now(),notes:'',ex:day?day.ex.map(planEx):[]};
  saveDraft();location.hash='#log';render();window.scrollTo(0,0);
 }
 function planEx(e){
@@ -345,6 +350,13 @@ function planEx(e){
  return{name:e.name,rest:e.rest||S.settings.rest,target:e.reps,up,sets:Array.from({length:e.sets||3},()=>({w,r:e.reps||'',done:false}))};
 }
 
+function calDetail(){
+ const k=S.calSel;if(!k)return'';
+ const list=byDate(S.sessions).filter(s=>s.date===k),prIds=prIdsOf(),past=k<=today();
+ return`<section class="cald" id="cald" aria-live="polite"><div class="row" style="padding-top:10px"><h3>${fd(k,{weekday:'long',day:'numeric',month:'long'})}</h3><button class="btn ghost sp" data-a="calClose">Close</button></div>
+ ${list.length?list.map(s=>histItem(s,prIds)).join(''):`<p class="mut" style="margin:8px 0 12px">No workout logged on this day.</p>${past?`<p class="small" style="margin:0 0 8px">Forgot to log it? Add a workout for this date:</p><div class="row">${S.days.map(d=>`<button class="btn" data-a="start" data-d="${esc(d.id)}" data-date="${k}">${esc(d.name)}</button>`).join('')}<button class="btn" data-a="start" data-d="" data-date="${k}">Empty workout</button></div>`:''}`}
+ </section>`;
+}
 /* ---------- views ---------- */
 const views={log:vLog,plan:vPlan,history:vHistory,progress:vProgress};
 function cur(){const h=location.hash.slice(1);return views[h]?h:'log'}
@@ -364,7 +376,7 @@ function vLog(){
  if(S.draft)return vSession();
  const done=new Set(S.sessions.map(s=>s.date)),rec=records(),prDays=new Set(Object.values(rec).flatMap(r=>r.hist.filter(h=>h.pr).map(h=>h.date)));
  const t=new Date(),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)-15*7);
- let cells='';for(let i=0;i<16*7;i++){const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=ds(d);cells+=`<i class="${done.has(k)?'on':''} ${prDays.has(k)?'rec':''} ${k>today()?'fut':''} ${k===today()?'td':''}" title="${fd(k)}${done.has(k)?' – trained':''}"></i>`}
+ let cells='';for(let i=0;i<16*7;i++){const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=ds(d);cells+=`<button type="button" class="c ${done.has(k)?'on':''} ${prDays.has(k)?'rec':''} ${k>today()?'fut':''} ${k===today()?'td':''} ${S.calSel===k?'sel':''}" data-a="calDay" data-k="${k}" ${k>today()?'disabled':''} aria-label="${fd(k)}${done.has(k)?', trained':''}" aria-pressed="${S.calSel===k}"></button>`}
  const wkStart=ds(new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)));
  const thisWk=S.sessions.filter(s=>s.date>=wkStart);
  const d30=ds(new Date(t.getFullYear(),t.getMonth(),t.getDate()-29));
@@ -376,7 +388,8 @@ function vLog(){
  <div class="fg"><div class="big nw">${big(toU(thisWk.reduce((a,s)=>a+vol(s),0)))} ${U()}</div><span class="mut small">lifted this week</span></div>
  <div class="fg"><div class="big">${prs}</div><span class="mut small">record days in 30 days</span></div></div>
  <div class="wk"><div class="wkl">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal" aria-label="Training days, last 16 weeks">${cells}</div>
- <span></span><span class="mut small">Last 16 weeks, one column per week. Red: trained. Yellow: set a record. Outlined: today.</span></div>
+ <span></span><span class="mut small">Last 16 weeks, one column per week. Red: trained. Yellow: set a record. Outlined: today. Tap a day to see it.</span></div>
+ ${calDetail()}
  <div class="row" style="margin-bottom:12px"><h3>Start a workout</h3></div>
  <div class="grid">${S.days.map(d=>`<div class="card"><div class="row"><h3>${esc(d.name)}</h3>${d.id===nextId?'<span class="tag" style="margin:0">Up next</span>':''}<span class="sp mut small">${lastDay(d.id)}</span></div>
  ${musChips(d,5)}
@@ -419,17 +432,19 @@ function vPlan(){
  <div class="row"><label for="defRest" class="mut small">Default rest between sets (seconds)</label><input id="defRest" data-in="defRest" type="number" min="0" value="${esc(S.settings.rest)}" style="width:110px"></div>`;
 }
 
+function histItem(s,prIds){const mins=s.end&&s.start?Math.round((s.end-s.start)/6e4):0,sets=s.ex.reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0);return`<article class="hs"><div class="when"><div class="big">${fd(s.date,{day:'numeric',month:'short'})}</div><div class="mut small">${fd(s.date,{weekday:'long'})}${pd(s.date).getFullYear()!==new Date().getFullYear()?' '+pd(s.date).getFullYear():''}</div></div>
+ <div><div class="row"><h3>${esc(s.dayName||'Workout')}</h3><span class="mut small nw">${mins?mins+' min · ':''}${sets} sets · ${big(toU(vol(s)))} ${U()}</span>
+ <span class="row sp"><button class="btn ghost" data-a="sEdit" data-id="${esc(s.id)}">Edit</button><button class="btn ghost" data-a="sDel" data-id="${esc(s.id)}">Delete</button></span></div>
+ <div class="tbl"><table><tbody>${s.ex.filter(e=>e.sets.some(z=>z.done)).map(e=>`<tr><td style="width:40%">${esc(e.name)}${prIds.has(s.id+'|'+e.name.toLowerCase())?'<span class="tag">Record</span>':''}</td><td>${esc(setsText(e.sets,e.name))}</td></tr>`).join('')}</tbody></table></div>
+ ${s.notes?`<p class="mut small" style="margin:4px 0 0">${esc(s.notes)}</p>`:''}</div></article>`}
+const prIdsOf=()=>new Set(Object.values(records()).flatMap(r=>r.hist.filter(h=>h.pr).map(h=>h.sid+'|'+r.name.toLowerCase())));
 function vHistory(){
  const list=byDate(S.sessions),rec=records();
  const prIds=new Set(Object.values(rec).flatMap(r=>r.hist.filter(h=>h.pr).map(h=>h.sid+'|'+r.name.toLowerCase())));
  return`<h2 style="margin-bottom:16px">${list.length} workout${list.length===1?'':'s'} logged</h2>
  ${exportPanel()}
  ${list.length?'':'<p class="empty">Nothing logged yet. Finish a workout and it shows up here.</p>'}
- ${list.map(s=>{const mins=s.end&&s.start?Math.round((s.end-s.start)/6e4):0,sets=s.ex.reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0);return`<article class="hs"><div class="when"><div class="big">${fd(s.date,{day:'numeric',month:'short'})}</div><div class="mut small">${fd(s.date,{weekday:'long'})}${pd(s.date).getFullYear()!==new Date().getFullYear()?' '+pd(s.date).getFullYear():''}</div></div>
- <div><div class="row"><h3>${esc(s.dayName||'Workout')}</h3><span class="mut small nw">${mins?mins+' min · ':''}${sets} sets · ${big(toU(vol(s)))} ${U()}</span>
- <span class="row sp"><button class="btn ghost" data-a="sEdit" data-id="${esc(s.id)}">Edit</button><button class="btn ghost" data-a="sDel" data-id="${esc(s.id)}">Delete</button></span></div>
- <div class="tbl"><table><tbody>${s.ex.filter(e=>e.sets.some(z=>z.done)).map(e=>`<tr><td style="width:40%">${esc(e.name)}${prIds.has(s.id+'|'+e.name.toLowerCase())?'<span class="tag">Record</span>':''}</td><td>${esc(setsText(e.sets,e.name))}</td></tr>`).join('')}</tbody></table></div>
- ${s.notes?`<p class="mut small" style="margin:4px 0 0">${esc(s.notes)}</p>`:''}</div></article>`}).join('')}`;
+ ${list.map(s=>histItem(s,prIds)).join('')}`;
 }
 
 function vProgress(){
@@ -504,7 +519,9 @@ const A={
  unit(b){S.settings.unit=b.dataset.u;lsSet(LSU,U());if(S.ready&&!S.sample)put('m','settings',S.settings);render()},
  keep(){if(canWrite()){materialize();status('Plan saved. Your history starts with your next workout.');render()}},
  blank(){if(!canWrite())return;S.sample=false;S.days=[];S.sessions=[];S.settings.started=true;put('m','settings',S.settings);location.hash='#plan';render()},
- start(b){startDraft(b.dataset.d)},
+ start(b){startDraft(b.dataset.d,b.dataset.date)},
+ calDay(b){const k=b.dataset.k;S.calSel=S.calSel===k?null:k;render();const d=document.getElementById('cald');if(d&&S.calSel)d.scrollIntoView({block:'nearest',behavior:'smooth'})},
+ calClose(){S.calSel=null;render()},
  ck(b){const x=S.draft.ex[+b.dataset.e].sets[+b.dataset.s];x.done=!x.done;if(x.done&&!(+x.r>0))x.r=S.draft.ex[+b.dataset.e].target||'';if(x.done){const sec=+S.draft.ex[+b.dataset.e].rest||+S.settings.rest||90;S.rest={end:Date.now()+sec*1000}}saveDraft();render()},
  addSet(b){const e=S.draft.ex[+b.dataset.e],l=e.sets[e.sets.length-1];e.sets.push({w:l?l.w:0,r:l?l.r:'',done:false});saveDraft();render()},
  delSet(b){S.draft.ex[+b.dataset.e].sets.pop();saveDraft();render()},
