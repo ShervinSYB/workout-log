@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.2 (2026-12-10)
+- "Search with AI" shows as soon as an exercise box is tapped, with recently used exercises, and stays pinned at the bottom of the list.
+
 ## 1.5.1 (2026-12-10)
 - Fixed "Search with AI" showing nothing after Claude asked for permission.
 

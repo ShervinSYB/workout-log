@@ -143,7 +143,8 @@ textarea{min-height:80px;resize:vertical}
 #ac button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px 12px;min-height:44px;font:16px Barlow,sans-serif;color:var(--ink);cursor:pointer}
 #ac button:hover,#ac button[aria-selected=true]{background:var(--pan)}
 #ac small{color:var(--mut);font-size:13px;white-space:nowrap}
-#ac .ask{color:var(--blue);font-weight:600;border-top:1px solid var(--line);border-radius:0 0 8px 8px}
+#ac .ask{color:var(--blue);font-weight:600;border-top:1px solid var(--line);border-radius:0 0 8px 8px;position:sticky;bottom:-4px;background:var(--bg)}
+#ac .ask:hover,#ac .ask[aria-selected=true]{background:var(--pan)}
 #ac .acm{margin:0;padding:10px 12px;color:var(--mut);font-size:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--rub);color:#fff;border-radius:10px;padding:10px 12px 10px 16px;display:none;gap:12px;align-items:center;z-index:20;box-shadow:0 4px 14px #0004;max-width:calc(100% - 32px)}
 #toast.on{display:flex}
@@ -869,17 +870,18 @@ function acPlace(){
 function acUpdate(inp){
  acIn=inp;acSticky=false;acList=acSearch(inp.value);acI=-1;
  const q=inp.value.trim();
- if(norm(q).length>=3&&!acList.some(x=>x.n===norm(q)))acList.push({ask:q,name:q});
+ if(!norm(q)){const seen=new Set();for(const ss of byDate(S.sessions))for(const e of ss.ex){const n=norm(e.name);if(n&&!seen.has(n)&&seen.size<5){seen.add(n);acList.push({name:e.name,label:'Used recently',n})}}}
+ acList.push({ask:q,name:q});
  acShow();
 }
 function acShow(msg){
  if(!acList.length&&!msg){AC.hidden=true;return}
- AC.innerHTML=acList.map((x,i)=>x.ask?`<button type="button" role="option" class="ask" data-i="${i}" aria-selected="false"><span>Search with AI: “${esc(x.ask)}”</span><small>Claude</small></button>`:`<button type="button" role="option" data-i="${i}" aria-selected="false"><span>${esc(x.name)}</span><small>${esc(x.label)}${x.ai?' · AI':''}</small></button>`).join('')+(msg?`<p class="acm">${esc(msg)}</p>`:'');
+ AC.innerHTML=acList.map((x,i)=>'ask' in x?`<button type="button" role="option" class="ask" data-i="${i}" aria-selected="false"><span>${x.ask?`Search with AI: “${esc(x.ask)}”`:'Search with AI: type or describe the move'}</span><small>Claude</small></button>`:`<button type="button" role="option" data-i="${i}" aria-selected="false"><span>${esc(x.name)}</span><small>${esc(x.label)}${x.ai?' · AI':''}</small></button>`).join('')+(msg?`<p class="acm">${esc(msg)}</p>`:'');
  AC.hidden=false;acPlace();
 }
 function acPick(i){
  const x=acList[i],inp=acIn;if(!x||!inp)return;
- if(x.ask){acAsk(x.ask);return}
+ if('ask' in x){if(x.ask)acAsk(x.ask);else{acShow('Type a name or describe the move, in English or Persian, then tap Search with AI.');inp.focus()}return}
  inp.value=x.name;acClose();
  setTimeout(()=>{if(needR&&!editing())softRender()},0);
  if(x.ai&&x.p){const L=(S.settings.aiLib||[]).filter(y=>y&&norm(y.name)!==x.n);L.push({name:x.name,label:x.label,p:x.p,s:x.s});S.settings.aiLib=L.slice(-200);setTimeout(()=>{if(S.ready&&!S.sample)put('m','settings',S.settings)},0)}

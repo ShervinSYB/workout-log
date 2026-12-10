@@ -97,3 +97,10 @@ This file collects the owner's requests. Each new request is added here, then bu
 |----|---------|--------|
 | R11.1 | "Search with AI" asked to allow Claude, then nothing happened | Fixed: the permission window took focus away and closed the list, so the answer was thrown away. Results now show even when the box has lost focus, and errors are shown with a way to try again |
 | R11.2 | Show Persian names of exercises next to the English ones | Cancelled by the owner (not needed) |
+
+## R12: AI search always visible (2026-12-10)
+
+| ID | Request | Status |
+|----|---------|--------|
+| R12.1 | Show "Search with AI" as soon as the cursor is in an exercise box, before typing | Done: shown with up to 5 recently used exercises; tapping it while empty explains to type or describe the move first |
+| R12.2 | Keep the AI option visible while typing | Done: shown for any text (was 3+ letters) and pinned to the bottom of the list |
