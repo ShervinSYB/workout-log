@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.22.0 (2026-12-11)
+- Supersets: link exercises in the plan; in workouts they are grouped, there is no rest between them, and the rest timer starts after the last one.
+
 ## 1.21.0 (2026-12-11)
 - Weekly goal of training days with streaks and best streak on the Train screen; message when the goal is reached; goal status in the weekly report.
 

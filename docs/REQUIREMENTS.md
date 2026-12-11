@@ -299,6 +299,16 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R33.4 | Each past week is judged by the goal that was set at the time | Done |
 | R33.5 | Yellow "Weekly goal reached!" message when a workout completes the goal; the weekly report shows met / missed | Done |
 
+## R34: Supersets (2026-12-11)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R34.1 | In the plan, "Superset ↓" links an exercise to the next one; chains of 3+ allowed; labelled A1, A2 (B1, B2…) with a blue bar | Done |
+| R34.2 | In a workout, linked exercises sit in one "Superset A" box | Done |
+| R34.3 | No rest between exercises in a superset: ticking a set shows "Next: A2 … set N"; ticking the last exercise starts the rest timer with that exercise's rest time | Done |
+| R34.4 | ↑ ↓ move a whole superset together (plan and workout); "Unlink" in a workout unlinks for that workout only | Done |
+| R34.5 | History shows A1/A2 labels; records, volume, body map and coach summary count each exercise as before | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |
