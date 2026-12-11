@@ -305,3 +305,4 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 |------|----------|
 | Plate calculator (which plates to load on each side of the bar) | Not wanted by the owner (2026-12-10) |
 | Warm-up sets, effort per set (RPE), progress photos | Not wanted for now (2026-12-11) |
+| Padel stats (wins/losses, hours per month) | Not wanted (2026-12-11) |
