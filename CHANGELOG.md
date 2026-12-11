@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.25.4 (2026-12-11)
+- Rest beep: the sound now starts at the tap (silence for the rest, then the beeps), which iPhone allows inside the Claude app.
+
 ## 1.25.3 (2026-12-11)
 - Rest beep: keeps sound ready during rest; new "Rest beep" setting (Mix with music / Always beep) at the bottom of Plan.
 
