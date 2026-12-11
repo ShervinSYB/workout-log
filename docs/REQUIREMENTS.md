@@ -279,6 +279,16 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R31.1 | A "Cancel" button in the workout bar at the top, always in reach; tap twice to confirm; nothing is saved to History | Done |
 | R31.2 | The sound on/off button becomes a speaker icon so the bar fits on narrow phones | Done |
 
+## R32: Weekly report (2026-12-11)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R32.1 | Weekly report at the top of Progress (Monday to Sunday), "This week so far" by default, ‹ › for other weeks | Done |
+| R32.2 | Shows workouts, weight lifted, padel/sport minutes, records, average steps (and days at goal), body weight change, cardio minutes, records by exercise, sets per muscle group and groups not trained | Done |
+| R32.3 | Compares each figure with the week before (▲ ▼) | Done |
+| R32.4 | "Ask Claude about this week": a short comment and a tip for next week, saved per week (last 12 weeks kept) | Done |
+| R32.5 | On Monday and Tuesday a banner on Train says last week's report is ready and opens it | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

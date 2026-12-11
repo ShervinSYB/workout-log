@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.20.0 (2026-12-11)
+- Weekly report on Progress: workouts, lifted, padel, records, steps, body weight and muscles, compared with the week before; optional Claude comment; Monday banner on Train.
+
 ## 1.19.2 (2026-12-11)
 - Fixed the rest beep not playing on iPhone: it now plays as media audio, which ignores the silent switch.
 
