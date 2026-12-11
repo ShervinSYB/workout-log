@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.1 (2026-12-11)
+- "Cancel" button in the workout bar (tap twice); nothing is saved.
+- Rest sound button is now a speaker icon.
+
 ## 1.19.0 (2026-12-11)
 - Rest timer beeps when rest is over, with a Sound on/off button in the workout bar.
 

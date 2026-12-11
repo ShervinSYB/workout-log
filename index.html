@@ -129,7 +129,15 @@ hr.sep{border:0;border-top:2px solid var(--ink);margin:28px 0 24px;opacity:.15}
 .bar b{font:700 22px "Barlow Condensed",sans-serif}
 .bar .rest{margin-left:auto;display:flex;gap:6px;align-items:center}
 .bar .rest .big{font-size:26px;color:var(--yel);min-width:3ch;text-align:right}
-.bar .snd[aria-pressed=false]{opacity:.6;text-decoration:line-through}
+.bar .bcancel{order:4;margin-left:0;background:none;border-color:#5a5b60;color:#f4f4f2}
+.bar .rest{order:5}
+.bar .rest:empty{display:none}
+.bar .rest:empty+.bcancel{margin-left:auto}
+@media(max-width:440px){.bar .rest>.small{display:none}.bar{gap:6px 12px}.bar .btn{padding:0 9px}}
+.bar .snd{width:40px;padding:0;display:grid;place-items:center}
+.bar .snd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.bar .bcancel[data-armed="1"]{background:var(--red);border-color:var(--red)}
+.bar .snd[aria-pressed=false]{opacity:.55}
 .bar .btn{min-height:36px;padding:0 10px;background:#2b2c30;color:#fff;border-color:#3b3c40}
 .ex{border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden}
 .exh{background:var(--pan);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px 10px;align-items:center}
@@ -538,7 +546,7 @@ function vLog(){
 
 function vSession(){
  const D=S.draft,sug=names(),RX=draftRecords(D),RK=new Map(RX.map(r=>[r.i+'-'+r.j,r.t]));S.recN=RX.length;
- return`<div class="bar"><b>${esc(D.dayName)}</b><span id="el" class="nw"></span><span id="sum" class="nw"></span><span class="rest" id="rest"></span></div>
+ return`<div class="bar"><b>${esc(D.dayName)}</b><span id="el" class="nw"></span><span id="sum" class="nw"></span><span class="rest" id="rest"></span><button class="btn bcancel" data-a="discard" aria-label="${D.edit?'Cancel edit':'Cancel workout, nothing is saved'}">${D.edit?'Cancel edit':'Cancel'}</button></div>
  <div class="row" style="margin-bottom:16px"><label for="dDate" class="mut small">Date</label><input id="dDate" data-in="date" type="date" value="${esc(D.date)}" style="width:auto"><span class="sp mut small">Tick a set when it's done to start the rest timer.</span></div>
  ${D.ex.map((e,i)=>{if(e.kind==='cardio')return cardioCard(e,i,D);const p=lastFor(e.name,D.id);return`<section class="ex"><div class="exh"><input id="en-${i}" data-in="en" data-e="${i}" value="${esc(e.name)}" aria-label="Exercise name" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false">
  <div class="hint">${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(setsText(p.e.sets,p.e.name))}`:'First time logging this exercise'}${e.msg?` · <b>${esc(e.msg)}</b>`:''}</div></div>
@@ -646,7 +654,7 @@ function tick(){
  const R=S.rest;
  if(R){const left=Math.ceil((R.end-Date.now())/1000);
   if(left<=-4){S.rest=null;rs.innerHTML=''}
-  else if(rs.dataset.k!=='on'||true)rs.innerHTML=left>0?`<span class="small">Rest</span><span class="big">${Math.floor(left/60)}:${pad(left%60)}</span><button class="btn" data-a="restAdd">+15s</button><button class="btn" data-a="restSkip">Skip</button><button class="btn snd" data-a="restSnd" aria-pressed="${S.settings.restSound!==false}" aria-label="Rest timer sound">${S.settings.restSound===false?'Sound off':'Sound on'}</button>`:'<span class="big">Go</span><span class="small">next set</span>';
+  else if(rs.dataset.k!=='on'||true)rs.innerHTML=left>0?`<span class="small">Rest</span><span class="big">${Math.floor(left/60)}:${pad(left%60)}</span><button class="btn" data-a="restAdd">+15s</button><button class="btn" data-a="restSkip">Skip</button><button class="btn snd" data-a="restSnd" aria-pressed="${S.settings.restSound!==false}" aria-label="${S.settings.restSound===false?'Rest sound is off, tap to turn on':'Rest sound is on, tap to turn off'}"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/>${S.settings.restSound===false?'<path d="M16 9l6 6M22 9l-6 6"/>':'<path d="M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'}</svg></button>`:'<span class="big">Go</span><span class="small">next set</span>';
   if(left===0&&!R.buzzed){R.buzzed=true;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
  }else rs.innerHTML='';
 }

@@ -271,6 +271,13 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R30.3 | "Sound on / Sound off" button in the workout bar, remembered; turning it on plays a test beep | Done |
 | R30.4 | Limits: iPhone's silent switch mutes it, and it can't beep while the phone is locked or the app is in the background (web page limits) | Noted |
 
+## R31: Cancel a workout from the top (2026-12-11)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R31.1 | A "Cancel" button in the workout bar at the top, always in reach; tap twice to confirm; nothing is saved to History | Done |
+| R31.2 | The sound on/off button becomes a speaker icon so the bar fits on narrow phones | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |
