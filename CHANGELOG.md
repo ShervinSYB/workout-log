@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.26.0 (2026-12-11)
+- Removed the rest beep completely so music is never interrupted. The rest countdown stays in the workout bar, which flashes yellow when rest is over.
+
 ## 1.25.4 (2026-12-11)
 - Rest beep: the sound now starts at the tap (silence for the rest, then the beeps), which iPhone allows inside the Claude app.
 

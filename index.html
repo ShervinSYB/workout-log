@@ -216,13 +216,10 @@ details[open]>summary .chev{transform:rotate(225deg)}
 .bar .rest:empty{display:none}
 .bar .rest:empty+.bcancel{margin-left:auto}
 @media(max-width:440px){.bar .rest>.small{display:none}.bar{gap:6px 12px}.bar .btn{padding:0 9px}}
-.bar .snd{width:40px;padding:0;display:grid;place-items:center}
-.bar .snd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .bar .bcancel[data-armed="1"]{background:var(--red);border-color:var(--red)}
 @keyframes gofl{0%,40%,80%{background:var(--yel);color:#141414}20%,60%,100%{background:var(--rub)}}
 .bar.go{animation:gofl 2.4s ease-out}
 .bar.go .big{color:#141414}
-.bar .snd[aria-pressed=false]{opacity:.55}
 .bar .btn{min-height:36px;padding:0 10px;background:#2b2c30;color:#fff;border-color:#3b3c40}
 .ex{border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden}
 .exh{background:var(--pan);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px 10px;align-items:center}
@@ -685,7 +682,6 @@ function vPlan(){
  <button class="x" data-a="rowDel" data-d="${esc(d.id)}" data-i="${i}" aria-label="Remove ${esc(e.name)}">×</button></div>`).join('')}
  <button class="btn ghost" data-a="rowAdd" data-d="${esc(d.id)}" style="margin-top:6px">+ Add exercise</button></details>`).join('')}
  <div class="row" style="margin-bottom:10px"><label for="defStep" class="mut small">Default weight step (${U()})</label><input id="defStep" data-in="defStep" type="text" inputmode="decimal" autocomplete="off" value="${fw(+S.settings.step>0?S.settings.step:inc())}" style="width:110px"></div>
- <div class="row" style="margin-bottom:10px"><span class="mut small">Rest beep</span><div class="seg" role="group" aria-label="Rest beep mode"><button data-a="beepMode" data-m="mix" aria-pressed="${!beepLoud()}">Mix with music</button><button data-a="beepMode" data-m="loud" aria-pressed="${beepLoud()}">Always beep</button></div><span class="small mut" style="flex-basis:100%">${beepLoud()?'Beeps even with the silent switch on, but iPhone pauses your music.':'Music keeps playing. The silent switch must be off to hear the beep.'}</span></div>
  <div class="row"><label for="defRest" class="mut small">Default rest between sets (seconds)</label><input id="defRest" data-in="defRest" type="number" min="0" value="${esc(S.settings.rest)}" style="width:110px"></div>`;
 }
 
@@ -761,50 +757,18 @@ function tick(){
  const R=S.rest;
  if(R){const left=Math.ceil((R.end-Date.now())/1000);
   if(left<=-4){S.rest=null;rs.innerHTML=''}
-  else if(rs.dataset.k!=='on'||true)rs.innerHTML=left>0?`<span class="small">Rest</span><span class="big">${Math.floor(left/60)}:${pad(left%60)}</span><button class="btn" data-a="restAdd">+15s</button><button class="btn" data-a="restSkip">Skip</button><button class="btn snd" data-a="restSnd" aria-pressed="${S.settings.restSound!==false}" aria-label="${S.settings.restSound===false?'Rest sound is off, tap to turn on':'Rest sound is on, tap to turn off'}"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/>${S.settings.restSound===false?'<path d="M16 9l6 6M22 9l-6 6"/>':'<path d="M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'}</svg></button>`:'<span class="big">Go</span><span class="small">next set</span>';
+  else if(rs.dataset.k!=='on'||true)rs.innerHTML=left>0?`<span class="small">Rest</span><span class="big">${Math.floor(left/60)}:${pad(left%60)}</span><button class="btn" data-a="restAdd">+15s</button><button class="btn" data-a="restSkip">Skip</button>`:'<span class="big">Go</span><span class="small">next set</span>';
   if(left<=0&&left>-3&&!R.buzzed){R.buzzed=true;playGo()}
  }else rs.innerHTML=S.nextUp?`<span class="small">Next:</span><b>${esc(S.nextUp.t)}</b><span class="small">set ${S.nextUp.j}</span>`:'';
 }
 setInterval(tick,500);
 
 
-/* ---------- rest timer sound ---------- */
-// An <audio> element is used (not Web Audio): on iPhone it plays even with the silent switch on and uses media volume.
-let BEEP=null,BEEP_OK=false,ACX=null;
-function wavUrl(){
- const sr=22050,len=Math.round(sr*0.95),d=new Int16Array(len),T=[[0,.18,880],[.3,.18,880],[.6,.3,1175]];
- for(const[t0,du,f]of T){const a=Math.round(t0*sr),n=Math.round(du*sr);for(let k=0;k<n&&a+k<len;k++){const env=Math.min(1,k/220,(n-k)/440);d[a+k]=Math.round(Math.sin(2*Math.PI*f*k/sr)*env*26000)}}
- const b=new ArrayBuffer(44+len*2),v=new DataView(b),w=(o,t)=>{for(let k=0;k<t.length;k++)v.setUint8(o+k,t.charCodeAt(k))};
- w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);
- new Int16Array(b,44).set(d);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
-}
-// 'ambient' asks iPhone to mix the beep with other audio, so music keeps playing (it follows the silent switch).
-const beepLoud=()=>S.settings.beepMode==='loud';
-// 'ambient' mixes with music (follows the silent switch); 'playback' ignores the silent switch but pauses music.
-function setSession(){try{const t=beepLoud()?'playback':'ambient';if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
-// iPhone (inside the Claude app) only lets a page start sound during a tap. So when a set is ticked,
-// one clip is started right away: silence for the whole rest, then the beeps.
-let RA=null,RAurl=null;
-function restWav(sec){
- const sr=8000,beepAt=Math.max(0,sec),len=Math.round(sr*(beepAt+1.1)),d=new Uint8Array(len).fill(128),T=[[0,.18,880],[.3,.18,880],[.6,.3,1175]];
- for(const[t0,du,f]of T){const a=Math.round((beepAt+t0)*sr),n=Math.round(du*sr);for(let k=0;k<n&&a+k<len;k++){const env=Math.min(1,k/80,(n-k)/160);d[a+k]=128+Math.round(Math.sin(2*Math.PI*f*k/sr)*env*110)}}
- const b=new ArrayBuffer(44+len),v=new DataView(b),w=(o,t)=>{for(let k=0;k<t.length;k++)v.setUint8(o+k,t.charCodeAt(k))};
- w(0,'RIFF');v.setUint32(4,36+len,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,len,true);
- new Uint8Array(b,44).set(d);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
-}
-function audioUnlock(){setSession();try{ACX=ACX||new(window.AudioContext||window.webkitAudioContext)();if(ACX.state!=='running')ACX.resume()}catch(e){ACX=null}}
-function webBeep(){try{if(!ACX||ACX.state!=='running')return false;const t0=ACX.currentTime+.02;for(const[o,f]of[[0,880],[.3,880],[.6,1175]]){const osc=ACX.createOscillator(),g=ACX.createGain();osc.frequency.value=f;g.gain.setValueAtTime(.0001,t0+o);g.gain.exponentialRampToValueAtTime(.6,t0+o+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+o+.2);osc.connect(g);g.connect(ACX.destination);osc.start(t0+o);osc.stop(t0+o+.22)}return true}catch(e){return false}}
+/* ---------- end of rest ---------- */
+// No sound at all: any page sound on iPhone interrupts the user's music. The workout bar flashes instead.
 function flashBar(){const b=$('.bar');if(!b)return;b.classList.remove('go');void b.offsetWidth;b.classList.add('go');setTimeout(()=>b.classList.remove('go'),2600)}
-function playClip(sec){cancelBeeps();try{setSession();RAurl=restWav(sec);RA=new Audio(RAurl);RA.setAttribute('playsinline','');RA.ok=false;const pr=RA.play();if(pr&&pr.then)pr.then(()=>{if(RA)RA.ok=true}).catch(()=>{if(RA)RA.ok=false});else RA.ok=true}catch(e){RA=null}}
-function scheduleBeeps(end){if(S.settings.restSound===false)return;playClip(Math.max(0,(end-Date.now())/1000))}
-function cancelBeeps(){try{if(RA){RA.pause();RA.removeAttribute('src');RA.load()}}catch(e){}RA=null;if(RAurl){try{URL.revokeObjectURL(RAurl)}catch(e){}RAurl=null}}
-function playGo(){
- flashBar();
- if(S.settings.restSound===false)return;
- if(RA&&RA.ok&&!RA.paused)return;
- webBeep();
-}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ACX){try{ACX.resume()}catch(e){}}});
+function audioUnlock(){} function scheduleBeeps(){} function cancelBeeps(){}
+function playGo(){flashBar()}
 /* ---------- toast ---------- */
 let tt=null,undoFn=null;
 function toast(msg,undo,kind){const T=$('#toast');$('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').style.display=undo?'':'none';
@@ -858,7 +822,6 @@ const A={
  discard(b){if(!S.draft.edit&&!armed(b))return;S.draft=null;S.rest=null;cancelBeeps();saveDraft();render()},
  restAdd(){if(S.rest){S.rest.end+=15000;S.rest.buzzed=false;audioUnlock();scheduleBeeps(S.rest.end);tick()}},
  restSkip(){S.rest=null;cancelBeeps();tick()},
- restSnd(){S.settings.restSound=S.settings.restSound===false;if(S.ready&&!S.sample)put('m','settings',S.settings);cancelBeeps();if(S.settings.restSound!==false){if(S.rest&&S.rest.end>Date.now())scheduleBeeps(S.rest.end);else playClip(0)}tick();toast(S.settings.restSound===false?'Rest timer sound off.':'Rest timer sound on.')},
  dayAdd(){if(!planEdit())return;const d={id:uid('d_'),name:'Day '+(S.days.length+1),order:S.days.length,ex:[{name:'',sets:3,reps:10,w:0,rest:S.settings.rest}]};S.days.push(d);S.open['d-'+d.id]=true;put('m',d.id,d);render();const el=document.getElementById('pn-'+d.id);if(el){el.focus();el.select()}},
  dayDel(b){if(!armed(b)||!planEdit())return;const d=dayOf(b);if(!d)return;const i=S.days.indexOf(d);S.days.splice(i,1);del('m',d.id);render();toast(`Deleted ${d.name}.`,()=>{S.days.splice(i,0,d);put('m',d.id,d);render()})},
  dayMv(b){if(!planEdit())return;const d=dayOf(b),i=S.days.indexOf(d),j=i+ +b.dataset.v;if(j<0||j>=S.days.length)return;S.days.splice(i,1);S.days.splice(j,0,d);S.days.forEach((x,k)=>{if(x.order!==k){x.order=k;put('m',x.id,x)}});render()},
@@ -883,7 +846,6 @@ const A={
   if(prev&&next){prev.to=next.to;list.splice(list.indexOf(next),1)}else if(prev)prev.to=k;else if(next)next.from=k;else list.push({id:uid('k_'),type:t,from:k,to:k,note:''});if(!saveBreaks(list))return;render();toast(`${fd(k)} marked as ${BRK[t].l.toLowerCase()}.`)},
  pastOpen(){S.pastOpen=!S.pastOpen;if(S.pastOpen)S.pastDate=S.pastDate||addD(today(),-1);render();if(S.pastOpen){const el=$('#pastDate');if(el)el.focus()}},
  pastGo(b){const el=$('#pastDate'),d=el&&/^\d{4}-\d\d-\d\d$/.test(el.value)?el.value:addD(today(),-1);if(d>today()){toast('That date is in the future.');return}S.pastOpen=false;S.pastDate=null;if(b.dataset.sport){A.startSport({dataset:{n:b.dataset.sport,date:d}})}else startDraft(b.dataset.d,d);toast(`Logging a workout for ${fd(d)}.`)},
- beepMode(b){S.settings.beepMode=b.dataset.m==='loud'?'loud':'mix';if(S.ready&&!S.sample)put('m','settings',S.settings);setSession();render();toast(beepLoud()?'Always beep: works with the silent switch on, but pauses music.':'Mix with music: the silent switch must be off to hear the beep.')},
  goalSet(b){if(!S.ready)return;const old=goalN(),nv=Math.max(1,Math.min(7,old+ +b.dataset.v)),cur=monOf(today());const L=(S.settings.goalLog||[]).filter(x=>x&&x.from!==cur);L.push({from:cur,g:nv,prev:L.length?undefined:old});S.settings.goalLog=L.slice(-60);S.settings.weekGoal=nv;if(!S.sample)put('m','settings',S.settings);render()},
  aiSum(b){aiSummary(b.dataset.id)},
  metric(b){S.metric=b.dataset.m;render()},
