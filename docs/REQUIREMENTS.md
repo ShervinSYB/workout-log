@@ -327,6 +327,16 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R36.5 | History: each workout folds to date, day, sets, weight and Record tag; the newest is open | Done |
 | R36.6 | Progress: weekly report open; body weight, steps, cardio and lifts fold with their headline as summary | Done |
 
+## R37: Breaks: sick, travel, rest (2026-12-11)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R37.1 | Log a break with type (Sick, Travel, Rest), from–to dates and a note; from the Train tab, or one day at a time from the calendar (adjacent days of the same type join up); past or future | Done |
+| R37.2 | Colours in the calendar (month and 12 weeks) and in History: sick orange, travel pink, rest light green | Done |
+| R37.3 | Break days lower that week's goal in proportion (e.g. 4 of 7 days off: goal 4 → 2); a full break week pauses the streak instead of breaking it | Done |
+| R37.4 | After 10+ days without lifting, weights start lighter: 90% of last time (80% after 21+ days), with a "Welcome back" note; normal progress resumes afterwards; every box stays editable | Done |
+| R37.5 | Weekly report and AI coach know about breaks | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

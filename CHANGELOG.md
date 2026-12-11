@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.24.0 (2026-12-11)
+- Breaks: log sick (orange), travel (pink) or rest (light green) days; they colour the calendar and History, lower or pause the weekly goal without losing your streak, and weights start lighter after 10+ days off.
+
 ## 1.23.0 (2026-12-11)
 - Collapsible sections on every tab with one-line summaries (remembered); finished exercises fold up during a workout. Plan and History are 3–5 times shorter.
 
