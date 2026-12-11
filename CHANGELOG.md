@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22.1 (2026-12-11)
+- Fixed two-tap buttons (Delete day, Delete, Remove exercise, Cancel) showing a blank red button on iPhone; "Tap again" is now always visible.
+- Cardio row placeholder no longer cut off.
+
 ## 1.22.0 (2026-12-11)
 - Supersets: link exercises in the plan; in workouts they are grouped, there is no rest between them, and the rest timer starts after the last one.
 

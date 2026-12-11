@@ -309,6 +309,13 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R34.4 | ↑ ↓ move a whole superset together (plan and workout); "Unlink" in a workout unlinks for that workout only | Done |
 | R34.5 | History shows A1/A2 labels; records, volume, body map and coach summary count each exercise as before | Done |
 
+## R35: Bug report (2026-12-11)
+
+| ID | Problem | Status |
+|----|---------|--------|
+| R35.1 | "Delete day" turned into a blank red button and the day wasn't deleted | Fixed: on iPhone the tapped button kept a red hover colour, hiding the "Tap again" text (red on red), so the needed second tap wasn't obvious. Two-tap buttons now always show white "Tap again" on red, for 4 seconds |
+| R35.2 | The cardio row's "Minutes" placeholder was cut off ("Minu") | Fixed: shows "min" |
+
 ## Ideas not wanted
 
 | Idea | Decision |

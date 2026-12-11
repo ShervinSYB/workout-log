@@ -45,8 +45,8 @@ main{max-width:1100px;margin:auto;padding:24px max(5vw,16px) 80px}
 .btn.pri{background:var(--red);border-color:var(--red);color:#fff}
 .btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .btn.ghost{border-color:transparent;background:none;color:var(--mut);padding:0 10px}
-.btn.ghost:hover{color:var(--red)}
-.btn[data-armed="1"]{background:var(--red);border-color:var(--red);color:#fff}
+@media(hover:hover){.btn.ghost:hover{color:var(--red)}}
+.btn[data-armed="1"],.btn[data-armed="1"]:hover,.btn.ghost[data-armed="1"],.btn.ghost[data-armed="1"]:hover{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important;padding:0 12px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
@@ -720,7 +720,7 @@ function toast(msg,undo,kind){const T=$('#toast');$('#tmsg').textContent=msg;und
 $('#tundo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')});
 
 /* ---------- actions ---------- */
-function armed(b){if(b.dataset.armed==='1')return true;b.dataset.armed='1';const t=b.textContent;b.textContent='Tap again';setTimeout(()=>{b.dataset.armed='';b.textContent=t},3000);return false}
+function armed(b){if(b.dataset.armed==='1')return true;b.dataset.armed='1';const t=b.textContent;b.textContent='Tap again';setTimeout(()=>{if(document.contains(b)){b.dataset.armed='';b.textContent=t}},4000);return false}
 const dayOf=b=>S.days.find(d=>d.id===b.dataset.d);
 function planEdit(){if(!canWrite())return false;materialize();return true}
 const A={
@@ -957,7 +957,7 @@ function cardioCard(e,i,D){
 }
 function planCardioRow(d,e,i){const id=esc(d.id);
  return`<div class="pr pc"><input class="nm" id="pf-${id}-${i}-name" data-in="pf" data-d="${id}" data-i="${i}" data-f="name" value="${esc(e.name)}" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Exercise or muscle, e.g. upper chest" aria-label="Exercise name">
- ${[['min','Minutes'],['dist',dU()],['cal','kcal']].map(([f,l])=>`<input id="pf-${id}-${i}-${f}" data-in="pf" data-d="${id}" data-i="${i}" data-f="${f}" type="text" inputmode="decimal" autocomplete="off" value="${f==='dist'?(+e.dist?fdist(e.dist):''):(+e[f]?String(e[f]).replace('.',DEC):'')}" placeholder="${l}" aria-label="${l}">`).join('')}
+ ${[['min','min'],['dist',dU()],['cal','kcal']].map(([f,l])=>`<input id="pf-${id}-${i}-${f}" data-in="pf" data-d="${id}" data-i="${i}" data-f="${f}" type="text" inputmode="decimal" autocomplete="off" value="${f==='dist'?(+e.dist?fdist(e.dist):''):(+e[f]?String(e[f]).replace('.',DEC):'')}" placeholder="${l}" aria-label="${l}">`).join('')}
  <div class="stp"><span>Target minutes, distance (${dU()}) and calories, all optional</span><button class="tg" data-a="rowKind" data-d="${id}" data-i="${i}" aria-pressed="true">Cardio</button></div>
  <span class="mv"><button class="x" id="mv-${id}-${i}-u" data-a="rowMv" data-d="${id}" data-i="${i}" data-v="-1" ${i?'':'disabled'} aria-label="Move ${esc(e.name)} up">↑</button><button class="x" id="mv-${id}-${i}-d" data-a="rowMv" data-d="${id}" data-i="${i}" data-v="1" ${i<d.ex.length-1?'':'disabled'} aria-label="Move ${esc(e.name)} down">↓</button></span>
  <button class="x" data-a="rowDel" data-d="${id}" data-i="${i}" aria-label="Remove ${esc(e.name)}">×</button></div>`;
