@@ -316,6 +316,17 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R35.1 | "Delete day" turned into a blank red button and the day wasn't deleted | Fixed: on iPhone the tapped button kept a red hover colour, hiding the "Tap again" text (red on red), so the needed second tap wasn't obvious. Two-tap buttons now always show white "Tap again" on red, for 4 seconds |
 | R35.2 | The cardio row's "Minutes" placeholder was cut off ("Minu") | Fixed: shows "min" |
 
+## R36: Less scrolling (2026-12-11)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R36.1 | Collapse and expand sections on every tab, each with a one-line summary; open/closed state remembered | Done |
+| R36.2 | Train: Steps box and calendar fold; plan-day cards show "N exercises" until opened | Done |
+| R36.3 | Workout: an exercise folds to a one-line summary once all its sets (or the cardio entry) are ticked; "Show" reopens, "Fold up" closes | Done |
+| R36.4 | Plan: each day folds to name, exercise count and main muscles; "What your plan trains" and the help text fold; a new day opens | Done |
+| R36.5 | History: each workout folds to date, day, sets, weight and Record tag; the newest is open | Done |
+| R36.6 | Progress: weekly report open; body weight, steps, cardio and lifts fold with their headline as summary | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

@@ -139,6 +139,34 @@ hr.sep{border:0;border-top:2px solid var(--ink);margin:28px 0 24px;opacity:.15}
 .tgs{margin-left:auto;display:flex;gap:6px}
 .tgs .tg{margin-left:0}
 .wban{margin:-10px 0 20px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--yel) 22%,var(--bg));border:1px solid color-mix(in srgb,var(--yel) 55%,var(--bg))}
+.fold>summary{list-style:none;cursor:pointer}
+.fold>summary::-webkit-details-marker{display:none}
+.fsum{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;min-height:44px}
+.fh{font:700 22px/1.1 'Barlow Condensed',Barlow,sans-serif}
+.gfold>.fsum .fh{font-size:clamp(22px,3.4vw,30px)}
+.fs{color:var(--mut);font-size:14px}
+.chev{margin-left:auto;width:11px;height:11px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:rotate(45deg);flex:none;margin-right:4px}
+details[open]>summary .chev{transform:rotate(225deg)}
+@media (prefers-reduced-motion:no-preference){.chev{transition:transform .15s}}
+.gfold{border-top:1px solid var(--line);padding:8px 0}
+.gfold[open]{padding-bottom:20px}
+.tfold{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+.tfold .stbox{border:0;padding:0;margin:0 0 10px}
+.tfold .stbox>.row:first-child{display:none}
+.tfold .mrow{margin-top:6px}
+.tfold .cald{margin-top:0}
+.hfold{border-top:1px solid var(--line);padding:6px 0}
+.hfold .hs{border-top:0;padding-top:4px}
+.hfold .hs .when{display:none}
+.hfold .hs{grid-template-columns:1fr}
+.mini{margin:6px 0 10px}
+.mini .fsum{min-height:32px}
+.mini ul{margin-top:0}
+.day.card>.fsum{margin:-4px 0}
+.day.card[open]>.fsum{margin-bottom:10px}
+.exd{border-style:dashed}
+.exdb{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--ink);text-align:left;padding:12px 14px;cursor:pointer;font:16px Barlow,sans-serif}
+.ckm{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1f9d4c;color:#fff;font-weight:700;flex:none}
 .cald{border:1px solid var(--line);border-radius:12px;padding:6px 16px 12px;margin:-12px 0 28px}
 .cald .hs{grid-template-columns:1fr}
 .cald .hs .when{display:none}
@@ -527,6 +555,15 @@ function calDetail(){
  ${list.length?list.map(s=>histItem(s,prIds)).join(''):`<p class="mut" style="margin:8px 0 12px">No workout logged on this day.</p>${past?`<p class="small" style="margin:0 0 8px">Forgot to log it? Add a workout for this date:</p><div class="row">${S.days.map(d=>`<button class="btn" data-a="start" data-d="${esc(d.id)}" data-date="${k}">${esc(d.name)}</button>`).join('')}<button class="btn" data-a="startSport" data-n="Padel" data-date="${k}">Padel</button><button class="btn" data-a="start" data-d="" data-date="${k}">Empty workout</button></div>`:''}`}
  </section>`;
 }
+
+/* ---------- collapse and expand ---------- */
+S.open=lsGet('wlog.open')||{};
+const isOpen=(id,def)=>id in S.open?!!S.open[id]:def;
+function fold(id,head,summary,body,def,cls){return`<details class="fold ${cls||''}" data-f="${esc(id)}" ${isOpen(id,def)?'open':''}><summary class="fsum"><span class="fh">${head}</span>${summary?`<span class="fs">${summary}</span>`:''}<i class="chev" aria-hidden="true"></i></summary><div class="fb">${body}</div></details>`}
+function foldSection(id,html,def){if(!html)return'';const m=html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/);const head=m?m[1]:'';const body=(m?html.replace(m[0],''):html).replace(/<hr class="sep">\s*$/,'');return fold(id,head,'',body,def,'gfold')}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.f){S.open[d.dataset.f]=d.open;lsSet('wlog.open',S.open)}},true);
+const isDoneEx=e=>e.kind==='cardio'?!!(e.c&&e.c.done):e.sets.length>0&&e.sets.every(z=>z.done);
+function doneCard(e,i,lab,rec){return`<section class="ex exd"><button class="exdb" data-a="exOpen" data-e="${i}" aria-label="Show ${esc(e.name)}"><span class="ckm" aria-hidden="true">✓</span><span class="exdt">${lab?`<span class="ssb">${lab}</span> `:''}<b>${esc(e.name)}</b>${rec?' <span class="tag">Record</span>':''}<br><span class="mut small">${esc(e.kind==='cardio'?cardioText(e.c):setsText(e.sets,e.name))}</span></span><span class="small" style="color:var(--blue);margin-left:auto">Show</span></button></section>`}
 /* ---------- views ---------- */
 const views={log:vLog,plan:vPlan,history:vHistory,progress:vProgress};
 function cur(){const h=location.hash.slice(1);return views[h]?h:'log'}
@@ -559,13 +596,12 @@ function vLog(){
  <div class="fg"><div class="big">${prs}</div><span class="mut small">record days in 30 days</span></div></div>
  ${weekBanner()}
  ${bwLine()}
- ${stepsBox()}
- ${calBlock(cells,mon,done,prDays)}
- ${calDetail()}
+ ${(()=>{const t=S.st.find(x=>x.date===today());return fold('t-steps','Steps',t?`Today: ${nfmt(t.n)}`:'Not logged today',stepsBox(),false,'tfold')})()}
+ ${fold('t-cal','Calendar',`${(()=>{const m=today().slice(0,7),n=new Set(S.sessions.filter(x=>x.date.slice(0,7)===m).map(x=>x.date)).size;return `${n} day${n===1?'':'s'} trained this month`})()}`,calBlock(cells,mon,done,prDays)+calDetail(),true,'tfold')}
  <div class="row" style="margin-bottom:12px"><h3>Start a workout</h3></div>
  <div class="grid">${S.days.map(d=>`<div class="card"><div class="row"><h3>${esc(d.name)}</h3>${d.id===nextId?'<span class="tag" style="margin:0">Up next</span>':''}<span class="sp mut small">${lastDay(d.id)}</span></div>
  ${musChips(d,5)}
- <ul>${d.ex.map(e=>`<li><span>${esc(e.name)}</span><span class="nw mut">${isC(e)?[+e.min?String(e.min).replace('.',DEC)+' min':'cardio',+e.dist?fdist(e.dist)+' '+dU():''].filter(Boolean).join(' · '):`${+e.sets||0} × ${repTxt(e)} · ${fwu(e.w,e.name,'no weight set')}`}</span></li>`).join('')||'<li class="mut">No exercises yet</li>'}</ul>
+ <details class="fold mini" data-f="c-${esc(d.id)}" ${isOpen('c-'+d.id,false)?'open':''}><summary class="fsum"><span class="fs">${d.ex.length} exercise${d.ex.length===1?'':'s'}</span><i class="chev" aria-hidden="true"></i></summary><ul>${d.ex.map(e=>`<li><span>${esc(e.name)}</span><span class="nw mut">${isC(e)?[+e.min?String(e.min).replace('.',DEC)+' min':'cardio',+e.dist?fdist(e.dist)+' '+dU():''].filter(Boolean).join(' · '):`${+e.sets||0} × ${repTxt(e)} · ${fwu(e.w,e.name,'no weight set')}`}</span></li>`).join('')||'<li class="mut">No exercises yet</li>'}</ul></details>
  <button class="btn ${d.id===nextId?'pri':'dark'}" data-a="start" data-d="${esc(d.id)}">Start ${esc(d.name)}</button></div>`).join('')}
  <div class="card"><h3>Padel</h3><p class="mut">${(()=>{const l=lastCardio('Padel');return l?`Last played ${fd(l.s.date,{day:'numeric',month:'short'})}: ${esc(cardioText(l.e.c))}`:'Log a match or session: time, calories and a note.'})()}</p><button class="btn dark" data-a="startSport" data-n="Padel">Log padel</button></div>
  <div class="card"><h3>Empty workout</h3><p class="mut">Add exercises as you go.</p><button class="btn" data-a="start" data-d="">Start empty</button>${S.days.length?'':' <a class="btn" href="#plan" style="display:inline-flex;align-items:center;text-decoration:none">Write a plan</a>'}</div></div>`;
@@ -575,9 +611,9 @@ function vSession(){
  const D=S.draft,SSL=ssLabels(D.ex),sug=names(),RX=draftRecords(D),RK=new Map(RX.map(r=>[r.i+'-'+r.j,r.t]));S.recN=RX.length;
  return`<div class="bar"><b>${esc(D.dayName)}</b><span id="el" class="nw"></span><span id="sum" class="nw"></span><span class="rest" id="rest"></span><button class="btn bcancel" data-a="discard" aria-label="${D.edit?'Cancel edit':'Cancel workout, nothing is saved'}">${D.edit?'Cancel edit':'Cancel'}</button></div>
  <div class="row" style="margin-bottom:16px"><label for="dDate" class="mut small">Date</label><input id="dDate" data-in="date" type="date" value="${esc(D.date)}" style="width:auto"><span class="sp mut small">Tick a set when it's done to start the rest timer.</span></div>
- ${ssWrap(D.ex,D.ex.map((e,i)=>{if(e.kind==='cardio')return cardioCard(e,i,D);const p=lastFor(e.name,D.id);return`<section class="ex"><div class="exh"><input id="en-${i}" data-in="en" data-e="${i}" value="${esc(e.name)}" aria-label="Exercise name" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false">
+ ${ssWrap(D.ex,D.ex.map((e,i)=>{if(isDoneEx(e)&&!e.open)return doneCard(e,i,SSL[i],RX.some(r=>r.i===i));if(e.kind==='cardio')return cardioCard(e,i,D);const p=lastFor(e.name,D.id);return`<section class="ex"><div class="exh"><input id="en-${i}" data-in="en" data-e="${i}" value="${esc(e.name)}" aria-label="Exercise name" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false">
  <div class="hint">${SSL[i]?`<span class="ssb">${SSL[i]}</span> `:''}${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(setsText(p.e.sets,p.e.name))}`:'First time logging this exercise'}${e.msg?` · <b>${esc(e.msg)}</b>`:''}</div></div>
- <div class="hbar"><button class="btn ghost" data-a="exHist" data-e="${i}" aria-expanded="${!!e.histOpen}">${e.histOpen?'Hide history':'History'}</button></div>${e.histOpen?histPanel(e,i,D):''}
+ <div class="hbar"><button class="btn ghost" data-a="exHist" data-e="${i}" aria-expanded="${!!e.histOpen}">${e.histOpen?'Hide history':'History'}</button>${isDoneEx(e)?`<button class="btn ghost" data-a="exClose" data-e="${i}">Fold up</button>`:''}</div>${e.histOpen?histPanel(e,i,D):''}
  <div class="exn">${e.note||e.noteOpen?`<label for="exnote-${i}" class="mut small">Note</label><textarea id="exnote-${i}" data-in="exNote" data-e="${i}" rows="2" maxlength="500" placeholder="e.g. seat height 4, use the rope, left shoulder felt tight">${esc(e.note||'')}</textarea>`:`<button class="btn ghost" data-a="exNoteOpen" data-e="${i}">+ Add note</button>`}</div>
  <div class="sets"><div class="sr hd"><span>Set</span><span class="h-pv">Last</span><span>${U()}</span><span>Reps</span><span></span></div>
  ${e.sets.map((x,j)=>{const pv=p&&p.e.sets.filter(z=>z.done)[j];const rt=RK.get(i+'-'+j);return`<div class="sr ${x.done?'done':''} ${rt?'isrec':''}"><span class="n" ${rt?`title="Record: ${REC_TXT[rt]}"`:''}>${j+1}</span><span class="pv">${pv?`${+pv.w>0?fw(pv.w):isBW(e.name)?'BW':'0'} × ${esc(pv.r)}`:'–'}</span>
@@ -594,10 +630,10 @@ function vSession(){
 
 function vPlan(){
  return`<div class="row" style="margin-bottom:6px"><h2>Your plan</h2><span class="row sp"><button class="btn" data-a="xPdf">Save as PDF</button><button class="btn dark" data-a="dayAdd">+ Add day</button></span></div>
- <p class="mut" style="margin:0 0 20px">Write each training day and its exercises. Targets fill in the workout sheet. For a rep range, type 8,12 or 8-12 in Reps: the app adds reps each session and suggests more weight (by the weight step) once you reach the top on every set.</p>
- ${weekView()}
+ ${fold('p-help','How the plan works','','<p class="mut" style="margin:0 0 8px">Write each training day and its exercises. Targets fill in the workout sheet. For a rep range, type 8,12 or 8-12 in Reps: the app adds reps each session and suggests more weight (by the weight step) once you reach the top on every set.</p>',false,'mini')}
+ ${(()=>{const w=weekView();return w?fold('p-week','What your plan trains','Body map, sets per muscle, AI review',w,false,'gfold'):''})()}
  ${S.days.length?'':'<p class="empty">No training days yet. Add one, for example "Upper body" or "Monday".</p>'}
- ${S.days.map((d,di)=>`<section class="day card"><div class="dh"><input id="pn-${esc(d.id)}" data-in="pn" data-d="${esc(d.id)}" value="${esc(d.name)}" aria-label="Day name">
+ ${S.days.map((d,di)=>`<details class="day card fold" data-f="d-${esc(d.id)}" ${isOpen('d-'+d.id,false)?'open':''}><summary class="fsum"><span class="fh">${esc(d.name||'Untitled day')}</span><span class="fs">${d.ex.length} exercise${d.ex.length===1?'':'s'}${(()=>{const m=dayMus(d).m;const t=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);return t.length?' · '+t.join(', '):''})()}</span><i class="chev" aria-hidden="true"></i></summary><div class="dh"><input id="pn-${esc(d.id)}" data-in="pn" data-d="${esc(d.id)}" value="${esc(d.name)}" aria-label="Day name">
  <span class="row sp"><button class="btn ghost" data-a="dayMv" data-d="${esc(d.id)}" data-v="-1" ${di?'':'disabled'} aria-label="Move up">Move up</button><button class="btn ghost" data-a="dayMv" data-d="${esc(d.id)}" data-v="1" ${di<S.days.length-1?'':'disabled'} aria-label="Move down">Move down</button><button class="btn ghost" data-a="dayDel" data-d="${esc(d.id)}">Delete day</button></span></div>
  ${musChips(d)}
  <div class="pr hd"><span class="h-nm">Exercise</span><span>Sets</span><span>Reps</span><span>${U()}</span><span>Rest s</span><span class="h-mv"></span><span></span></div>
@@ -606,7 +642,7 @@ function vPlan(){
  <div class="stp"><label for="pf-${esc(d.id)}-${i}-step">Weight step</label><input id="pf-${esc(d.id)}-${i}-step" data-in="pf" data-d="${esc(d.id)}" data-i="${i}" data-f="step" type="text" inputmode="decimal" autocomplete="off" placeholder="${fw(+S.settings.step>0?S.settings.step:inc())}" value="${+e.step>0?fw(e.step):''}"><span>${U()}</span>${ssLabels(d.ex)[i]?`<b class="ssb">${ssLabels(d.ex)[i]}</b>`:''}<span class="tgs">${i<d.ex.length-1&&!isC(d.ex[i+1])?`<button class="tg lk" data-a="rowSS" data-d="${esc(d.id)}" data-i="${i}" aria-pressed="${!!e.ss}" aria-label="Superset with the next exercise">${e.ss?'Linked ↓':'Superset ↓'}</button>`:''}<button class="tg" data-a="rowKind" data-d="${esc(d.id)}" data-i="${i}" aria-pressed="false">Cardio</button></span></div>
  <span class="mv"><button class="x" id="mv-${esc(d.id)}-${i}-u" data-a="rowMv" data-d="${esc(d.id)}" data-i="${i}" data-v="-1" ${i?'':'disabled'} aria-label="Move ${esc(e.name)} up">↑</button><button class="x" id="mv-${esc(d.id)}-${i}-d" data-a="rowMv" data-d="${esc(d.id)}" data-i="${i}" data-v="1" ${i<d.ex.length-1?'':'disabled'} aria-label="Move ${esc(e.name)} down">↓</button></span>
  <button class="x" data-a="rowDel" data-d="${esc(d.id)}" data-i="${i}" aria-label="Remove ${esc(e.name)}">×</button></div>`).join('')}
- <button class="btn ghost" data-a="rowAdd" data-d="${esc(d.id)}" style="margin-top:6px">+ Add exercise</button></section>`).join('')}
+ <button class="btn ghost" data-a="rowAdd" data-d="${esc(d.id)}" style="margin-top:6px">+ Add exercise</button></details>`).join('')}
  <div class="row" style="margin-bottom:10px"><label for="defStep" class="mut small">Default weight step (${U()})</label><input id="defStep" data-in="defStep" type="text" inputmode="decimal" autocomplete="off" value="${fw(+S.settings.step>0?S.settings.step:inc())}" style="width:110px"></div>
  <div class="row"><label for="defRest" class="mut small">Default rest between sets (seconds)</label><input id="defRest" data-in="defRest" type="number" min="0" value="${esc(S.settings.rest)}" style="width:110px"></div>`;
 }
@@ -623,10 +659,10 @@ function vHistory(){
  return`<h2 style="margin-bottom:16px">${list.length} workout${list.length===1?'':'s'} logged</h2>
  ${exportPanel()}
  ${list.length?'':'<p class="empty">Nothing logged yet. Finish a workout and it shows up here.</p>'}
- ${list.map(s=>histItem(s,prIds)).join('')}`;
+ ${list.map((s,k)=>{const sets=s.ex.reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0),cm=Math.round(s.ex.reduce((a,e)=>a+(e.kind==='cardio'&&e.c?+e.c.min||0:0),0)),rec=s.ex.some(e=>e.sets.some(z=>z.pr))||[...prIds].some(x=>x.startsWith(s.id+'|'));return fold('h-'+s.id,`${fd(s.date,{day:'numeric',month:'short'})} · ${esc(s.dayName||'Workout')}`,[sets?sets+' sets':'',sets?big(toU(vol(s)))+' '+U():'',cm?cm+' min':''].filter(Boolean).join(' · ')+(rec?' <span class="tag">Record</span>':''),histItem(s,prIds),k===0,'hfold')}).join('')}`;
 }
 
-function vProgress(){return weekSection()+bwSection()+stepsSection()+cardioSection()+vLifts()}
+function vProgress(){return weekSection()+foldSection('g-bw',bwSection(),false)+foldSection('g-st',stepsSection(),false)+foldSection('g-cd',cardioSection(),false)+foldSection('g-lf',vLifts(),true)}
 function vLifts(){
  const rec=records(),list=Object.values(rec).filter(r=>r.n).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
  if(!list.length)return'<h2>Lifts</h2><p class="empty">Log a few workouts to see your progress and records.</p>';
@@ -735,6 +771,8 @@ const A={
  ck(b){const x=S.draft.ex[+b.dataset.e].sets[+b.dataset.s];x.done=!x.done;if(x.done&&!(+x.r>0))x.r=S.draft.ex[+b.dataset.e].target||'';if(x.done){const ei=+b.dataset.e,SL=ssLabels(S.draft.ex),rg=ssRange(S.draft.ex,ei,SL);audioUnlock();if(SL[ei]&&ei<rg[1]){const nx=S.draft.ex[ei+1];S.nextUp={t:`${SL[ei+1]} ${nx.name}`,j:Math.min(+b.dataset.s,nx.sets.length-1)+1};S.rest=null;cancelBeeps()}else{S.nextUp=null;const sec=+S.draft.ex[ei].rest||+S.settings.rest||90;S.rest={end:Date.now()+sec*1000};scheduleBeeps(S.rest.end)}const rt=setRecord(S.draft,+b.dataset.e,+b.dataset.s);if(rt){const ex=S.draft.ex[+b.dataset.e];setTimeout(()=>toast(`New record! ${ex.name}: ${fwu(x.w,ex.name,'no weight')} × ${x.r}, ${REC_TXT[rt]}`,null,'rec'),0);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}}saveDraft();render()},
  addSet(b){const e=S.draft.ex[+b.dataset.e],l=e.sets[e.sets.length-1];e.sets.push({w:l?l.w:0,r:l?l.r:'',done:false});saveDraft();render()},
  delSet(b){S.draft.ex[+b.dataset.e].sets.pop();saveDraft();render()},
+ exOpen(b){S.draft.ex[+b.dataset.e].open=true;saveDraft();render()},
+ exClose(b){S.draft.ex[+b.dataset.e].open=false;saveDraft();render()},
  exHist(b){const i=+b.dataset.e;S.draft.ex[i].histOpen=!S.draft.ex[i].histOpen;saveDraft();render()},
  exUse(b){const i=+b.dataset.e,ex=S.draft.ex[i],s0=S.sessions.find(x=>x.id===b.dataset.sid);if(!ex||!s0)return;const src=s0.ex.find(x=>norm(x.name)===norm(ex.name));if(!src)return;
   const done=src.sets.filter(z=>z.done);ex.sets=done.map((z,j)=>{const cur=ex.sets[j];return cur&&cur.done?cur:{w:+z.w||0,r:+z.r||'',done:false}});
@@ -764,7 +802,7 @@ const A={
  restAdd(){if(S.rest){S.rest.end+=15000;S.rest.buzzed=false;audioUnlock();scheduleBeeps(S.rest.end);tick()}},
  restSkip(){S.rest=null;cancelBeeps();tick()},
  restSnd(){S.settings.restSound=S.settings.restSound===false;if(S.ready&&!S.sample)put('m','settings',S.settings);cancelBeeps();if(S.settings.restSound!==false){audioUnlock();setTimeout(playGo,120)}tick();toast(S.settings.restSound===false?'Rest timer sound off.':'Rest timer sound on. It uses your phone\'s media volume.')},
- dayAdd(){if(!planEdit())return;const d={id:uid('d_'),name:'Day '+(S.days.length+1),order:S.days.length,ex:[{name:'',sets:3,reps:10,w:0,rest:S.settings.rest}]};S.days.push(d);put('m',d.id,d);render();const el=document.getElementById('pn-'+d.id);if(el){el.focus();el.select()}},
+ dayAdd(){if(!planEdit())return;const d={id:uid('d_'),name:'Day '+(S.days.length+1),order:S.days.length,ex:[{name:'',sets:3,reps:10,w:0,rest:S.settings.rest}]};S.days.push(d);S.open['d-'+d.id]=true;put('m',d.id,d);render();const el=document.getElementById('pn-'+d.id);if(el){el.focus();el.select()}},
  dayDel(b){if(!armed(b)||!planEdit())return;const d=dayOf(b);if(!d)return;const i=S.days.indexOf(d);S.days.splice(i,1);del('m',d.id);render();toast(`Deleted ${d.name}.`,()=>{S.days.splice(i,0,d);put('m',d.id,d);render()})},
  dayMv(b){if(!planEdit())return;const d=dayOf(b),i=S.days.indexOf(d),j=i+ +b.dataset.v;if(j<0||j>=S.days.length)return;S.days.splice(i,1);S.days.splice(j,0,d);S.days.forEach((x,k)=>{if(x.order!==k){x.order=k;put('m',x.id,x)}});render()},
  rowAdd(b){if(!planEdit())return;const d=dayOf(b);d.ex.push({name:'',sets:3,reps:10,w:0,rest:S.settings.rest});saveDay(d);render();const el=document.getElementById(`pf-${d.id}-${d.ex.length-1}-name`);if(el)el.focus()},
@@ -946,7 +984,7 @@ function cardioCard(e,i,D){
  const p=lastCardio(e.name,D.id),c=e.c||(e.c={min:'',dist:'',cal:'',done:false});
  return`<section class="ex"><div class="exh"><input id="en-${i}" data-in="en" data-e="${i}" value="${esc(e.name)}" aria-label="Exercise name" data-ac="1" autocomplete="off" autocorrect="off" spellcheck="false">
  <div class="hint">${isSport(e.name)?'Sport':'Cardio'} · ${p?`Last time (${fd(p.s.date,{day:'numeric',month:'short'})}): ${esc(cardioText(p.e.c))}`:'First time logging this'}</div></div>
- <div class="hbar"><button class="btn ghost" data-a="exHist" data-e="${i}" aria-expanded="${!!e.histOpen}">${e.histOpen?'Hide history':'History'}</button></div>${e.histOpen?histPanel(e,i,D):''}
+ <div class="hbar"><button class="btn ghost" data-a="exHist" data-e="${i}" aria-expanded="${!!e.histOpen}">${e.histOpen?'Hide history':'History'}</button>${isDoneEx(e)?`<button class="btn ghost" data-a="exClose" data-e="${i}">Fold up</button>`:''}</div>${e.histOpen?histPanel(e,i,D):''}
  <div class="exn">${e.note||e.noteOpen?`<label for="exnote-${i}" class="mut small">Note</label><textarea id="exnote-${i}" data-in="exNote" data-e="${i}" rows="2" maxlength="500" placeholder="${isSport(e.name)?'e.g. played with Ali, won 6-4 6-3':'e.g. incline 8, level 12, intervals'}">${esc(e.note||'')}</textarea>`:`<button class="btn ghost" data-a="exNoteOpen" data-e="${i}">+ Add note</button>`}</div>
  <div class="cg ${c.done?'done':''} ${isSport(e.name)?'sp2':''}"><label>Minutes<input id="cm-${i}" data-in="cf" data-f="min" data-e="${i}" type="text" inputmode="decimal" autocomplete="off" value="${+c.min?String(c.min).replace('.',DEC):''}"></label>
  ${isSport(e.name)?'':`<label>Distance (${dU()})<input id="cd-${i}" data-in="cf" data-f="dist" data-e="${i}" type="text" inputmode="decimal" autocomplete="off" value="${+c.dist?fdist(c.dist):''}"></label>`}

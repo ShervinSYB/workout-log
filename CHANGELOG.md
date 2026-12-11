@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.0 (2026-12-11)
+- Collapsible sections on every tab with one-line summaries (remembered); finished exercises fold up during a workout. Plan and History are 3–5 times shorter.
+
 ## 1.22.1 (2026-12-11)
 - Fixed two-tap buttons (Delete day, Delete, Remove exercise, Cancel) showing a blank red button on iPhone; "Tap again" is now always visible.
 - Cardio row placeholder no longer cut off.
