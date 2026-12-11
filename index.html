@@ -655,20 +655,36 @@ function tick(){
  if(R){const left=Math.ceil((R.end-Date.now())/1000);
   if(left<=-4){S.rest=null;rs.innerHTML=''}
   else if(rs.dataset.k!=='on'||true)rs.innerHTML=left>0?`<span class="small">Rest</span><span class="big">${Math.floor(left/60)}:${pad(left%60)}</span><button class="btn" data-a="restAdd">+15s</button><button class="btn" data-a="restSkip">Skip</button><button class="btn snd" data-a="restSnd" aria-pressed="${S.settings.restSound!==false}" aria-label="${S.settings.restSound===false?'Rest sound is off, tap to turn on':'Rest sound is on, tap to turn off'}"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/>${S.settings.restSound===false?'<path d="M16 9l6 6M22 9l-6 6"/>':'<path d="M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'}</svg></button>`:'<span class="big">Go</span><span class="small">next set</span>';
-  if(left===0&&!R.buzzed){R.buzzed=true;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+  if(left<=0&&left>-3&&!R.buzzed){R.buzzed=true;playGo()}
  }else rs.innerHTML='';
 }
 setInterval(tick,500);
 
 
 /* ---------- rest timer sound ---------- */
-let ACX=null,beeps=[];
-function audioUnlock(){try{ACX=ACX||new(window.AudioContext||window.webkitAudioContext)();if(ACX.state!=='running')ACX.resume()}catch(e){ACX=null}}
-function cancelBeeps(){beeps.forEach(o=>{try{o.stop(0)}catch(e){}});beeps=[]}
-function beepAt(t0,pattern){for(const[o,f]of pattern){const osc=ACX.createOscillator(),g=ACX.createGain();osc.type='sine';osc.frequency.value=f;g.gain.setValueAtTime(0.0001,t0+o);g.gain.exponentialRampToValueAtTime(0.5,t0+o+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+o+0.2);osc.connect(g);g.connect(ACX.destination);osc.start(t0+o);osc.stop(t0+o+0.22);beeps.push(osc)}}
-const GO=[[0,880],[0.3,880],[0.6,1175]];
-function scheduleBeeps(endMs){cancelBeeps();if(S.settings.restSound===false||!ACX)return;const dt=(endMs-Date.now())/1000;if(dt<0.05)return;try{beepAt(ACX.currentTime+dt,GO)}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.rest&&ACX){try{ACX.resume()}catch(e){}scheduleBeeps(S.rest.end)}});
+// An <audio> element is used (not Web Audio): on iPhone it plays even with the silent switch on and uses media volume.
+let BEEP=null,BEEP_OK=false,ACX=null;
+function wavUrl(){
+ const sr=22050,len=Math.round(sr*0.95),d=new Int16Array(len),T=[[0,.18,880],[.3,.18,880],[.6,.3,1175]];
+ for(const[t0,du,f]of T){const a=Math.round(t0*sr),n=Math.round(du*sr);for(let k=0;k<n&&a+k<len;k++){const env=Math.min(1,k/220,(n-k)/440);d[a+k]=Math.round(Math.sin(2*Math.PI*f*k/sr)*env*26000)}}
+ const b=new ArrayBuffer(44+len*2),v=new DataView(b),w=(o,t)=>{for(let k=0;k<t.length;k++)v.setUint8(o+k,t.charCodeAt(k))};
+ w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);
+ new Int16Array(b,44).set(d);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+}
+function audioUnlock(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{if(!BEEP){BEEP=new Audio(wavUrl());BEEP.preload='auto';BEEP.setAttribute('playsinline','')}
+  if(!BEEP_OK){BEEP.muted=true;const pr=BEEP.play();if(pr&&pr.then)pr.then(()=>{BEEP.pause();BEEP.currentTime=0;BEEP.muted=false;BEEP_OK=true}).catch(()=>{BEEP.muted=false});else{BEEP.pause();BEEP.muted=false;BEEP_OK=true}}}catch(e){}
+ try{ACX=ACX||new(window.AudioContext||window.webkitAudioContext)();if(ACX.state!=='running')ACX.resume()}catch(e){ACX=null}
+}
+function webBeep(){try{if(!ACX||ACX.state!=='running')return false;const t0=ACX.currentTime+.02;for(const[o,f]of[[0,880],[.3,880],[.6,1175]]){const osc=ACX.createOscillator(),g=ACX.createGain();osc.frequency.value=f;g.gain.setValueAtTime(.0001,t0+o);g.gain.exponentialRampToValueAtTime(.5,t0+o+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+o+.2);osc.connect(g);g.connect(ACX.destination);osc.start(t0+o);osc.stop(t0+o+.22)}return true}catch(e){return false}}
+function playGo(){
+ if(S.settings.restSound===false)return;
+ if(BEEP){BEEP.muted=false;try{BEEP.currentTime=0}catch(e){}const pr=BEEP.play();if(pr&&pr.catch)pr.catch(()=>{webBeep()});return}
+ webBeep();
+}
+function scheduleBeeps(){} function cancelBeeps(){try{if(BEEP){BEEP.pause();BEEP.currentTime=0}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ACX){try{ACX.resume()}catch(e){}}});
 /* ---------- toast ---------- */
 let tt=null,undoFn=null;
 function toast(msg,undo,kind){const T=$('#toast');$('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').style.display=undo?'':'none';
@@ -717,7 +733,7 @@ const A={
  discard(b){if(!S.draft.edit&&!armed(b))return;S.draft=null;S.rest=null;cancelBeeps();saveDraft();render()},
  restAdd(){if(S.rest){S.rest.end+=15000;S.rest.buzzed=false;audioUnlock();scheduleBeeps(S.rest.end);tick()}},
  restSkip(){S.rest=null;cancelBeeps();tick()},
- restSnd(){S.settings.restSound=S.settings.restSound===false;if(S.ready&&!S.sample)put('m','settings',S.settings);cancelBeeps();if(S.settings.restSound!==false){audioUnlock();try{beepAt(ACX.currentTime+0.05,[[0,880]])}catch(e){}if(S.rest)scheduleBeeps(S.rest.end)}tick();toast(S.settings.restSound===false?'Rest timer sound off.':'Rest timer sound on. Your phone\'s silent switch must be off to hear it.')},
+ restSnd(){S.settings.restSound=S.settings.restSound===false;if(S.ready&&!S.sample)put('m','settings',S.settings);cancelBeeps();if(S.settings.restSound!==false){audioUnlock();setTimeout(playGo,120)}tick();toast(S.settings.restSound===false?'Rest timer sound off.':'Rest timer sound on. It uses your phone\'s media volume.')},
  dayAdd(){if(!planEdit())return;const d={id:uid('d_'),name:'Day '+(S.days.length+1),order:S.days.length,ex:[{name:'',sets:3,reps:10,w:0,rest:S.settings.rest}]};S.days.push(d);put('m',d.id,d);render();const el=document.getElementById('pn-'+d.id);if(el){el.focus();el.select()}},
  dayDel(b){if(!armed(b)||!planEdit())return;const d=dayOf(b);if(!d)return;const i=S.days.indexOf(d);S.days.splice(i,1);del('m',d.id);render();toast(`Deleted ${d.name}.`,()=>{S.days.splice(i,0,d);put('m',d.id,d);render()})},
  dayMv(b){if(!planEdit())return;const d=dayOf(b),i=S.days.indexOf(d),j=i+ +b.dataset.v;if(j<0||j>=S.days.length)return;S.days.splice(i,1);S.days.splice(j,0,d);S.days.forEach((x,k)=>{if(x.order!==k){x.order=k;put('m',x.id,x)}});render()},

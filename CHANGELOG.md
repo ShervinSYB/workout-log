@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.19.2 (2026-12-11)
+- Fixed the rest beep not playing on iPhone: it now plays as media audio, which ignores the silent switch.
+
 ## 1.19.1 (2026-12-11)
 - "Cancel" button in the workout bar (tap twice); nothing is saved.
 - Rest sound button is now a speaker icon.

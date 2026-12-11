@@ -269,7 +269,8 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R30.1 | Three short beeps when the rest time is over (rest starts when a set is ticked; length = the exercise's rest time, or the default) | Done |
 | R30.2 | "+15s" moves the beeps, "Skip", finishing or discarding cancels them | Done |
 | R30.3 | "Sound on / Sound off" button in the workout bar, remembered; turning it on plays a test beep | Done |
-| R30.4 | Limits: iPhone's silent switch mutes it, and it can't beep while the phone is locked or the app is in the background (web page limits) | Noted |
+| R30.4 | The beep was not heard on iPhone | Fixed: the beep is now a short audio file played like media (ignores the silent switch, uses media volume), prepared when a set is ticked; Web Audio is only a fallback |
+| R30.5 | Limit: no beep while the phone is locked or the app is in the background (web page limit) | Noted |
 
 ## R31: Cancel a workout from the top (2026-12-11)
 
