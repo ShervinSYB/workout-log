@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.25.3 (2026-12-11)
+- Rest beep: keeps sound ready during rest; new "Rest beep" setting (Mix with music / Always beep) at the bottom of Plan.
+
 ## 1.25.2 (2026-12-11)
 - Rest beep now mixes with music instead of interrupting it.
 
