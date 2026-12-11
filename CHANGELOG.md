@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.19.0 (2026-12-11)
+- Rest timer beeps when rest is over, with a Sound on/off button in the workout bar.
+
 ## 1.18.1 (2026-12-10)
 - Padel and sport days are light blue in the calendar; days with both lifting and padel are split red and blue.
 

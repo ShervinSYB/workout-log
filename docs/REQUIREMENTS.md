@@ -262,8 +262,18 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R29.5 | Log a missed padel day from the calendar day view | Done |
 | R29.6 | Padel (and other sport) days are light blue in the calendar; a day with both lifting and padel is split red and blue | Done |
 
+## R30: Rest timer sound (2026-12-11)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R30.1 | Three short beeps when the rest time is over (rest starts when a set is ticked; length = the exercise's rest time, or the default) | Done |
+| R30.2 | "+15s" moves the beeps, "Skip", finishing or discarding cancels them | Done |
+| R30.3 | "Sound on / Sound off" button in the workout bar, remembered; turning it on plays a test beep | Done |
+| R30.4 | Limits: iPhone's silent switch mutes it, and it can't beep while the phone is locked or the app is in the background (web page limits) | Noted |
+
 ## Ideas not wanted
 
 | Idea | Decision |
 |------|----------|
 | Plate calculator (which plates to load on each side of the bar) | Not wanted by the owner (2026-12-10) |
+| Warm-up sets, effort per set (RPE), progress photos | Not wanted for now (2026-12-11) |

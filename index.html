@@ -129,6 +129,7 @@ hr.sep{border:0;border-top:2px solid var(--ink);margin:28px 0 24px;opacity:.15}
 .bar b{font:700 22px "Barlow Condensed",sans-serif}
 .bar .rest{margin-left:auto;display:flex;gap:6px;align-items:center}
 .bar .rest .big{font-size:26px;color:var(--yel);min-width:3ch;text-align:right}
+.bar .snd[aria-pressed=false]{opacity:.6;text-decoration:line-through}
 .bar .btn{min-height:36px;padding:0 10px;background:#2b2c30;color:#fff;border-color:#3b3c40}
 .ex{border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden}
 .exh{background:var(--pan);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px 10px;align-items:center}
@@ -645,12 +646,21 @@ function tick(){
  const R=S.rest;
  if(R){const left=Math.ceil((R.end-Date.now())/1000);
   if(left<=-4){S.rest=null;rs.innerHTML=''}
-  else if(rs.dataset.k!=='on'||true)rs.innerHTML=left>0?`<span class="small">Rest</span><span class="big">${Math.floor(left/60)}:${pad(left%60)}</span><button class="btn" data-a="restAdd">+15s</button><button class="btn" data-a="restSkip">Skip</button>`:'<span class="big">Go</span><span class="small">next set</span>';
+  else if(rs.dataset.k!=='on'||true)rs.innerHTML=left>0?`<span class="small">Rest</span><span class="big">${Math.floor(left/60)}:${pad(left%60)}</span><button class="btn" data-a="restAdd">+15s</button><button class="btn" data-a="restSkip">Skip</button><button class="btn snd" data-a="restSnd" aria-pressed="${S.settings.restSound!==false}" aria-label="Rest timer sound">${S.settings.restSound===false?'Sound off':'Sound on'}</button>`:'<span class="big">Go</span><span class="small">next set</span>';
   if(left===0&&!R.buzzed){R.buzzed=true;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
  }else rs.innerHTML='';
 }
 setInterval(tick,500);
 
+
+/* ---------- rest timer sound ---------- */
+let ACX=null,beeps=[];
+function audioUnlock(){try{ACX=ACX||new(window.AudioContext||window.webkitAudioContext)();if(ACX.state!=='running')ACX.resume()}catch(e){ACX=null}}
+function cancelBeeps(){beeps.forEach(o=>{try{o.stop(0)}catch(e){}});beeps=[]}
+function beepAt(t0,pattern){for(const[o,f]of pattern){const osc=ACX.createOscillator(),g=ACX.createGain();osc.type='sine';osc.frequency.value=f;g.gain.setValueAtTime(0.0001,t0+o);g.gain.exponentialRampToValueAtTime(0.5,t0+o+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+o+0.2);osc.connect(g);g.connect(ACX.destination);osc.start(t0+o);osc.stop(t0+o+0.22);beeps.push(osc)}}
+const GO=[[0,880],[0.3,880],[0.6,1175]];
+function scheduleBeeps(endMs){cancelBeeps();if(S.settings.restSound===false||!ACX)return;const dt=(endMs-Date.now())/1000;if(dt<0.05)return;try{beepAt(ACX.currentTime+dt,GO)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.rest&&ACX){try{ACX.resume()}catch(e){}scheduleBeeps(S.rest.end)}});
 /* ---------- toast ---------- */
 let tt=null,undoFn=null;
 function toast(msg,undo,kind){const T=$('#toast');$('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').style.display=undo?'':'none';
@@ -671,7 +681,7 @@ const A={
  calDay(b){const k=b.dataset.k;S.calSel=S.calSel===k?null:k;render();const d=document.getElementById('cald');if(d&&S.calSel)d.scrollIntoView({block:'nearest',behavior:'smooth'})},
  calClose(){S.calSel=null;render()},
  calMonth(b){const m=b.dataset.m||'';S.calMonth=m;if(S.calSel&&m&&S.calSel.slice(0,7)!==m)S.calSel=null;render()},
- ck(b){const x=S.draft.ex[+b.dataset.e].sets[+b.dataset.s];x.done=!x.done;if(x.done&&!(+x.r>0))x.r=S.draft.ex[+b.dataset.e].target||'';if(x.done){const sec=+S.draft.ex[+b.dataset.e].rest||+S.settings.rest||90;S.rest={end:Date.now()+sec*1000};const rt=setRecord(S.draft,+b.dataset.e,+b.dataset.s);if(rt){const ex=S.draft.ex[+b.dataset.e];setTimeout(()=>toast(`New record! ${ex.name}: ${fwu(x.w,ex.name,'no weight')} × ${x.r}, ${REC_TXT[rt]}`,null,'rec'),0);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}}saveDraft();render()},
+ ck(b){const x=S.draft.ex[+b.dataset.e].sets[+b.dataset.s];x.done=!x.done;if(x.done&&!(+x.r>0))x.r=S.draft.ex[+b.dataset.e].target||'';if(x.done){const sec=+S.draft.ex[+b.dataset.e].rest||+S.settings.rest||90;S.rest={end:Date.now()+sec*1000};audioUnlock();scheduleBeeps(S.rest.end);const rt=setRecord(S.draft,+b.dataset.e,+b.dataset.s);if(rt){const ex=S.draft.ex[+b.dataset.e];setTimeout(()=>toast(`New record! ${ex.name}: ${fwu(x.w,ex.name,'no weight')} × ${x.r}, ${REC_TXT[rt]}`,null,'rec'),0);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}}saveDraft();render()},
  addSet(b){const e=S.draft.ex[+b.dataset.e],l=e.sets[e.sets.length-1];e.sets.push({w:l?l.w:0,r:l?l.r:'',done:false});saveDraft();render()},
  delSet(b){S.draft.ex[+b.dataset.e].sets.pop();saveDraft();render()},
  exHist(b){const i=+b.dataset.e;S.draft.ex[i].histOpen=!S.draft.ex[i].histOpen;saveDraft();render()},
@@ -694,11 +704,12 @@ const A={
   materialize();
   const s={id:D.id,date:D.date||today(),dayId:D.dayId,dayName:D.dayName,start:D.start,end:D.edit?D.end:Date.now(),notes:D.notes||'',ex};
   const i=S.sessions.findIndex(x=>x.id===s.id);if(i>=0)S.sessions[i]=s;else S.sessions.push(s);
-  put('s',s.id,s);S.draft=null;S.rest=null;saveDraft();location.hash='#history';render();window.scrollTo(0,0);if(!D.edit&&S.settings.aiSum!==false)setTimeout(()=>aiSummary(s.id),50);toast(D.edit?'Changes saved.':`Workout saved: ${big(toU(vol(s)))} ${U()} lifted${RX.length?`, ${RX.length} new record${RX.length===1?'':'s'}`:''}.`);
+  put('s',s.id,s);S.draft=null;S.rest=null;cancelBeeps();saveDraft();location.hash='#history';render();window.scrollTo(0,0);if(!D.edit&&S.settings.aiSum!==false)setTimeout(()=>aiSummary(s.id),50);toast(D.edit?'Changes saved.':`Workout saved: ${big(toU(vol(s)))} ${U()} lifted${RX.length?`, ${RX.length} new record${RX.length===1?'':'s'}`:''}.`);
  },
- discard(b){if(!S.draft.edit&&!armed(b))return;S.draft=null;S.rest=null;saveDraft();render()},
- restAdd(){if(S.rest){S.rest.end+=15000;S.rest.buzzed=false;tick()}},
- restSkip(){S.rest=null;tick()},
+ discard(b){if(!S.draft.edit&&!armed(b))return;S.draft=null;S.rest=null;cancelBeeps();saveDraft();render()},
+ restAdd(){if(S.rest){S.rest.end+=15000;S.rest.buzzed=false;audioUnlock();scheduleBeeps(S.rest.end);tick()}},
+ restSkip(){S.rest=null;cancelBeeps();tick()},
+ restSnd(){S.settings.restSound=S.settings.restSound===false;if(S.ready&&!S.sample)put('m','settings',S.settings);cancelBeeps();if(S.settings.restSound!==false){audioUnlock();try{beepAt(ACX.currentTime+0.05,[[0,880]])}catch(e){}if(S.rest)scheduleBeeps(S.rest.end)}tick();toast(S.settings.restSound===false?'Rest timer sound off.':'Rest timer sound on. Your phone\'s silent switch must be off to hear it.')},
  dayAdd(){if(!planEdit())return;const d={id:uid('d_'),name:'Day '+(S.days.length+1),order:S.days.length,ex:[{name:'',sets:3,reps:10,w:0,rest:S.settings.rest}]};S.days.push(d);put('m',d.id,d);render();const el=document.getElementById('pn-'+d.id);if(el){el.focus();el.select()}},
  dayDel(b){if(!armed(b)||!planEdit())return;const d=dayOf(b);if(!d)return;const i=S.days.indexOf(d);S.days.splice(i,1);del('m',d.id);render();toast(`Deleted ${d.name}.`,()=>{S.days.splice(i,0,d);put('m',d.id,d);render()})},
  dayMv(b){if(!planEdit())return;const d=dayOf(b),i=S.days.indexOf(d),j=i+ +b.dataset.v;if(j<0||j>=S.days.length)return;S.days.splice(i,1);S.days.splice(j,0,d);S.days.forEach((x,k)=>{if(x.order!==k){x.order=k;put('m',x.id,x)}});render()},
