@@ -271,6 +271,7 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R30.3 | "Sound on / Sound off" button in the workout bar, remembered; turning it on plays a test beep | Done |
 | R30.4 | The beep was not heard on iPhone | Fixed: the beep is now a short audio file played like media (ignores the silent switch, uses media volume), prepared when a set is ticked; Web Audio is only a fallback |
 | R30.5 | Limit: no beep while the phone is locked or the app is in the background (web page limit) | Noted |
+| R30.6 | The beep stopped music completely, and then didn't play | Changed: the beep is now a short notification-type sound that plays over music (lowering it briefly) instead of taking over; nothing is played when a set is ticked; the workout bar also flashes yellow when rest is over |
 
 ## R31: Cancel a workout from the top (2026-12-11)
 

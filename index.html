@@ -219,6 +219,9 @@ details[open]>summary .chev{transform:rotate(225deg)}
 .bar .snd{width:40px;padding:0;display:grid;place-items:center}
 .bar .snd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .bar .bcancel[data-armed="1"]{background:var(--red);border-color:var(--red)}
+@keyframes gofl{0%,40%,80%{background:var(--yel);color:#141414}20%,60%,100%{background:var(--rub)}}
+.bar.go{animation:gofl 2.4s ease-out}
+.bar.go .big{color:#141414}
 .bar .snd[aria-pressed=false]{opacity:.55}
 .bar .btn{min-height:36px;padding:0 10px;background:#2b2c30;color:#fff;border-color:#3b3c40}
 .ex{border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden}
@@ -774,18 +777,24 @@ function wavUrl(){
  w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);
  new Int16Array(b,44).set(d);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
 }
+// Ask iPhone to treat the beep as a short notification: it plays over music (ducking it) instead of stopping it.
+function setSession(){try{if(navigator.audioSession&&navigator.audioSession.type!=='transient')navigator.audioSession.type='transient'}catch(e){}}
 function audioUnlock(){
- try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- try{if(!BEEP){BEEP=new Audio(wavUrl());BEEP.preload='auto';BEEP.setAttribute('playsinline','')}
-  if(!BEEP_OK){BEEP.muted=true;const pr=BEEP.play();if(pr&&pr.then)pr.then(()=>{BEEP.pause();BEEP.currentTime=0;BEEP.muted=false;BEEP_OK=true}).catch(()=>{BEEP.muted=false});else{BEEP.pause();BEEP.muted=false;BEEP_OK=true}}}catch(e){}
+ setSession();
  try{ACX=ACX||new(window.AudioContext||window.webkitAudioContext)();if(ACX.state!=='running')ACX.resume()}catch(e){ACX=null}
 }
-function webBeep(){try{if(!ACX||ACX.state!=='running')return false;const t0=ACX.currentTime+.02;for(const[o,f]of[[0,880],[.3,880],[.6,1175]]){const osc=ACX.createOscillator(),g=ACX.createGain();osc.frequency.value=f;g.gain.setValueAtTime(.0001,t0+o);g.gain.exponentialRampToValueAtTime(.5,t0+o+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+o+.2);osc.connect(g);g.connect(ACX.destination);osc.start(t0+o);osc.stop(t0+o+.22)}return true}catch(e){return false}}
+function webBeep(){try{if(!ACX||ACX.state!=='running')return false;const t0=ACX.currentTime+.02;for(const[o,f]of[[0,880],[.3,880],[.6,1175]]){const osc=ACX.createOscillator(),g=ACX.createGain();osc.frequency.value=f;g.gain.setValueAtTime(.0001,t0+o);g.gain.exponentialRampToValueAtTime(.6,t0+o+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+o+.2);osc.connect(g);g.connect(ACX.destination);osc.start(t0+o);osc.stop(t0+o+.22)}return true}catch(e){return false}}
+function flashBar(){const b=$('.bar');if(!b)return;b.classList.remove('go');void b.offsetWidth;b.classList.add('go');setTimeout(()=>b.classList.remove('go'),2600)}
 function playGo(){
+ flashBar();
  if(S.settings.restSound===false)return;
- if(BEEP){BEEP.muted=false;try{BEEP.currentTime=0}catch(e){}const pr=BEEP.play();if(pr&&pr.catch)pr.catch(()=>{webBeep()});return}
- webBeep();
+ setSession();
+ if(webBeep())return;
+ if(ACX&&ACX.resume){try{ACX.resume().then(()=>{if(!webBeep())elBeep()}).catch(elBeep)}catch(e){elBeep()}return}
+ elBeep();
 }
+// Last resort for phones without Web Audio: an audio file (this one can pause music on some phones).
+function elBeep(){try{if(!BEEP){BEEP=new Audio(wavUrl());BEEP.setAttribute('playsinline','')}BEEP.currentTime=0;const pr=BEEP.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
 function scheduleBeeps(){} function cancelBeeps(){try{if(BEEP){BEEP.pause();BEEP.currentTime=0}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ACX){try{ACX.resume()}catch(e){}}});
 /* ---------- toast ---------- */
@@ -841,7 +850,7 @@ const A={
  discard(b){if(!S.draft.edit&&!armed(b))return;S.draft=null;S.rest=null;cancelBeeps();saveDraft();render()},
  restAdd(){if(S.rest){S.rest.end+=15000;S.rest.buzzed=false;audioUnlock();scheduleBeeps(S.rest.end);tick()}},
  restSkip(){S.rest=null;cancelBeeps();tick()},
- restSnd(){S.settings.restSound=S.settings.restSound===false;if(S.ready&&!S.sample)put('m','settings',S.settings);cancelBeeps();if(S.settings.restSound!==false){audioUnlock();setTimeout(playGo,120)}tick();toast(S.settings.restSound===false?'Rest timer sound off.':'Rest timer sound on. It uses your phone\'s media volume.')},
+ restSnd(){S.settings.restSound=S.settings.restSound===false;if(S.ready&&!S.sample)put('m','settings',S.settings);cancelBeeps();if(S.settings.restSound!==false){audioUnlock();setTimeout(playGo,120)}tick();toast(S.settings.restSound===false?'Rest timer sound off.':'Rest timer sound on. It plays over your music without stopping it.')},
  dayAdd(){if(!planEdit())return;const d={id:uid('d_'),name:'Day '+(S.days.length+1),order:S.days.length,ex:[{name:'',sets:3,reps:10,w:0,rest:S.settings.rest}]};S.days.push(d);S.open['d-'+d.id]=true;put('m',d.id,d);render();const el=document.getElementById('pn-'+d.id);if(el){el.focus();el.select()}},
  dayDel(b){if(!armed(b)||!planEdit())return;const d=dayOf(b);if(!d)return;const i=S.days.indexOf(d);S.days.splice(i,1);del('m',d.id);render();toast(`Deleted ${d.name}.`,()=>{S.days.splice(i,0,d);put('m',d.id,d);render()})},
  dayMv(b){if(!planEdit())return;const d=dayOf(b),i=S.days.indexOf(d),j=i+ +b.dataset.v;if(j<0||j>=S.days.length)return;S.days.splice(i,1);S.days.splice(j,0,d);S.days.forEach((x,k)=>{if(x.order!==k){x.order=k;put('m',x.id,x)}});render()},
