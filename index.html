@@ -777,8 +777,8 @@ function wavUrl(){
  w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);
  new Int16Array(b,44).set(d);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
 }
-// Ask iPhone to treat the beep as a short notification: it plays over music (ducking it) instead of stopping it.
-function setSession(){try{if(navigator.audioSession&&navigator.audioSession.type!=='transient')navigator.audioSession.type='transient'}catch(e){}}
+// 'ambient' asks iPhone to mix the beep with other audio, so music keeps playing (it follows the silent switch).
+function setSession(){try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'}catch(e){}}
 function audioUnlock(){
  setSession();
  try{ACX=ACX||new(window.AudioContext||window.webkitAudioContext)();if(ACX.state!=='running')ACX.resume()}catch(e){ACX=null}
@@ -850,7 +850,7 @@ const A={
  discard(b){if(!S.draft.edit&&!armed(b))return;S.draft=null;S.rest=null;cancelBeeps();saveDraft();render()},
  restAdd(){if(S.rest){S.rest.end+=15000;S.rest.buzzed=false;audioUnlock();scheduleBeeps(S.rest.end);tick()}},
  restSkip(){S.rest=null;cancelBeeps();tick()},
- restSnd(){S.settings.restSound=S.settings.restSound===false;if(S.ready&&!S.sample)put('m','settings',S.settings);cancelBeeps();if(S.settings.restSound!==false){audioUnlock();setTimeout(playGo,120)}tick();toast(S.settings.restSound===false?'Rest timer sound off.':'Rest timer sound on. It plays over your music without stopping it.')},
+ restSnd(){S.settings.restSound=S.settings.restSound===false;if(S.ready&&!S.sample)put('m','settings',S.settings);cancelBeeps();if(S.settings.restSound!==false){audioUnlock();setTimeout(playGo,120)}tick();toast(S.settings.restSound===false?'Rest timer sound off.':'Rest timer sound on. It mixes with your music; the silent switch must be off.')},
  dayAdd(){if(!planEdit())return;const d={id:uid('d_'),name:'Day '+(S.days.length+1),order:S.days.length,ex:[{name:'',sets:3,reps:10,w:0,rest:S.settings.rest}]};S.days.push(d);S.open['d-'+d.id]=true;put('m',d.id,d);render();const el=document.getElementById('pn-'+d.id);if(el){el.focus();el.select()}},
  dayDel(b){if(!armed(b)||!planEdit())return;const d=dayOf(b);if(!d)return;const i=S.days.indexOf(d);S.days.splice(i,1);del('m',d.id);render();toast(`Deleted ${d.name}.`,()=>{S.days.splice(i,0,d);put('m',d.id,d);render()})},
  dayMv(b){if(!planEdit())return;const d=dayOf(b),i=S.days.indexOf(d),j=i+ +b.dataset.v;if(j<0||j>=S.days.length)return;S.days.splice(i,1);S.days.splice(j,0,d);S.days.forEach((x,k)=>{if(x.order!==k){x.order=k;put('m',x.id,x)}});render()},

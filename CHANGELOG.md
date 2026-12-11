@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.25.2 (2026-12-11)
+- Rest beep now mixes with music instead of interrupting it.
+
 ## 1.25.1 (2026-12-11)
 - Rest beep no longer stops your music: it plays as a short notification over it. The workout bar flashes yellow when rest is over.
 
