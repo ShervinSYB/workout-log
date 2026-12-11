@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.24.1 (2026-12-11)
+- "Log an earlier workout" button on the Train tab; duration hidden for workouts entered later.
+
 ## 1.24.0 (2026-12-11)
 - Breaks: log sick (orange), travel (pink) or rest (light green) days; they colour the calendar and History, lower or pause the weekly goal without losing your streak, and weights start lighter after 10+ days off.
 

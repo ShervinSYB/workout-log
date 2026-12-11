@@ -175,6 +175,8 @@ details[open]>summary .chev{transform:rotate(225deg)}
 .mcal .c.brk{color:#141414}
 .cal .c.fut.brk,.mcal .c.fut.brk{opacity:.55}
 .cal .c.fut,.mcal .c.fut{cursor:pointer}
+.past{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 16px}
+.past input{margin-top:4px}
 .brkrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-10px 0 18px}
 .brkc{width:14px;height:14px;border-radius:4px;display:inline-block}
 .brkf{border:1px solid var(--line);border-radius:12px;padding:14px;margin:-6px 0 22px}
@@ -620,7 +622,8 @@ function vLog(){
  ${bwLine()}
  ${(()=>{const t=S.st.find(x=>x.date===today());return fold('t-steps','Steps',t?`Today: ${nfmt(t.n)}`:'Not logged today',stepsBox(),false,'tfold')})()}
  ${fold('t-cal','Calendar',`${(()=>{const m=today().slice(0,7),n=new Set(S.sessions.filter(x=>x.date.slice(0,7)===m).map(x=>x.date)).size;return `${n} day${n===1?'':'s'} trained this month`})()}`,calBlock(cells,mon,done,prDays)+calDetail(),true,'tfold')}
- <div class="row" style="margin-bottom:12px"><h3>Start a workout</h3></div>
+ <div class="row" style="margin-bottom:12px"><h3>Start a workout</h3><button class="btn ghost sp" data-a="pastOpen" aria-expanded="${!!S.pastOpen}" style="color:var(--blue);padding:0 4px">${S.pastOpen?'Close':'Log an earlier workout'}</button></div>
+ ${S.pastOpen?`<section class="past"><label class="small mut" for="pastDate">Date of the workout</label><input id="pastDate" type="date" value="${esc(S.pastDate||addD(today(),-1))}" max="${today()}" style="max-width:220px"><p class="small mut" style="margin:10px 0 6px">What did you do?</p><div class="row">${S.days.map(d=>`<button class="btn dark" data-a="pastGo" data-d="${esc(d.id)}">${esc(d.name)}</button>`).join('')}<button class="btn" data-a="pastGo" data-sport="Padel">Padel</button><button class="btn" data-a="pastGo" data-d="">Empty workout</button></div></section>`:''}
  <div class="grid">${S.days.map(d=>`<div class="card"><div class="row"><h3>${esc(d.name)}</h3>${d.id===nextId?'<span class="tag" style="margin:0">Up next</span>':''}<span class="sp mut small">${lastDay(d.id)}</span></div>
  ${musChips(d,5)}
  <details class="fold mini" data-f="c-${esc(d.id)}" ${isOpen('c-'+d.id,false)?'open':''}><summary class="fsum"><span class="fs">${d.ex.length} exercise${d.ex.length===1?'':'s'}</span><i class="chev" aria-hidden="true"></i></summary><ul>${d.ex.map(e=>`<li><span>${esc(e.name)}</span><span class="nw mut">${isC(e)?[+e.min?String(e.min).replace('.',DEC)+' min':'cardio',+e.dist?fdist(e.dist)+' '+dU():''].filter(Boolean).join(' · '):`${+e.sets||0} × ${repTxt(e)} · ${fwu(e.w,e.name,'no weight set')}`}</span></li>`).join('')||'<li class="mut">No exercises yet</li>'}</ul></details>
@@ -671,7 +674,7 @@ function vPlan(){
 }
 
 function histItem(s,prIds){const mins=s.end&&s.start?Math.round((s.end-s.start)/6e4):0,sets=s.ex.reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0),cmin=Math.round(s.ex.reduce((a,e)=>a+(e.kind==='cardio'&&e.c?+e.c.min||0:0),0));return`<article class="hs"><div class="when"><div class="big">${fd(s.date,{day:'numeric',month:'short'})}</div><div class="mut small">${fd(s.date,{weekday:'long'})}${pd(s.date).getFullYear()!==new Date().getFullYear()?' '+pd(s.date).getFullYear():''}</div></div>
- <div><div class="row"><h3>${esc(s.dayName||'Workout')}</h3><span class="mut small nw">${[sets&&mins?mins+' min':'',sets?sets+' sets':'',sets?big(toU(vol(s)))+' '+U():'',cmin?cmin+' min'+(sets?' cardio':''):''].filter(Boolean).join(' · ')}</span>
+ <div><div class="row"><h3>${esc(s.dayName||'Workout')}</h3><span class="mut small nw">${[sets&&mins&&s.start&&ds(new Date(s.start))===s.date?mins+' min':'',sets?sets+' sets':'',sets?big(toU(vol(s)))+' '+U():'',cmin?cmin+' min'+(sets?' cardio':''):''].filter(Boolean).join(' · ')}</span>
  <span class="row sp"><button class="btn ghost" data-a="sEdit" data-id="${esc(s.id)}">Edit</button><button class="btn ghost" data-a="sDel" data-id="${esc(s.id)}">Delete</button></span></div>
  <div class="tbl"><table><tbody>${s.ex.filter(e=>e.kind==='cardio'||e.sets.some(z=>z.done)).map(e=>`<tr><td style="width:40%">${(()=>{const l=ssLabels(s.ex)[s.ex.indexOf(e)];return l?`<span class="ssb">${l}</span> `:''})()}${esc(e.name)}${prIds.has(s.id+'|'+e.name.toLowerCase())||e.sets.some(z=>z.pr)?'<span class="tag">Record</span>':''}</td><td>${esc(e.kind==='cardio'?cardioText(e.c):setsText(e.sets,e.name))}${e.note?`<div class="hn">${esc(e.note)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>
  ${s.notes?`<p class="mut small" style="margin:4px 0 0">${esc(s.notes)}</p>`:''}${aiSumBlock(s)}</div></article>`}
@@ -848,6 +851,8 @@ const A={
  brkDel(b){if(!armed(b))return;const F=S.brkForm;if(!F)return;const old=breaks().find(x=>x.id===F.id);if(!saveBreaks(breaks().filter(x=>x.id!==F.id)))return;S.brkForm=null;render();toast('Break deleted.',old?()=>{saveBreaks(breaks().concat(old));render()}:null)},
  brkQuick(b){const k=b.dataset.k,t=b.dataset.t,list=breaks();const prev=list.find(x=>x.type===t&&x.to===addD(k,-1)),next=list.find(x=>x.type===t&&x.from===addD(k,1));
   if(prev&&next){prev.to=next.to;list.splice(list.indexOf(next),1)}else if(prev)prev.to=k;else if(next)next.from=k;else list.push({id:uid('k_'),type:t,from:k,to:k,note:''});if(!saveBreaks(list))return;render();toast(`${fd(k)} marked as ${BRK[t].l.toLowerCase()}.`)},
+ pastOpen(){S.pastOpen=!S.pastOpen;if(S.pastOpen)S.pastDate=S.pastDate||addD(today(),-1);render();if(S.pastOpen){const el=$('#pastDate');if(el)el.focus()}},
+ pastGo(b){const el=$('#pastDate'),d=el&&/^\d{4}-\d\d-\d\d$/.test(el.value)?el.value:addD(today(),-1);if(d>today()){toast('That date is in the future.');return}S.pastOpen=false;S.pastDate=null;if(b.dataset.sport){A.startSport({dataset:{n:b.dataset.sport,date:d}})}else startDraft(b.dataset.d,d);toast(`Logging a workout for ${fd(d)}.`)},
  goalSet(b){if(!S.ready)return;const old=goalN(),nv=Math.max(1,Math.min(7,old+ +b.dataset.v)),cur=monOf(today());const L=(S.settings.goalLog||[]).filter(x=>x&&x.from!==cur);L.push({from:cur,g:nv,prev:L.length?undefined:old});S.settings.goalLog=L.slice(-60);S.settings.weekGoal=nv;if(!S.sample)put('m','settings',S.settings);render()},
  aiSum(b){aiSummary(b.dataset.id)},
  metric(b){S.metric=b.dataset.m;render()},
@@ -892,6 +897,7 @@ const IN={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]&&!b.disabled)A[b.dataset.a](b)});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&IN[t.dataset.in])IN[t.dataset.in](t);if(t.dataset&&t.dataset.ac&&e.isTrusted)acUpdate(t)});
 document.addEventListener('change',e=>{if(e.target.id==='restoreFile'){readBackup(e.target.files&&e.target.files[0]);e.target.value=''}});
+document.addEventListener('input',e=>{if(e.target.id==='pastDate')S.pastDate=e.target.value});
 document.addEventListener('input',e=>{const t=e.target;if(S.brkForm&&t.id==='brkFrom')S.brkForm.from=t.value;if(S.brkForm&&t.id==='brkTo')S.brkForm.to=t.value;if(S.brkForm&&t.id==='brkNote')S.brkForm.note=t.value});
 document.addEventListener('input',e=>{const t=e.target;if(/^st(In|Date)[12]$/.test(t.id)){const w=t.id.slice(-1);S.stForm={date:($('#stDate'+w)||{}).value||today(),v:($('#stIn'+w)||{}).value||''}}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='bwIn'||t.id==='bwDate')S.bwForm={date:($('#bwDate')||{}).value||today(),v:($('#bwIn')||{}).value||''}});

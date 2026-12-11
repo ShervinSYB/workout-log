@@ -337,6 +337,14 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R37.4 | After 10+ days without lifting, weights start lighter: 90% of last time (80% after 21+ days), with a "Welcome back" note; normal progress resumes afterwards; every box stays editable | Done |
 | R37.5 | Weekly report and AI coach know about breaks | Done |
 
+## R38: Log a workout for an earlier day (2026-12-11)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R38.1 | "Log an earlier workout" on Train: pick a date (yesterday by default) and a plan day, Padel or an empty workout; it opens dated that day | Done |
+| R38.2 | Already possible: tap a past day in the calendar ("Forgot to log it?"), or change the Date box on the workout sheet | Done |
+| R38.3 | Workouts entered later don't show a misleading duration | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |
