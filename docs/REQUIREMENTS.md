@@ -289,6 +289,16 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R32.4 | "Ask Claude about this week": a short comment and a tip for next week, saved per week (last 12 weeks kept) | Done |
 | R32.5 | On Monday and Tuesday a banner on Train says last week's report is ready and opens it | Done |
 
+## R33: Weekly goal and streaks (2026-12-11)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R33.1 | Weekly goal of training days (1–7, default 3), changed with − / + on the Train screen; lifting, padel and cardio days all count, one per date | Done |
+| R33.2 | "X of Y days this week" with circles that fill in, days left this week | Done |
+| R33.3 | Streak of weeks in a row that met the goal, and best streak; the current week doesn't break the streak until it ends | Done |
+| R33.4 | Each past week is judged by the goal that was set at the time | Done |
+| R33.5 | Yellow "Weekly goal reached!" message when a workout completes the goal; the weekly report shows met / missed | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.21.0 (2026-12-11)
+- Weekly goal of training days with streaks and best streak on the Train screen; message when the goal is reached; goal status in the weekly report.
+
 ## 1.20.0 (2026-12-11)
 - Weekly report on Progress: workouts, lifted, padel, records, steps, body weight and muscles, compared with the week before; optional Claude comment; Monday banner on Train.
 

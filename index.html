@@ -119,6 +119,16 @@ hr.sep{border:0;border-top:2px solid var(--ink);margin:28px 0 24px;opacity:.15}
 .wfigs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .wfigs .fg:nth-child(4){border-color:var(--yel)}.wfigs .fg:nth-child(5){border-color:var(--blue)}.wfigs .fg:nth-child(6){border-color:var(--red)}
 .dl{font-size:13px;color:var(--mut)}.dl.up{color:light-dark(#1f7a3d,#5fd38a)}.dl.dn{color:light-dark(#b3261e,#ff8a80)}
+.goal{margin:0 0 20px}
+.gtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;justify-content:space-between}
+.gset{display:flex;align-items:center;gap:8px}
+.gset .btn{width:40px;min-height:40px;padding:0;font-size:20px}
+.gset b{font:700 22px 'Barlow Condensed',sans-serif;min-width:1ch;text-align:center}
+.pips{display:flex;gap:8px;margin-top:12px}
+.pip{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--pan)}
+.pip.on{background:var(--red);border-color:var(--red)}
+.pip.on.xtra{background:var(--yel);border-color:var(--yel)}
+.pip.xtra:not(.on){display:none}
 .wban{margin:-10px 0 20px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--yel) 22%,var(--bg));border:1px solid color-mix(in srgb,var(--yel) 55%,var(--bg))}
 .cald{border:1px solid var(--line);border-radius:12px;padding:6px 16px 12px;margin:-12px 0 28px}
 .cald .hs{grid-template-columns:1fr}
@@ -532,7 +542,7 @@ function vLog(){
  const prs=new Set(Object.values(rec).flatMap(r=>r.hist.filter(h=>h.pr&&h.date>=d30).map(h=>h.date))).size;
  const lastDay=id=>{const s=byDate(S.sessions).find(x=>x.dayId===id);if(!s)return'Not done yet';const n=Math.round((pd(today())-pd(s.date))/864e5);return n===0?'Last done today':n===1?'Last done yesterday':`Last done ${n} days ago`};
  const nextId=(()=>{const l=byDate(S.sessions)[0];if(!l||!S.days.length)return S.days[0]&&S.days[0].id;const i=S.days.findIndex(d=>d.id===l.dayId);return S.days[(i+1)%S.days.length].id})();
- return`<h2 style="margin-bottom:14px">${thisWk.length} workout${thisWk.length===1?'':'s'} this week</h2>
+ return`${goalBlock()}
  <div class="figs"><div class="fg"><div class="big">${S.sessions.filter(s=>s.date>=d30).length}</div><span class="mut small">workouts in 30 days</span></div>
  <div class="fg"><div class="big nw">${big(toU(thisWk.reduce((a,s)=>a+vol(s),0)))} ${U()}</div><span class="mut small">lifted this week</span></div>
  <div class="fg"><div class="big">${prs}</div><span class="mut small">record days in 30 days</span></div></div>
@@ -734,7 +744,8 @@ const A={
   materialize();
   const s={id:D.id,date:D.date||today(),dayId:D.dayId,dayName:D.dayName,start:D.start,end:D.edit?D.end:Date.now(),notes:D.notes||'',ex};
   const i=S.sessions.findIndex(x=>x.id===s.id);if(i>=0)S.sessions[i]=s;else S.sessions.push(s);
-  put('s',s.id,s);S.draft=null;S.rest=null;cancelBeeps();saveDraft();location.hash='#history';render();window.scrollTo(0,0);if(!D.edit&&S.settings.aiSum!==false)setTimeout(()=>aiSummary(s.id),50);toast(D.edit?'Changes saved.':`Workout saved: ${big(toU(vol(s)))} ${U()} lifted${RX.length?`, ${RX.length} new record${RX.length===1?'':'s'}`:''}.`);
+  put('s',s.id,s);S.draft=null;S.rest=null;cancelBeeps();saveDraft();location.hash='#history';render();window.scrollTo(0,0);if(!D.edit&&S.settings.aiSum!==false)setTimeout(()=>aiSummary(s.id),50);const T=streaks(),justMet=!D.edit&&s.date>=monOf(today())&&T.now===T.g&&S.sessions.filter(x=>x.date===s.date).length===1;
+  toast(D.edit?'Changes saved.':justMet?`Weekly goal reached! ${T.g} days this week. Streak: ${T.streak} week${T.streak===1?'':'s'}.`:`Workout saved: ${big(toU(vol(s)))} ${U()} lifted${RX.length?`, ${RX.length} new record${RX.length===1?'':'s'}`:''}.`,null,justMet?'rec':undefined);
  },
  discard(b){if(!S.draft.edit&&!armed(b))return;S.draft=null;S.rest=null;cancelBeeps();saveDraft();render()},
  restAdd(){if(S.rest){S.rest.end+=15000;S.rest.buzzed=false;audioUnlock();scheduleBeeps(S.rest.end);tick()}},
@@ -753,6 +764,7 @@ const A={
  wkNav(b){const cur=monOf(today()),ws=addD(S.wkSel||cur,7*+b.dataset.v);S.wkSel=ws>cur?cur:ws;S.wkErr='';render()},
  wkOpen(b){S.wkSel=b.dataset.w},
  wkAI(){weekAI()},
+ goalSet(b){if(!S.ready)return;const old=goalN(),nv=Math.max(1,Math.min(7,old+ +b.dataset.v)),cur=monOf(today());const L=(S.settings.goalLog||[]).filter(x=>x&&x.from!==cur);L.push({from:cur,g:nv,prev:L.length?undefined:old});S.settings.goalLog=L.slice(-60);S.settings.weekGoal=nv;if(!S.sample)put('m','settings',S.settings);render()},
  aiSum(b){aiSummary(b.dataset.id)},
  metric(b){S.metric=b.dataset.m;render()},
  xPdf(b){exportPdf(b)},
@@ -978,6 +990,25 @@ function setRecord(D,ei,si,cache){
 }
 function draftRecords(D){const c={},out=[];D.ex.forEach((e,i)=>e.sets.forEach((z,j)=>{const t=setRecord(D,i,j,c);if(t)out.push({i,j,t})}));return out}
 
+
+/* ---------- weekly goal and streaks ---------- */
+const goalN=()=>Math.max(1,Math.min(7,+S.settings.weekGoal||3));
+function goalFor(ws){const L=(S.settings.goalLog||[]).filter(x=>x&&x.from<=ws).sort((a,b)=>a.from.localeCompare(b.from));return L.length?Math.max(1,Math.min(7,+L[L.length-1].g||3)):(S.settings.goalLog&&S.settings.goalLog.length?Math.max(1,Math.min(7,+S.settings.goalLog.slice().sort((a,b)=>a.from.localeCompare(b.from))[0].prev||goalN())):goalN())}
+function daysIn(ws){const we=addD(ws,6);return new Set(S.sessions.filter(x=>x.date>=ws&&x.date<=we).map(x=>x.date)).size}
+function streaks(){
+ const g=goalN(),cur=monOf(today()),first=S.sessions.reduce((a,x)=>x.date<a?x.date:a,today());
+ let best=0,run=0;for(let w=monOf(first);w<cur;w=addD(w,7)){if(daysIn(w)>=goalFor(w)){run++;best=Math.max(best,run)}else run=0}
+ const now=daysIn(cur),met=now>=g,streak=run+(met?1:0);best=Math.max(best,streak);
+ return{g,now,met,streak,best,lastRun:run};
+}
+function goalBlock(){
+ const T=streaks(),pips=Array.from({length:Math.max(T.g,T.now)},(_,i)=>`<i class="pip ${i<T.now?'on':''} ${i>=T.g?'xtra':''}"></i>`).join('');
+ const left=T.g-T.now,dl=7-((pd(today()).getDay()+6)%7);
+ const msg=T.met?(T.now>T.g?`Goal beaten by ${T.now-T.g}.`:'Goal reached this week.'):`${left} more day${left===1?'':'s'} to go, ${dl} day${dl===1?'':'s'} left this week.`;
+ return`<div class="goal"><div class="gtop"><h2>${T.now} of ${T.g} days this week</h2><div class="gset" role="group" aria-label="Weekly goal"><span class="mut small">Goal</span><button class="btn" data-a="goalSet" data-v="-1" aria-label="Lower weekly goal" ${T.g<=1?'disabled':''}>−</button><b class="nw">${T.g}</b><button class="btn" data-a="goalSet" data-v="1" aria-label="Raise weekly goal" ${T.g>=7?'disabled':''}>+</button></div></div>
+ <div class="pips" aria-hidden="true">${pips}</div>
+ <p class="small" style="margin:8px 0 0">${msg} <b>Streak: ${T.streak} week${T.streak===1?'':'s'}</b>${!T.met&&T.streak?' (keep it going this week)':''}${T.best>T.streak?` · Best: ${T.best}`:''}</p></div>`;
+}
 /* ---------- weekly report ---------- */
 const monOf=k=>{const d=pd(k);d.setDate(d.getDate()-((d.getDay()+6)%7));return ds(d)};
 const addD=(k,n)=>{const d=pd(k);d.setDate(d.getDate()+n);return ds(d)};
@@ -1007,6 +1038,7 @@ function weekSection(){
  const missing=GROUPS.map(x=>x[0]).filter(k=>!W.grp[k]);
  return`<section class="wk2"><div class="row" style="margin-bottom:6px"><button class="btn ghost" data-a="wkNav" data-v="-1" aria-label="Previous week" style="font-size:26px;padding:0 10px">‹</button><span class="mut small" style="flex:1;text-align:center">${weekLabel(ws)}</span><button class="btn ghost" data-a="wkNav" data-v="1" ${isCur?'disabled':''} aria-label="Next week" style="font-size:26px;padding:0 10px">›</button></div>
  <h2 style="margin-bottom:14px">${esc(head)}</h2>
+ ${(()=>{const n=daysIn(ws),g=isCur?goalN():goalFor(ws);return W.any||n?`<p class="small" style="margin:-6px 0 12px">Weekly goal: <b>${n} of ${g} days</b> ${n>=g?'· met':isCur?'· in progress':'· missed'}</p>`:''})()}
  ${W.any?`<div class="figs wfigs">${fig(W.lift,'workouts',delta(W.lift,P.lift,v=>v))}${fig(big(toU(W.volu))+' '+U(),'lifted',delta(W.volu,P.volu,v=>big(toU(v))+' '+U(),1))}${fig(W.sportMin?Math.round(W.sportMin)+' min':'–','padel and sport',delta(W.sportMin,P.sportMin,v=>Math.round(v)+' min'))}${fig(recN,'record'+(recN===1?'':'s'),'')}${fig(W.steps!=null?nfmt(W.steps):'–','steps a day'+(W.goalDays!=null&&W.stepDays?`, goal ${W.goalDays}/${W.stepDays} days`:''),W.steps!=null&&P.steps!=null?delta(W.steps,P.steps,v=>nfmt(v)):'')}${fig(W.bwCh!=null?sgn(W.bwCh,0)+' '+U():'–','body weight'+(W.bwLast?`, now ${fw(W.bwLast)} ${U()}`:''),'')}</div>
  ${W.cardioMin?`<p class="small" style="margin:0 0 8px">Cardio: ${Math.round(W.cardioMin)} min</p>`:''}
  ${recN?`<p style="margin:6px 0"><b>Records:</b> ${Object.entries(W.recs).map(([n,a])=>`${esc(n)} (${esc(a.join(', '))})`).join('; ')}</p>`:''}
