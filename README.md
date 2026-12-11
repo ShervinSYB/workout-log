@@ -17,7 +17,7 @@ The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaS
 - **Progress:** a chart per exercise of estimated 1RM (Epley), top set, volume or reps, and a table of personal records.
 - **Exercise suggestions:** type a name, a muscle ("upper chest"), equipment ("cable") or a Persian word ("سیم کش") and pick from the list, or keep typing your own name.
 - **Save and back up:** plan as PDF, history as CSV spreadsheet, full backup file, and restore from backup (History screen).
-- **Body weight:** log your weight by date, see the trend with a 7-day average, set a goal (Progress screen).
+- **Body tab:** body weight (trend, 7-day average, goal), body measurements (waist, chest, arms… with charts) and steps.
 - **Weekly report:** each week compared with the one before, with an optional Claude comment (Progress screen).
 - **Steps:** type your daily steps (e.g. from your watch); see a 30-day chart, averages and a goal.
 - **Cardio:** log minutes, distance and calories; pace and speed are worked out for you.

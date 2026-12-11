@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.25.0 (2026-12-11)
+- New Body tab with body weight, body measurements (waist, chest, arms…, with mini charts) and steps.
+
 ## 1.24.2 (2026-12-11)
 - No rest timer when logging an earlier day or editing a past workout.
 

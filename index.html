@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workout log</title>
-<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. It shows which muscles each day and the whole week train, including a front and back body map, and logs padel and other sports by time, with sets per muscle and an optional AI review of the plan. It has a weekly report comparing each week with the one before. It also tracks body weight and daily steps with trend charts and goals. The plan saves as a PDF, the history as a CSV spreadsheet, and everything as a backup file that can be restored. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
+<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. It shows which muscles each day and the whole week train, including a front and back body map, and logs padel and other sports by time, with sets per muscle and an optional AI review of the plan. It has a weekly report comparing each week with the one before. A Body tab tracks body weight, body measurements and daily steps with trend charts and goals. The plan saves as a PDF, the history as a CSV spreadsheet, and everything as a backup file that can be restored. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -188,6 +188,15 @@ details[open]>summary .chev{transform:rotate(225deg)}
 .brkl{margin:6px 0;padding:6px 10px;border-left:6px solid var(--c);background:color-mix(in srgb,var(--c) 18%,var(--bg));border-radius:6px;font-size:15px}
 .brkl .btn{min-height:30px;padding:0 6px;font-size:14px}
 .brklist{margin:0 0 10px}
+.msf{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 16px}
+.msin{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px}
+.msin label{display:grid;gap:4px;font-size:14px}
+.msin input{font-size:18px}
+.msin small{font-size:12px;line-height:1.3}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;margin:0 0 12px}
+.mcard{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px}
+.mcard .big{font-size:30px}
+.msp{display:block;width:100%;height:36px;margin:6px 0}
 .cald{border:1px solid var(--line);border-radius:12px;padding:6px 16px 12px;margin:-12px 0 28px}
 .cald .hs{grid-template-columns:1fr}
 .cald .hs .when{display:none}
@@ -328,7 +337,7 @@ details[open]>summary .chev{transform:rotate(225deg)}
 @media (prefers-reduced-motion:no-preference){.sr.done{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.98)}}}
 @media(max-width:600px){
 .top h1{font-size:28px}
-nav a{padding:8px 10px 10px;font-size:16px}
+nav a{padding:8px 7px 10px;font-size:16px}
 .sr{grid-template-columns:1.6em minmax(0,1fr) minmax(0,1fr) 48px}
 .sr .pv{display:none}
 .sr.hd .h-pv{display:none}
@@ -358,7 +367,7 @@ table{font-size:14px}
  <div class="in">
   <h1>Workout <span>log</span></h1>
   <div class="seg" role="group" aria-label="Weight unit"><button data-a="unit" data-u="kg">kg</button><button data-a="unit" data-u="lb">lb</button></div>
-  <nav id="tabs"><a href="#log">Train</a><a href="#plan">Plan</a><a href="#history">History</a><a href="#progress">Progress</a></nav>
+  <nav id="tabs"><a href="#log">Train</a><a href="#plan">Plan</a><a href="#history">History</a><a href="#body">Body</a><a href="#progress">Progress</a></nav>
  </div>
  <p id="status">Loading your log…</p>
 </header>
@@ -380,7 +389,7 @@ const LS='wlog.v1',LSD='wlog.draft',LSU='wlog.unit';
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
-const S={days:[],sessions:[],settings:{unit:lsGet(LSU)||'kg',rest:90},sample:true,mode:'pending',ready:false,draft:null,rest:null,metric:'e1rm',pEx:'',bw:[],st:[]};
+const S={days:[],sessions:[],settings:{unit:lsGet(LSU)||'kg',rest:90},sample:true,mode:'pending',ready:false,draft:null,rest:null,metric:'e1rm',pEx:'',bw:[],st:[],ms:[]};
 const U=()=>S.settings.unit;
 const toU=kg=>U()==='kg'?kg:kg*LB;
 const fromU=v=>U()==='kg'?v:v/LB;
@@ -416,30 +425,31 @@ function sample(){
 }
 function loadSample(){const s=sample();S.days=s.days;S.sessions=s.sessions;S.sample=true;
  const t=new Date();let seed=11,w=82.4;S.bw=[];for(let b=34;b>=0;b-=1){if(b%2&&b%5)continue;const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-b);seed=seed*16807%2147483647;w+=-.06+(seed/2147483647-.5)*.5;S.bw.push({id:'b_'+ds(d),date:ds(d),kg:Math.round(w*10)/10})}
+ S.ms=[];[[28,96.5,104,37],[21,96,104.5,37],[14,95.2,105,37.5],[7,94.8,105,37.5],[0,94,105.5,38]].forEach(([b,wa,ch,ar])=>{const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-b);S.ms.push({id:'q_'+ds(d),date:ds(d),v:{waist:wa,chest:ch,arm:ar}})});
  S.st=[];for(let b=29;b>=0;b--){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-b);seed=seed*16807%2147483647;const r=seed/2147483647;if(b&&r<.12)continue;S.st.push({id:'t_'+ds(d),date:ds(d),n:Math.round(4500+r*9000+(d.getDay()%6?0:-1500))})}}
 
 /* ---------- storage: account db, else this browser ---------- */
-const gone={};let DB=null,MP='',SP='',BP='',TP='';const q={},pend={},touched={};let needR=false;
+const gone={};let DB=null,MP='',SP='',BP='',TP='',QP='';const q={},pend={},touched={};let needR=false;
 const fresh=id=>pend[id]||Date.now()-(touched[id]||0)<6000;
 const editing=()=>{const a=document.activeElement;return!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&$('#app').contains(a))};
 function softRender(){if(editing()){needR=true;return}needR=false;render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(needR&&!editing())softRender()},250));
-function persistLocal(){lsSet(LS,{started:true,days:S.days,sessions:S.sessions,bw:S.bw,st:S.st,settings:S.settings})}
+function persistLocal(){lsSet(LS,{started:true,days:S.days,sessions:S.sessions,bw:S.bw,st:S.st,ms:S.ms,settings:S.settings})}
 function put(c,id,obj){
  touched[id]=Date.now();delete gone[id];
  if(S.mode!=='db'){persistLocal();return}
  const k=c+id,clean=JSON.parse(JSON.stringify(obj));
- q[k]=(q[k]||Promise.resolve()).then(()=>DB.collection(c==='s'?SP:c==='b'?BP:c==='t'?TP:MP).doc(id).set(clean)).catch(e=>toast('Could not save: '+(e&&e.message||'try again')));
+ q[k]=(q[k]||Promise.resolve()).then(()=>DB.collection(c==='s'?SP:c==='b'?BP:c==='t'?TP:c==='q'?QP:MP).doc(id).set(clean)).catch(e=>toast('Could not save: '+(e&&e.message||'try again')));
 }
 function del(c,id){
  touched[id]=Date.now();gone[id]=Date.now();
  if(S.mode!=='db'){persistLocal();return}
  const k=c+id;
- q[k]=(q[k]||Promise.resolve()).then(()=>DB.collection(c==='s'?SP:c==='b'?BP:c==='t'?TP:MP).doc(id).delete()).catch(e=>toast('Could not delete: '+(e&&e.message||'try again')));
+ q[k]=(q[k]||Promise.resolve()).then(()=>DB.collection(c==='s'?SP:c==='b'?BP:c==='t'?TP:c==='q'?QP:MP).doc(id).delete()).catch(e=>toast('Could not delete: '+(e&&e.message||'try again')));
 }
 function materialize(){
  if(!S.sample)return;
- S.sample=false;S.sessions=[];S.bw=[];S.st=[];S.settings.started=true;
+ S.sample=false;S.sessions=[];S.bw=[];S.st=[];S.ms=[];S.settings.started=true;
  put('m','settings',S.settings);S.days.forEach(d=>put('m',d.id,d));
 }
 function saveDay(d){pend[d.id]=1;touched[d.id]=Date.now();clearTimeout(pend['t'+d.id]);pend['t'+d.id]=setTimeout(()=>{delete pend[d.id];put('m',d.id,d)},500)}
@@ -453,11 +463,11 @@ async function connect(){
   try{
    const u=await window.claude.use('user');const id=u&&await u.id();
    if(!id)throw 0;
-   DB=db;MP='data/users/'+id;SP=MP+'/lists/sessions';BP=MP+'/lists/bodyweight';TP=MP+'/lists/steps';S.mode='db';
-   const got={m:false,s:false,b:false,t:false},docs={m:null,s:null,b:null,t:null};
+   DB=db;MP='data/users/'+id;SP=MP+'/lists/sessions';BP=MP+'/lists/bodyweight';TP=MP+'/lists/steps';QP=MP+'/lists/measures';S.mode='db';
+   const got={m:false,s:false,b:false,t:false,q:false},docs={m:null,s:null,b:null,t:null,q:null};
    const timer=setTimeout(()=>{if(!S.ready)status('Your saved log is slow to load. Showing examples until it arrives.')},10000);
    const apply=()=>{
-    const any=(docs.m&&docs.m.length)||(docs.s&&docs.s.length)||(docs.b&&docs.b.length)||(docs.t&&docs.t.length);
+    const any=(docs.m&&docs.m.length)||(docs.s&&docs.s.length)||(docs.b&&docs.b.length)||(docs.t&&docs.t.length)||(docs.q&&docs.q.length);
     if(any){
      S.sample=false;
      const m=docs.m||[];
@@ -472,12 +482,14 @@ async function connect(){
      if(docs.s)S.sessions=merge(S.sessions,docs.s);
      if(docs.b)S.bw=merge(S.bw,docs.b);
      if(docs.t)S.st=merge(S.st,docs.t);
+     if(docs.q)S.ms=merge(S.ms,docs.q);
     }
     if(any||(got.m&&got.s)){S.ready=true;clearTimeout(timer);status(S.sample?'Showing example data. Your first save replaces it.':'Saved to your account.')}
     softRender();
    };
    const rows=snap=>snap.docs.map(x=>{const d=JSON.parse(JSON.stringify(x.data()||{}));d.id=d.id||x.id;return d});
    db.collection(MP).onSnapshot(snap=>{docs.m=rows(snap);if(!(snap.metadata&&snap.metadata.fromCache))got.m=true;apply()},e=>status('Could not load your plan: '+(e&&e.message||'error')));
+   db.collection(QP).onSnapshot(snap=>{docs.q=rows(snap);if(!(snap.metadata&&snap.metadata.fromCache))got.q=true;apply()},e=>status('Could not load your measurements: '+(e&&e.message||'error')));
    db.collection(TP).onSnapshot(snap=>{docs.t=rows(snap);if(!(snap.metadata&&snap.metadata.fromCache))got.t=true;apply()},e=>status('Could not load your steps: '+(e&&e.message||'error')));
    db.collection(BP).onSnapshot(snap=>{docs.b=rows(snap);if(!(snap.metadata&&snap.metadata.fromCache))got.b=true;apply()},e=>status('Could not load your body weight: '+(e&&e.message||'error')));
    db.collection(SP).onSnapshot(snap=>{docs.s=rows(snap);if(!(snap.metadata&&snap.metadata.fromCache))got.s=true;apply()},e=>status('Could not load your history: '+(e&&e.message||'error')));
@@ -486,7 +498,7 @@ async function connect(){
  }
  S.mode='local';
  const d=lsGet(LS);
- if(d&&d.started){S.sample=false;S.days=d.days||[];S.sessions=d.sessions||[];S.bw=d.bw||[];S.st=d.st||[];S.settings={...S.settings,...d.settings}}
+ if(d&&d.started){S.sample=false;S.days=d.days||[];S.sessions=d.sessions||[];S.bw=d.bw||[];S.st=d.st||[];S.ms=d.ms||[];S.settings={...S.settings,...d.settings}}
  S.ready=true;status(S.sample?'Showing example data. Saved in this browser only.':'Saved in this browser only.');render();
 }
 
@@ -588,7 +600,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.datas
 const isDoneEx=e=>e.kind==='cardio'?!!(e.c&&e.c.done):e.sets.length>0&&e.sets.every(z=>z.done);
 function doneCard(e,i,lab,rec){return`<section class="ex exd"><button class="exdb" data-a="exOpen" data-e="${i}" aria-label="Show ${esc(e.name)}"><span class="ckm" aria-hidden="true">✓</span><span class="exdt">${lab?`<span class="ssb">${lab}</span> `:''}<b>${esc(e.name)}</b>${rec?' <span class="tag">Record</span>':''}<br><span class="mut small">${esc(e.kind==='cardio'?cardioText(e.c):setsText(e.sets,e.name))}</span></span><span class="small" style="color:var(--blue);margin-left:auto">Show</span></button></section>`}
 /* ---------- views ---------- */
-const views={log:vLog,plan:vPlan,history:vHistory,progress:vProgress};
+const views={log:vLog,plan:vPlan,history:vHistory,body:vBody,progress:vProgress};
 function cur(){const h=location.hash.slice(1);return views[h]?h:'log'}
 function render(){
  const a=document.activeElement,fid=a&&a.id,ss=a&&a.selectionStart;
@@ -596,7 +608,7 @@ function render(){
  document.querySelectorAll('nav a').forEach(x=>x.toggleAttribute('aria-current',x.getAttribute('href')==='#'+v));
  document.querySelectorAll('[data-a=unit]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===U()));
  $('#app').innerHTML=(S.sample&&S.ready&&v!=='log'||S.sample&&S.ready&&!S.draft?sampleNote():'')+views[v]();
- if(v==='progress'){drawChart();drawBw();drawSteps()}
+ if(v==='progress'){drawChart()}if(v==='body'){drawBw();drawSteps()}
  if(fid){const el=document.getElementById(fid);if(el&&el!==document.activeElement){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}
  tick();
 }
@@ -689,7 +701,8 @@ function vHistory(){
  ${list.map((s,k)=>{const sets=s.ex.reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0),cm=Math.round(s.ex.reduce((a,e)=>a+(e.kind==='cardio'&&e.c?+e.c.min||0:0),0)),rec=s.ex.some(e=>e.sets.some(z=>z.pr))||[...prIds].some(x=>x.startsWith(s.id+'|'));return fold('h-'+s.id,`${fd(s.date,{day:'numeric',month:'short'})} · ${esc(s.dayName||'Workout')}`,[sets?sets+' sets':'',sets?big(toU(vol(s)))+' '+U():'',cm?cm+' min':''].filter(Boolean).join(' · ')+(rec?' <span class="tag">Record</span>':''),histItem(s,prIds),k===0,'hfold')}).join('')}`;
 }
 
-function vProgress(){return weekSection()+foldSection('g-bw',bwSection(),false)+foldSection('g-st',stepsSection(),false)+foldSection('g-cd',cardioSection(),false)+foldSection('g-lf',vLifts(),true)}
+function vProgress(){return weekSection()+foldSection('g-cd',cardioSection(),false)+foldSection('g-lf',vLifts(),true)}
+function vBody(){return foldSection('b-bw',bwSection(),true)+foldSection('b-ms',measSection(),true)+foldSection('b-st',stepsSection(),true)}
 function vLifts(){
  const rec=records(),list=Object.values(rec).filter(r=>r.n).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
  if(!list.length)return'<h2>Lifts</h2><p class="empty">Log a few workouts to see your progress and records.</p>';
@@ -789,7 +802,7 @@ function planEdit(){if(!canWrite())return false;materialize();return true}
 const A={
  unit(b){S.settings.unit=b.dataset.u;lsSet(LSU,U());if(S.ready&&!S.sample)put('m','settings',S.settings);render()},
  keep(){if(canWrite()){materialize();status('Plan saved. Your history starts with your next workout.');render()}},
- blank(){if(!canWrite())return;S.sample=false;S.days=[];S.sessions=[];S.bw=[];S.st=[];S.settings.started=true;put('m','settings',S.settings);location.hash='#plan';render()},
+ blank(){if(!canWrite())return;S.sample=false;S.days=[];S.sessions=[];S.bw=[];S.st=[];S.ms=[];S.settings.started=true;put('m','settings',S.settings);location.hash='#plan';render()},
  start(b){startDraft(b.dataset.d,b.dataset.date)},
  startSport(b){const n=b.dataset.n||'Padel';S.draft={id:uid('s_'),date:b.dataset.date||today(),dayId:'',dayName:n,start:Date.now(),notes:'',ex:[planCardio({name:n})]};saveDraft();location.hash='#log';render();window.scrollTo(0,0);const el=$('#cm-0');if(el)el.focus()},
  calDay(b){const k=b.dataset.k;S.calSel=S.calSel===k?null:k;render();const d=document.getElementById('cald');if(d&&S.calSel)d.scrollIntoView({block:'nearest',behavior:'smooth'})},
@@ -860,6 +873,11 @@ const A={
  xCsv(){exportCsv()},
  xBak(){exportBackup()},
  xBw(){exportBwCsv()},
+ xMs(){exportMsCsv()},
+ msSave(){msSave()},
+ msEdit(b){const x=S.ms.find(y=>y.id===b.dataset.id);if(!x)return;S.msForm={date:x.date,vals:Object.fromEntries(Object.entries(x.v).map(([k,v])=>[k,String(r1(toL(v))).replace('.',DEC)]))};render();const f=$('#msf');if(f)f.scrollIntoView({block:'center'})},
+ msDel(b){if(!armed(b)||!canWrite())return;const i=S.ms.findIndex(y=>y.id===b.dataset.id);if(i<0)return;const x=S.ms.splice(i,1)[0];del('q',x.id);render();toast(`Deleted measurements for ${fd(x.date)}.`,()=>{S.ms.push(x);put('q',x.id,x);render()})},
+ msTrack(b){if(!S.ready)return;const k=b.dataset.k,cur=msSel();S.settings.measSel=cur.includes(k)?cur.filter(x=>x!==k):MEAS_KEYS.filter(x=>cur.includes(x)||x===k);if(!S.sample)put('m','settings',S.settings);render()},
  xSt(){exportStCsv()},
  stSave(b){stSave(b.dataset.where)},
  stEdit(b){const x=S.st.find(y=>y.id===b.dataset.id);if(!x)return;S.stForm={date:x.date,v:String(x.n)};render();const el=$('#stIn2');if(el){el.focus();el.scrollIntoView({block:'center'})}},
@@ -941,6 +959,48 @@ Write 2 or 3 short sentences comparing today with last time: what went up, what 
  }catch(e){S.aiSumErr={sid,msg:e&&e.code==='rate_limited'?'Too many AI requests just now. Try again in a minute.':e&&e.code==='not_granted'?'Claude was not allowed to answer. Tap to try again.':(e&&e.message)||'The summary failed. Try again.'}}
  S.aiSumBusy=null;render();
 }
+
+/* ---------- body measurements ---------- */
+const MEAS={neck:{l:'Neck',t:'Just below the Adam\'s apple, tape level.'},chest:{l:'Chest',t:'Across the nipples, arms down, after breathing out.'},waist:{l:'Waist',t:'At the belly button, relaxed, in the morning.'},hips:{l:'Hips',t:'At the widest part of the buttocks, feet together.'},arm:{l:'Arm',t:'Upper arm at the widest point, relaxed (or flexed, always the same).'},thigh:{l:'Thigh',t:'Widest part of the upper thigh, standing, weight on both legs.'},calf:{l:'Calf',t:'Widest part of the calf, standing.'}};
+const MEAS_KEYS=Object.keys(MEAS);
+const msSel=()=>{const a=Array.isArray(S.settings.measSel)?S.settings.measSel.filter(k=>MEAS[k]):null;return a&&a.length?a:['waist','chest','arm']};
+const LU=()=>U()==='kg'?'cm':'in';
+const toL=cm=>U()==='kg'?cm:cm/2.54;
+const fromL=v=>U()==='kg'?v:v*2.54;
+const fl=cm=>String(r1(toL(+cm))).replace('.',DEC);
+const msSorted=()=>[...S.ms].sort((a,b)=>a.date.localeCompare(b.date));
+function msSeries(k){return msSorted().filter(x=>x.v&&+x.v[k]>0).map(x=>({date:x.date,v:+x.v[k]}))}
+function msDelta(L,days){if(L.length<2)return null;const last=L[L.length-1],lim=addD(last.date,-days);let ref=null;for(const x of L)if(x.date<=lim)ref=x;return ref?last.v-ref.v:null}
+const msSgn=v=>v==null?'–':(v>0?'▲ ':v<0?'▼ ':'± ')+String(r1(Math.abs(toL(v)))).replace('.',DEC)+' '+LU();
+function spark(L){if(L.length<2)return'';const vs=L.map(x=>x.v),lo=Math.min(...vs),hi=Math.max(...vs),rg=hi-lo||1;const pts=L.map((x,i)=>`${(i/(L.length-1)*116+2).toFixed(1)},${(32-(x.v-lo)/rg*28).toFixed(1)}`).join(' ');return`<svg class="msp" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--red)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
+function measSection(){
+ const sel=msSel(),F=S.msForm||{date:today(),vals:{}},L=msSorted();
+ const first=sel.map(k=>({k,L:msSeries(k)})).find(o=>o.L.length);
+ const title=first?(()=>{const L1=first.L,last=L1[L1.length-1];let d=msDelta(L1,30),lab='in 30 days';if(d==null&&L1.length>1){d=last.v-L1[0].v;lab='since '+fd(L1[0].date,{day:'numeric',month:'short'})}return`Measurements: ${MEAS[first.k].l} ${fl(last.v)} ${LU()}${d!=null&&Math.abs(d)>=.05?`, ${d<0?'down':'up'} ${String(r1(Math.abs(toL(d)))).replace('.',DEC)} ${LU()} ${lab}`:''}`})():'Measurements';
+ const ex=S.ms.find(x=>x.date===F.date);
+ return`<h2>${title}</h2>
+ <p class="small mut" style="margin:0 0 6px">Track:</p><div class="row" style="gap:6px;margin-bottom:12px">${MEAS_KEYS.map(k=>`<button class="mch" data-a="msTrack" data-k="${k}" aria-pressed="${sel.includes(k)}">${MEAS[k].l}</button>`).join('')}</div>
+ <section class="msf" id="msf"><div class="row" style="margin-bottom:8px"><label for="msDate" class="mut small">Date</label><input id="msDate" type="date" value="${esc(F.date)}" max="${today()}" style="max-width:200px"></div>
+ <div class="msin">${sel.map(k=>{const last=msSeries(k).slice(-1)[0];return`<label><span>${MEAS[k].l} (${LU()})</span><input id="ms-${k}" data-mk="${k}" type="text" inputmode="decimal" autocomplete="off" value="${esc(F.vals[k]!=null?F.vals[k]:ex&&ex.v[k]?fl(ex.v[k]):'')}" placeholder="${last?fl(last.v):''}"><small class="mut">${esc(MEAS[k].t)}</small></label>`}).join('')}</div>
+ <button class="btn pri" data-a="msSave" style="margin-top:10px">Save measurements</button></section>
+ ${L.length?`<div class="mgrid">${sel.map(k=>{const S2=msSeries(k);if(!S2.length)return`<div class="mcard"><b>${MEAS[k].l}</b><p class="mut small">No entries yet</p></div>`;const last=S2[S2.length-1],d30=msDelta(S2,30),tot=S2.length>1?last.v-S2[0].v:null;return`<div class="mcard"><b>${MEAS[k].l}</b><div class="big nw">${fl(last.v)} <span class="small">${LU()}</span></div>${spark(S2)}<p class="small" style="margin:2px 0 0">${msSgn(d30)} <span class="mut">30 days</span></p><p class="small mut" style="margin:0">${tot!=null?msSgn(tot)+' since '+fd(S2[0].date,{day:'numeric',month:'short'}):'first entry '+fd(last.date,{day:'numeric',month:'short'})}</p></div>`}).join('')}</div>
+ <details class="bwlist"><summary>All entries (${L.length})</summary><div class="tbl"><table><thead><tr><th>Date</th>${sel.map(k=>`<th class="num">${MEAS[k].l}</th>`).join('')}<th></th></tr></thead><tbody>${[...L].reverse().map(x=>`<tr><td class="nw">${fd(x.date,{day:'numeric',month:'short',year:'2-digit'})}</td>${sel.map(k=>`<td class="num nw">${x.v[k]?fl(x.v[k]):'–'}</td>`).join('')}<td style="text-align:right;white-space:nowrap"><button class="btn ghost" data-a="msEdit" data-id="${esc(x.id)}">Edit</button><button class="btn ghost" data-a="msDel" data-id="${esc(x.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div></details>`:'<p class="mut small">Measure every 2–4 weeks, same time of day, same tape. Small changes take time.</p>'}
+ <hr class="sep">`;
+}
+function msSave(){
+ const dt=$('#msDate'),date=dt&&/^\d{4}-\d\d-\d\d$/.test(dt.value)?dt.value:today();if(date>today()){toast('That date is in the future.');return}
+ const v={};for(const k of msSel()){const el=$('#ms-'+k);const n=num(el&&el.value);if(n>0){const cm=fromL(n);if(cm<10||cm>250){toast(`${MEAS[k].l} looks wrong. Check the number and unit.`);return}v[k]=Math.round(cm*10)/10}}
+ if(!Object.keys(v).length){toast('Type at least one measurement.');return}
+ if(!canWrite())return;materialize();
+ const id='q_'+date,old=S.ms.find(x=>x.id===id),x={id,date,v:{...(old?old.v:{}),...v}};if(old)S.ms[S.ms.indexOf(old)]=x;else S.ms.push(x);
+ put('q',id,x);S.msForm=null;render();toast(`Saved measurements for ${fd(date)}.`);
+}
+function exportMsCsv(){
+ if(S.sample||!S.ms.length){toast('No measurements logged yet.');return}
+ const keys=MEAS_KEYS.filter(k=>S.ms.some(x=>x.v&&x.v[k]));
+ return saveFile('measurements-'+stamp()+'.csv','﻿'+[['Date',...keys.map(k=>MEAS[k].l+' ('+LU()+')')]].concat(msSorted().map(x=>[x.date,...keys.map(k=>x.v[k]?r1(toL(x.v[k])):'')])).map(r=>r.join(',')).join('\r\n'));
+}
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='msDate'||(t.dataset&&t.dataset.mk)){const F=S.msForm||(S.msForm={date:today(),vals:{}});if(t.id==='msDate'){F.date=t.value;F.vals={};const ex=S.ms.find(x=>x.date===t.value);for(const k of msSel()){const el=$('#ms-'+k);if(el)el.value=ex&&ex.v[k]?fl(ex.v[k]):''}}else F.vals[t.dataset.mk]=t.value}});
 /* ---------- steps ---------- */
 const stSorted=()=>[...S.st].sort((a,b)=>a.date.localeCompare(b.date));
 const nfmt=n=>Math.round(n).toLocaleString();
@@ -951,7 +1011,7 @@ function stForm(w){const F=S.stForm||{date:today(),v:''},ex=S.st.find(x=>x.date=
  <button class="btn pri" data-a="stSave" data-where="${w}">Save</button></div>`}
 function stepsBox(){
  const t=S.st.find(x=>x.date===today()),g=+S.settings.stepGoal||0;
- return`<section class="stbox"><div class="row"><h3 style="font-size:20px">Steps</h3><span class="mut small">${t?`Today: <b>${nfmt(t.n)}</b>${g?` of ${nfmt(g)}`:''}`:'Not logged today'}</span><a class="sp small" href="#progress">See chart</a></div>${stForm(1)}</section>`;
+ return`<section class="stbox"><div class="row"><h3 style="font-size:20px">Steps</h3><span class="mut small">${t?`Today: <b>${nfmt(t.n)}</b>${g?` of ${nfmt(g)}`:''}`:'Not logged today'}</span><a class="sp small" href="#body">See chart</a></div>${stForm(1)}</section>`;
 }
 function stepsSection(){
  const L=stSorted(),g=+S.settings.stepGoal||0,a7=stAvg(L,7),a30=stAvg(L,30),last=L[L.length-1];
@@ -1168,6 +1228,7 @@ function weekSection(){
  ${(()=>{const n=daysIn(ws),g0=isCur?goalN():goalFor(ws),bd=breakDaysIn(ws),g=adjGoal(ws,g0);return W.any||n||bd?`<p class="small" style="margin:-6px 0 12px">${!g?`Break week: goal and streak paused`:`Weekly goal: <b>${n} of ${g} days</b> ${n>=g?'· met':isCur?'· in progress':'· missed'}${bd?` (lowered for ${bd} break day${bd===1?'':'s'})`:''}`}</p>`:''})()}
  ${W.any?`<div class="figs wfigs">${fig(W.lift,'workouts',delta(W.lift,P.lift,v=>v))}${fig(big(toU(W.volu))+' '+U(),'lifted',delta(W.volu,P.volu,v=>big(toU(v))+' '+U(),1))}${fig(W.sportMin?Math.round(W.sportMin)+' min':'–','padel and sport',delta(W.sportMin,P.sportMin,v=>Math.round(v)+' min'))}${fig(recN,'record'+(recN===1?'':'s'),'')}${fig(W.steps!=null?nfmt(W.steps):'–','steps a day'+(W.goalDays!=null&&W.stepDays?`, goal ${W.goalDays}/${W.stepDays} days`:''),W.steps!=null&&P.steps!=null?delta(W.steps,P.steps,v=>nfmt(v)):'')}${fig(W.bwCh!=null?sgn(W.bwCh,0)+' '+U():'–','body weight'+(W.bwLast?`, now ${fw(W.bwLast)} ${U()}`:''),'')}</div>
  ${W.cardioMin?`<p class="small" style="margin:0 0 8px">Cardio: ${Math.round(W.cardioMin)} min</p>`:''}
+ ${(()=>{const m=S.ms.filter(x=>x.date>=ws&&x.date<=addD(ws,6));if(!m.length)return'';const v=m.sort((a,b)=>a.date.localeCompare(b.date)).pop().v;return`<p style="margin:6px 0"><b>Measured:</b> ${msSel().filter(k=>v[k]).map(k=>{const L=msSeries(k).filter(x=>x.date<ws);const prev=L.length?L[L.length-1].v:null;return`${MEAS[k].l} ${fl(v[k])} ${LU()}${prev!=null?` (${msSgn(v[k]-prev)})`:''}`}).join(' · ')}</p>`})()}
  ${recN?`<p style="margin:6px 0"><b>Records:</b> ${Object.entries(W.recs).map(([n,a])=>`${esc(n)} (${esc(a.join(', '))})`).join('; ')}</p>`:''}
  ${W.sets?`<p style="margin:6px 0"><b>Sets per muscle group:</b> ${GROUPS.map(x=>x[0]).filter(k=>W.grp[k]).sort((a,b)=>W.grp[b]-W.grp[a]).map(k=>`${k} ${nf(W.grp[k])}`).join(' · ')}${missing.length?`<br><span class="mut small">Not trained: ${missing.join(', ')}</span>`:''}</p>`:''}
  <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="wkAI" style="color:var(--blue);padding:0 4px" ${S.wkBusy?'disabled':''}>${S.wkBusy?'Claude is reading your week…':AI?'Ask Claude again':'Ask Claude about this week'}</button>${S.wkErr?`<span class="small" style="color:var(--red)">${esc(S.wkErr)}</span>`:''}</div>
@@ -1204,7 +1265,7 @@ function bwLine(){
  const L=bwSorted(),x=L[L.length-1];
  if(!x)return`<p class="small bwl">Body weight: not tracked yet. <a href="#progress">Log your weight</a></p>`;
  const n=Math.round((pd(today())-pd(x.date))/864e5);
- return`<p class="small bwl">Body weight: <b class="nw">${fw(x.kg)} ${U()}</b> <span class="mut">${n===0?'today':n===1?'yesterday':n+' days ago'}${bwDelta(L,30)!=null?' · '+sgn(bwDelta(L,30),1)+' in 30 days':''}</span> · <a href="#progress">${n===0?'Update':'Log today\'s weight'}</a></p>`;
+ return`<p class="small bwl">Body weight: <b class="nw">${fw(x.kg)} ${U()}</b> <span class="mut">${n===0?'today':n===1?'yesterday':n+' days ago'}${bwDelta(L,30)!=null?' · '+sgn(bwDelta(L,30),1)+' in 30 days':''}</span> · <a href="#body">${n===0?'Update':'Log today\'s weight'}</a></p>`;
 }
 function bwSection(){
  const L=bwSorted(),last=L[L.length-1],first=L[0],F=S.bwForm||{date:today(),v:''},goal=+S.settings.bwGoal||0;
@@ -1311,7 +1372,7 @@ function exportCsv(){
  return saveFile('workout-history-'+stamp()+'.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'));
 }
 function exportBackup(){
- const data={app:'workout-log',version:1,exported:new Date().toISOString(),days:S.sample?[]:S.days,sessions:S.sample?[]:S.sessions,bw:S.sample?[]:S.bw,st:S.sample?[]:S.st,settings:S.settings};
+ const data={app:'workout-log',version:1,exported:new Date().toISOString(),days:S.sample?[]:S.days,sessions:S.sample?[]:S.sessions,bw:S.sample?[]:S.bw,st:S.sample?[]:S.st,ms:S.sample?[]:S.ms,settings:S.settings};
  if(S.sample){toast('There is nothing of yours to back up yet.');return}
  return saveFile('workout-log-backup-'+stamp()+'.json',JSON.stringify(data,null,1));
 }
@@ -1326,7 +1387,8 @@ function readBackup(file){
    const sessions=d.sessions.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('s_')&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Array.isArray(x.ex)).map(x=>({id:x.id,date:x.date,dayId:String(x.dayId||''),dayName:String(x.dayName||''),start:+x.start||0,end:+x.end||0,notes:String(x.notes||''),...(x.ai&&typeof x.ai.text==='string'?{ai:{text:x.ai.text.slice(0,800),at:+x.ai.at||0}}:{}),ex:x.ex.filter(e=>e&&Array.isArray(e.sets)).map(e=>({name:String(e.name||''),rest:+e.rest||0,...(e.note?{note:String(e.note).slice(0,500)}:{}),...(e.kind==='cardio'&&e.c?{kind:'cardio',c:{min:+e.c.min||0,dist:+e.c.dist||0,cal:+e.c.cal||0}}:{}),...(e.ss?{ss:true}:{}),sets:e.sets.map(z=>({w:+z.w||0,r:+z.r||0,done:!!z.done,...(REC_TXT[z.pr]?{pr:z.pr}:{})}))}))}));
    const bw=(Array.isArray(d.bw)?d.bw:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&+x.kg>0).map(x=>({id:'b_'+x.date,date:x.date,kg:+x.kg}));
    const st=(Array.isArray(d.st)?d.st:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&+x.n>0).map(x=>({id:'t_'+x.date,date:x.date,n:Math.min(150000,Math.round(+x.n))}));
-   pendingRestore={days,sessions,bw,st,settings:d.settings&&typeof d.settings==='object'?d.settings:null,exported:String(d.exported||'').slice(0,10)};
+   const ms=(Array.isArray(d.ms)?d.ms:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&x.v&&typeof x.v==='object').map(x=>({id:'q_'+x.date,date:x.date,v:Object.fromEntries(Object.entries(x.v).filter(([k,v])=>MEAS[k]&&+v>0).map(([k,v])=>[k,+v]))}));
+   pendingRestore={days,sessions,bw,st,ms,settings:d.settings&&typeof d.settings==='object'?d.settings:null,exported:String(d.exported||'').slice(0,10)};
   }catch(e){pendingRestore=null;toast('That file is not a Workout log backup.')}
   render();
  };
@@ -1336,6 +1398,7 @@ function doRestore(){
  if(!pendingRestore||!canWrite())return;const P=pendingRestore;pendingRestore=null;
  materialize();
  const keepD=new Set(P.days.map(d=>d.id)),keepS=new Set(P.sessions.map(x=>x.id));
+ const keepQ=new Set(P.ms.map(x=>x.id));S.ms.filter(x=>!keepQ.has(x.id)).forEach(x=>del('q',x.id));S.ms=P.ms;P.ms.forEach(x=>put('q',x.id,x));
  const keepT=new Set(P.st.map(x=>x.id));S.st.filter(x=>!keepT.has(x.id)).forEach(x=>del('t',x.id));S.st=P.st;P.st.forEach(x=>put('t',x.id,x));
  const keepB=new Set(P.bw.map(x=>x.id));S.bw.filter(x=>!keepB.has(x.id)).forEach(x=>del('b',x.id));S.bw=P.bw;P.bw.forEach(x=>put('b',x.id,x));
  S.days.filter(d=>!keepD.has(d.id)).forEach(d=>del('m',d.id));S.sessions.filter(x=>!keepS.has(x.id)).forEach(x=>del('s',x.id));
@@ -1347,7 +1410,7 @@ function doRestore(){
 function exportPanel(){
  const P=pendingRestore;
  return`<details class="ai xp" ${P?'open':''}><summary><h3 style="display:inline">Save and back up</h3> <span class="mut small">PDF, spreadsheets, backup</span></summary><p class="mut small" style="margin:8px 0 12px">Files go to your phone's Files app or your computer's Downloads.</p>
- <div class="row"><button class="btn dark" data-a="xPdf">Plan as PDF</button><button class="btn dark" data-a="xCsv">History as spreadsheet (CSV)</button><button class="btn dark" data-a="xBw">Body weight (CSV)</button><button class="btn dark" data-a="xSt">Steps (CSV)</button><button class="btn dark" data-a="xBak">Full backup</button>
+ <div class="row"><button class="btn dark" data-a="xPdf">Plan as PDF</button><button class="btn dark" data-a="xCsv">History as spreadsheet (CSV)</button><button class="btn dark" data-a="xBw">Body weight (CSV)</button><button class="btn dark" data-a="xSt">Steps (CSV)</button><button class="btn dark" data-a="xMs">Measurements (CSV)</button><button class="btn dark" data-a="xBak">Full backup</button>
  <label class="btn" for="restoreFile" style="display:inline-flex;align-items:center">Restore from backup</label><input id="restoreFile" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></div>
  ${P?`<div class="note" style="margin:14px 0 0"><p style="margin:0 0 10px">Backup${P.exported?' from '+esc(P.exported):''}: <b>${P.days.length} day${P.days.length===1?'':'s'}</b> and <b>${P.sessions.length} workout${P.sessions.length===1?'':'s'}</b>${P.st.length?`, <b>${P.st.length} step entr${P.st.length===1?'y':'ies'}</b>`:''}${P.bw.length?` and <b>${P.bw.length} body weight entr${P.bw.length===1?'y':'ies'}</b>`:''}. Restoring replaces your current plan and history.</p><div class="row"><button class="btn pri" data-a="xRestore">Replace with this backup</button><button class="btn" data-a="xCancel">Cancel</button></div></div>`:''}
  </details>`;

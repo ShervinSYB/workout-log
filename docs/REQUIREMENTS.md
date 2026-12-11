@@ -346,6 +346,16 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R38.3 | Workouts entered later don't show a misleading duration | Done |
 | R38.4 | No rest timer, beeps or superset prompts when logging an earlier day or editing a past workout; record alerts still show | Done |
 
+## R39: Body tab and measurements (2026-12-11)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R39.1 | New Body tab (Train · Plan · History · Body · Progress) holding body weight, measurements and steps; Progress keeps the weekly report, cardio/sports and lifts | Done |
+| R39.2 | Body measurements: choose what to track (neck, chest, waist, hips, arm, thigh, calf; default waist, chest, arm), enter by date, how-to-measure tip under each | Done |
+| R39.3 | Card per measurement: latest value, mini chart, change over 30 days and since the first entry; headline shows the first tracked measurement | Done |
+| R39.4 | cm with kg, inches with lb; decimal comma or dot; edit/delete entries (delete can be undone) | Done |
+| R39.5 | Measurements in backups, a Measurements CSV, and a "Measured" line in the weekly report | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |
@@ -353,3 +363,4 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | Plate calculator (which plates to load on each side of the bar) | Not wanted by the owner (2026-12-10) |
 | Warm-up sets, effort per set (RPE), progress photos | Not wanted for now (2026-12-11) |
 | Padel stats (wins/losses, hours per month) | Not wanted (2026-12-11) |
+| Duplicate a plan day; more than one plan | Not needed for now (2026-12-11) |
