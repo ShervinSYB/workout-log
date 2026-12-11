@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.24.2 (2026-12-11)
+- No rest timer when logging an earlier day or editing a past workout.
+
 ## 1.24.1 (2026-12-11)
 - "Log an earlier workout" button on the Train tab; duration hidden for workouts entered later.
 

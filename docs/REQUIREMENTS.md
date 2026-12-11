@@ -344,6 +344,7 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R38.1 | "Log an earlier workout" on Train: pick a date (yesterday by default) and a plan day, Padel or an empty workout; it opens dated that day | Done |
 | R38.2 | Already possible: tap a past day in the calendar ("Forgot to log it?"), or change the Date box on the workout sheet | Done |
 | R38.3 | Workouts entered later don't show a misleading duration | Done |
+| R38.4 | No rest timer, beeps or superset prompts when logging an earlier day or editing a past workout; record alerts still show | Done |
 
 ## Ideas not wanted
 
