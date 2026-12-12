@@ -403,3 +403,4 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | Warm-up sets, effort per set (RPE), progress photos | Not wanted for now (2026-12-11) |
 | Padel stats (wins/losses, hours per month) | Not wanted (2026-12-11) |
 | Duplicate a plan day; more than one plan | Not needed for now (2026-12-11) |
+| Gym mode (bigger buttons, weight steppers) | Not needed (2026-12-12) |
