@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.29.0 (2026-12-12)
+- New **Plan (CSV)** and **All data (CSV, zip)** exports.
+- **Import or restore** now reads the zip, its CSV files or a full backup, so all data can be moved into a fresh app.
+- The History CSV has extra columns (Workout ID, Exercise #, Superset, Record, Start, End, Day ID, AI summary).
+
 ## 1.28.3 (2026-12-12)
 - Check-up of the whole app: code checks and a long test with slow account saving. No bugs found; no code changes.
 

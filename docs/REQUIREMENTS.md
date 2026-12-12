@@ -416,6 +416,20 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R45.2 | Saved data can't grow without limit (AI library, breaks, weekly comments, goal log are capped) | Passed |
 | R45.3 | Long test with slow, delayed saving like the real account: AI plan builder, plan edits, superset, body weight, steps, measurements, break, weekly report, backup, workout with superset, swap, note and cardio, finish, edit, delete and undo, then reload | Passed: everything was still there after reloading |
 
+## R46: Export everything as CSV, and import it into a fresh app (2026-12-12)
+
+> "add both, but what I want also is the possibility to import the csv to a fresh app and get all the data"
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R46.1 | Plan (CSV): one row per exercise with day, type, sets, reps or rep range, weight, rest, weight step, superset, cardio minutes/distance/calories | Done |
+| R46.2 | All data (CSV, zip): plan, workouts, body weight, steps, measurements, breaks, custom (AI-found) exercises and settings as separate CSV files in one zip | Done |
+| R46.3 | Workouts CSV gains Workout ID, Exercise #, Superset, Record, Start, End, Day ID and AI summary columns, so workouts can be rebuilt exactly | Done |
+| R46.4 | Import or restore: takes the zip, one or more of its CSV files, or a full backup; shows what was found and asks before replacing | Done |
+| R46.5 | Only the kinds of data in the chosen files are replaced; everything else stays | Done |
+| R46.6 | Works with files edited in Excel or Numbers: semicolons, decimal commas, day/month dates, kg or lb, km or miles, cm or inches | Done |
+| R46.7 | Tested: export from a full app and import into an empty one gives identical data (10 of 10 records) | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

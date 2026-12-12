@@ -897,6 +897,8 @@ const A={
  xPdf(b){exportPdf(b)},
  xCsv(){exportCsv()},
  xBak(){exportBackup()},
+ xAll(){exportAllCsv()},
+ xPlanCsv(){exportPlanCsv()},
  xBw(){exportBwCsv()},
  xMs(){exportMsCsv()},
  msSave(){msSave()},
@@ -939,7 +941,7 @@ const IN={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]&&!b.disabled)A[b.dataset.a](b)});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&IN[t.dataset.in])IN[t.dataset.in](t);if(t.dataset&&t.dataset.ac&&e.isTrusted)acUpdate(t)});
-document.addEventListener('change',e=>{if(e.target.id==='restoreFile'){readBackup(e.target.files&&e.target.files[0]);e.target.value=''}});
+document.addEventListener('change',e=>{if(e.target.id==='restoreFile'){const f=[...(e.target.files||[])];e.target.value='';readImport(f)}});
 document.addEventListener('input',e=>{if(e.target.id==='pastDate')S.pastDate=e.target.value});
 document.addEventListener('input',e=>{const t=e.target;if(S.brkForm&&t.id==='brkFrom')S.brkForm.from=t.value;if(S.brkForm&&t.id==='brkTo')S.brkForm.to=t.value;if(S.brkForm&&t.id==='brkNote')S.brkForm.note=t.value});
 document.addEventListener('input',e=>{const t=e.target;if(/^st(In|Date)[12]$/.test(t.id)){const w=t.id.slice(-1);S.stForm={date:($('#stDate'+w)||{}).value||today(),v:($('#stIn'+w)||{}).value||''}}});
@@ -1516,6 +1518,7 @@ function readBackup(file){
 }
 function doRestore(){
  if(!pendingRestore||!canWrite())return;const P=pendingRestore;pendingRestore=null;
+ if(P.csv)return doImportCsv(P);
  materialize();
  const keepD=new Set(P.days.map(d=>d.id)),keepS=new Set(P.sessions.map(x=>x.id));
  const keepQ=new Set(P.ms.map(x=>x.id));S.ms.filter(x=>!keepQ.has(x.id)).forEach(x=>del('q',x.id));S.ms=P.ms;P.ms.forEach(x=>put('q',x.id,x));
@@ -1527,12 +1530,233 @@ function doRestore(){
  S.days.forEach(d=>put('m',d.id,d));S.sessions.forEach(x=>put('s',x.id,x));put('m','settings',S.settings);
  render();toast(`Restored ${S.days.length} day${S.days.length===1?'':'s'} and ${S.sessions.length} workout${S.sessions.length===1?'':'s'}.`);
 }
+
+/* ---------- CSV export of everything, and import ---------- */
+const csvQ=v=>{const t=String(v??'');return/[",\n\r;]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+const csvText=rows=>'﻿'+rows.map(r=>r.map(csvQ).join(',')).join('\r\n');
+const r2=v=>Math.round(v*100)/100;
+function planRows(){
+ const rows=[['Day','Exercise','Type','Sets','Reps','Reps max','Weight ('+U()+')','Rest (s)','Weight step ('+U()+')','Superset with next','Minutes','Distance ('+dU()+')','Calories','Day ID']];
+ for(const d of [...S.days].sort((a,b)=>(a.order||0)-(b.order||0))){
+  const ex=d.ex.filter(e=>norm(e.name));
+  if(!ex.length){rows.push([d.name,'','','','','','','','','','','','',d.id]);continue}
+  for(const e of ex){
+   if(isC(e))rows.push([d.name,e.name,'Cardio','','','','','','','',+e.min||'',+e.dist?r2(toD(e.dist)):'',+e.cal||'',d.id]);
+   else rows.push([d.name,e.name,'Weights',+e.sets||0,+e.reps||0,+e.repsMax>+e.reps?+e.repsMax:'',+e.w?r1(toU(e.w)):'',+e.rest||0,+e.step>0?r2(toU(e.step)):'',e.ss?'yes':'',' ','','',d.id].map(v=>v===' '?'':v));
+  }
+ }
+ return rows;
+}
+function exportPlanCsv(){
+ if(S.sample||!S.days.length){toast('Your plan is empty.');return}
+ return saveFile('workout-plan-'+stamp()+'.csv',csvText(planRows()));
+}
+function workoutRows(){
+ const rows=[['Date','Day','Exercise','Set','Weight ('+U()+')','Reps','Volume ('+U()+')','Exercise note','Workout notes','Minutes','Distance ('+dU()+')','Calories','Workout ID','Exercise #','Superset','Record','Start','End','Day ID','AI summary']];
+ const iso=t=>+t?new Date(+t).toISOString():'';
+ for(const s of byDate(S.sessions).reverse()){
+  s.ex.forEach((e,xi)=>{
+   const tail=(first)=>[s.id,xi+1,e.ss?'yes':'',null,first?iso(s.start):'',first?iso(s.end):'',first?s.dayId||'':'',first&&s.ai&&s.ai.text?s.ai.text:''];
+   const first=xi===0;
+   if(e.kind==='cardio'&&e.c){const t=tail(first);t[3]='';rows.push([s.date,s.dayName||'',e.name,'','','','',e.note||'',first?s.notes||'':'',+e.c.min||'',+e.c.dist?r2(toD(e.c.dist)):'',+e.c.cal||'',...t]);return}
+   let n=0;for(const z of e.sets.filter(z=>z.done)){n++;const w=r1(toU(+z.w||0)),t=tail(first&&n===1);t[3]=REC_TXT[z.pr]||'';rows.push([s.date,s.dayName||'',e.name,n,w,+z.r||0,r1(w*(+z.r||0)),n===1?e.note||'':'',n===1&&first?s.notes||'':'','','','',...t])}
+  });
+ }
+ return rows;
+}
+function settingsRows(){
+ const st=S.settings;
+ return[['Setting','Value'],['Unit',U()],['Default rest (s)',+st.rest||90],['Default weight step ('+U()+')',+st.step>0?r2(toU(st.step)):''],['Body weight goal ('+U()+')',+st.bwGoal>0?r1(toU(st.bwGoal)):''],['Daily step goal',+st.stepGoal>0?+st.stepGoal:''],['Weekly goal (days)',goalN()],['Measurements tracked',msSel().map(k=>MEAS[k].l).join(' | ')],['AI coach summary',st.aiSum===false?'off':'on']];
+}
+function allCsvFiles(){
+ const F={};
+ if(S.days.length)F['plan.csv']=planRows();
+ if(S.sessions.length)F['workouts.csv']=workoutRows();
+ if(S.bw.length)F['body-weight.csv']=[['Date','Weight ('+U()+')']].concat(bwSorted().map(x=>[x.date,r1(toU(x.kg))]));
+ if(S.st.length)F['steps.csv']=[['Date','Steps']].concat(stSorted().map(x=>[x.date,x.n]));
+ if(S.ms.length){const keys=MEAS_KEYS.filter(k=>S.ms.some(x=>x.v&&x.v[k]));F['measurements.csv']=[['Date',...keys.map(k=>MEAS[k].l+' ('+LU()+')')]].concat(msSorted().map(x=>[x.date,...keys.map(k=>x.v[k]?r1(toL(x.v[k])):'')]))}
+ const br=(S.settings.breaks||[]);if(br.length)F['breaks.csv']=[['Type','From','To','Note']].concat(br.map(b=>[BRK[b.type]?BRK[b.type].l:b.type,b.from,b.to,b.note||'']));
+ const al=(S.settings.aiLib||[]).filter(x=>x&&x.name);if(al.length)F['custom-exercises.csv']=[['Exercise','Label','Main muscles','Helping muscles']].concat(al.map(x=>[x.name,x.label||'',(x.p||[]).join(' | '),(x.s||[]).join(' | ')]));
+ F['settings.csv']=settingsRows();
+ const out={};for(const k in F)out[k]=csvText(F[k]);return out;
+}
+// minimal ZIP (stored, no compression)
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function makeZip(files){
+ const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+ for(const[name,text]of Object.entries(files)){
+  const nb=enc.encode(name),data=enc.encode(text),crc=crc32(data);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+  parts.push(new Uint8Array(h.buffer),nb,data);cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+data.length;
+ }
+ const csz=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,Object.keys(files).length,true);e.setUint16(10,Object.keys(files).length,true);e.setUint32(12,csz,true);e.setUint32(16,off,true);
+ const all=[...parts,...cen,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let o=0;for(const a of all){out.set(a,o);o+=a.length}
+ return out.buffer;
+}
+async function readZip(buf){
+ const u=new Uint8Array(buf),v=new DataView(buf);let e=-1;
+ for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('zip');
+ const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const out={},dec=new TextDecoder();
+ for(let k=0;k<n;k++){
+  if(v.getUint32(p,true)!==0x02014b50)break;
+  const meth=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
+  const name=dec.decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  if(/\/$/.test(name)||/(^|\/)(__MACOSX|\.)/.test(name)||!/\.(csv|json)$/i.test(name))continue;
+  const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true);let data=u.subarray(ds,ds+cs);
+  if(meth===8){if(typeof DecompressionStream==='undefined')throw new Error('unzip');data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+  else if(meth!==0)continue;
+  out[name.split('/').pop()]=dec.decode(data);
+ }
+ return out;
+}
+async function exportAllCsv(){
+ if(S.sample){toast('There is nothing of yours to save yet.');return}
+ const z=makeZip(allCsvFiles());
+ return saveFile('workout-log-all-data-'+stamp()+'.zip',z);
+}
+function parseCsv(text){
+ text=String(text).replace(/^﻿/,'');
+ const first=text.split(/\r?\n/)[0]||'',sep=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':(first.match(/\t/g)||[]).length>(first.match(/,/g)||[]).length?'\t':',';
+ const rows=[];let row=[],cell='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c==='"')q=true;else if(c===sep){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}
+ if(cell!==''||row.length){row.push(cell);rows.push(row)}
+ return rows.filter(r=>r.some(x=>String(x).trim()!==''));
+}
+const pnum=v=>{let t=String(v??'').trim().replace(/\s/g,'');if(!t)return 0;t=t.includes(',')&&t.includes('.')?t.replace(/,/g,''):t.replace(',','.');const n=parseFloat(t);return isFinite(n)?n:0};
+const pint=v=>Math.round(+String(v??'').replace(/[^\d.-]/g,'')||0);
+function pdate(v){const t=String(v||'').trim();let m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');m=t.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/);if(m){const a=+m[1],b=+m[2];const[dd,mm]=a>12?[a,b]:b>12?[b,a]:[a,b];return m[3]+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0')}return''}
+// unit of a header like "Weight (lb)": returns a function that turns the value into kg / km / cm
+const hUnit=h=>{const m=String(h).match(/\((lb|lbs|kg|km|mi|cm|in)\b/i);return m?m[1].toLowerCase():''};
+const toKgU=(v,u)=>u==='lb'||u==='lbs'?v/LB:v,toKmU=(v,u)=>u==='mi'?v*1.609344:v,toCmU=(v,u)=>u==='in'?v*2.54:v;
+function classify(rows){
+ const h=(rows[0]||[]).map(x=>String(x).trim().toLowerCase().replace(/\s*\(.*$/,''));const has=k=>h.includes(k);
+ if(has('setting')&&has('value'))return'settings';
+ if(has('type')&&has('from')&&has('to'))return'breaks';
+ if(has('exercise')&&has('main muscles'))return'custom';
+ if(has('day')&&has('exercise')&&has('type')&&!has('date'))return'plan';
+ if(has('date')&&has('exercise'))return'workouts';
+ if(has('date')&&has('steps'))return'steps';
+ if(has('date')&&has('weight')&&h.length<=3)return'bw';
+ if(has('date')&&h.some(x=>MEAS_KEYS.some(k=>MEAS[k].l.toLowerCase()===x)))return'ms';
+ return'';
+}
+function colIdx(rows){const H=rows[0].map(x=>String(x).trim());const f=name=>H.findIndex(x=>x.toLowerCase().replace(/\s*\(.*$/,'')===name.toLowerCase());return{H,f}}
+function importPlan(rows){
+ const{H,f}=colIdx(rows),c={day:f('Day'),ex:f('Exercise'),ty:f('Type'),se:f('Sets'),re:f('Reps'),rm:f('Reps max'),w:f('Weight'),rest:f('Rest'),st:f('Weight step'),ss:f('Superset with next'),mi:f('Minutes'),di:f('Distance'),ca:f('Calories'),id:f('Day ID')};
+ const wu=c.w>=0?hUnit(H[c.w]):'',su=c.st>=0?hUnit(H[c.st]):'',du=c.di>=0?hUnit(H[c.di]):'';
+ const days=[],by={};
+ for(const r of rows.slice(1)){
+  const name=String(r[c.day]||'').trim();if(!name)continue;const idr=String(c.id>=0?r[c.id]||'':'').trim(),key=/^d_[\w-]+$/.test(idr)?idr:'n:'+name;
+  let d=by[key];if(!d){d=by[key]={id:/^d_[\w-]+$/.test(idr)&&!days.some(x=>x.id===idr)?idr:uid('d_'),name:name.slice(0,60),order:days.length,ex:[]};days.push(d)}
+  const en=String(r[c.ex]||'').trim().slice(0,80);if(!en)continue;
+  const card=/cardio/i.test(String(r[c.ty]||''));
+  if(card){const e={name:en,sets:0,reps:0,w:0,rest:0,kind:'cardio'};const mi=pnum(r[c.mi]),di=pnum(r[c.di]),ca=pnum(r[c.ca]);if(mi>0)e.min=mi;if(di>0)e.dist=r2(toKmU(di,du));if(ca>0)e.cal=Math.round(ca);d.ex.push(e);continue}
+  let reps=pint(r[c.re]),rm=c.rm>=0?pint(r[c.rm]):0;const rr=String(r[c.re]||'').match(/(\d+)\s*[-–,]\s*(\d+)/);if(rr){reps=+rr[1];rm=+rr[2]}
+  const e={name:en,sets:Math.max(0,Math.min(20,pint(r[c.se])))||3,reps:Math.max(0,reps)||10,w:Math.round(toKgU(pnum(r[c.w]),wu)*1000)/1000,rest:Math.max(0,pint(r[c.rest]))||+S.settings.rest||90};
+  if(rm>e.reps)e.repsMax=rm;const st=pnum(r[c.st]);if(st>0)e.step=Math.round(toKgU(st,su)*1000)/1000;
+  if(/^(y|yes|true|1|x|✓)$/i.test(String(r[c.ss]||'').trim()))e.ss=true;
+  if(/weights/i.test(String(r[c.ty]||''))&&cardioName(en))e.kind='weights';
+  d.ex.push(e);
+ }
+ days.forEach(d=>{for(let i=0;i<d.ex.length;i++)if(d.ex[i].ss&&(i===d.ex.length-1||isC(d.ex[i])||isC(d.ex[i+1])))delete d.ex[i].ss;if(!d.ex.length)d.ex.push({name:'',sets:3,reps:10,w:0,rest:+S.settings.rest||90})});
+ return days;
+}
+function importWorkouts(rows){
+ const{H,f}=colIdx(rows),c={date:f('Date'),day:f('Day'),ex:f('Exercise'),set:f('Set'),w:f('Weight'),r:f('Reps'),en:f('Exercise note'),wn:f('Workout notes'),mi:f('Minutes'),di:f('Distance'),ca:f('Calories'),id:f('Workout ID'),xn:f('Exercise #'),ss:f('Superset'),pr:f('Record'),st:f('Start'),end:f('End'),did:f('Day ID'),ai:f('AI summary')};
+ const wu=c.w>=0?hUnit(H[c.w]):'',du=c.di>=0?hUnit(H[c.di]):'',RT=Object.fromEntries(Object.entries(REC_TXT).map(([k,v])=>[v,k]));
+ const get=(r,k)=>c[k]>=0?String(r[c[k]]??'').trim():'';
+ const sess=[],by={};
+ for(const r of rows.slice(1)){
+  const date=pdate(get(r,'date'));const en=get(r,'ex').slice(0,80);if(!date||!en)continue;
+  const idr=get(r,'id'),key=/^s_[\w-]+$/.test(idr)?idr:date+'|'+get(r,'day');
+  let s=by[key];if(!s){s=by[key]={id:/^s_[\w-]+$/.test(idr)?idr:uid('s_'),date,dayId:get(r,'did'),dayName:get(r,'day').slice(0,60),start:0,end:0,notes:'',ex:[],_x:{}};sess.push(s)}
+  const st=Date.parse(get(r,'st')),nd=Date.parse(get(r,'end'));if(st)s.start=st;if(nd)s.end=nd;if(!s.dayId&&get(r,'did'))s.dayId=get(r,'did');
+  if(!s.notes&&get(r,'wn'))s.notes=get(r,'wn').slice(0,1000);if(!s.ai&&get(r,'ai'))s.ai={text:get(r,'ai').slice(0,800),at:nd||0};
+  const xk=get(r,'xn')||'n:'+en;let e=s._x[xk];
+  if(!e||e.name!==en){e={name:en,rest:0,sets:[]};s._x[xk]=e;s.ex.push(e)}
+  if(get(r,'en')&&!e.note)e.note=get(r,'en').slice(0,500);
+  if(/^(y|yes|true|1)$/i.test(get(r,'ss')))e.ss=true;
+  const mi=pnum(get(r,'mi')),di=pnum(get(r,'di')),ca=pnum(get(r,'ca'));
+  if(!get(r,'set')&&(mi||di||ca||(!get(r,'w')&&!get(r,'r')))){e.kind='cardio';e.c={min:mi,dist:r2(toKmU(di,du)),cal:Math.round(ca)};continue}
+  const z={w:Math.round(toKgU(pnum(get(r,'w')),wu)*1000)/1000,r:Math.max(0,pint(get(r,'r'))),done:true};const pk=RT[get(r,'pr').toLowerCase()]||(REC_TXT[get(r,'pr')]?get(r,'pr'):'');if(pk)z.pr=pk;
+  e.sets.push(z);
+ }
+ sess.forEach(s=>{delete s._x;if(!s.start&&!s.end){s.start=0;s.end=0}});
+ return sess.filter(s=>s.ex.length);
+}
+function importSimple(kind,rows){
+ const{H,f}=colIdx(rows),di=f('Date');
+ if(kind==='bw'){const wi=H.findIndex(x=>/^weight/i.test(x)),u=hUnit(H[wi]);return rows.slice(1).map(r=>({date:pdate(r[di]),kg:Math.round(toKgU(pnum(r[wi]),u)*100)/100})).filter(x=>x.date&&x.kg>20&&x.kg<400).map(x=>({id:'b_'+x.date,...x}))}
+ if(kind==='steps'){const si=f('Steps');return rows.slice(1).map(r=>({date:pdate(r[di]),n:Math.min(150000,pint(r[si]))})).filter(x=>x.date&&x.n>0).map(x=>({id:'t_'+x.date,...x}))}
+ if(kind==='ms'){const cols=H.map((h,i)=>{const lab=h.replace(/\s*\(.*$/,'').toLowerCase(),k=MEAS_KEYS.find(k=>MEAS[k].l.toLowerCase()===lab);return k?{i,k,u:hUnit(h)}:null}).filter(Boolean);
+  return rows.slice(1).map(r=>{const v={};for(const c of cols){const n=pnum(r[c.i]);if(n>0)v[c.k]=r1(toCmU(n,c.u))}return{date:pdate(r[di]),v}}).filter(x=>x.date&&Object.keys(x.v).length).map(x=>({id:'q_'+x.date,...x}))}
+ if(kind==='breaks'){const ti=f('Type'),fi=f('From'),to=f('To'),ni=f('Note');return rows.slice(1).map(r=>{const t=String(r[ti]||'').trim().toLowerCase(),type=Object.keys(BRK).find(k=>k===t||BRK[k].l.toLowerCase()===t);const a=pdate(r[fi]),b=pdate(r[to])||a;return type&&a?{id:uid('k_'),type,from:a<b?a:b,to:a<b?b:a,note:String(ni>=0?r[ni]||'':'').slice(0,120)}:null}).filter(Boolean)}
+ if(kind==='custom'){const ei=f('Exercise'),li=f('Label'),pi=f('Main muscles'),si=f('Helping muscles');const sp=v=>String(v||'').split(/\s*[|;]\s*/).filter(Boolean).slice(0,6);return rows.slice(1).map(r=>({name:String(r[ei]||'').trim().slice(0,80),label:String(li>=0?r[li]||'':'').slice(0,40),p:sp(r[pi]),s:sp(si>=0?r[si]:'')})).filter(x=>x.name)}
+ if(kind==='settings'){const o={};for(const r of rows.slice(1)){const k=String(r[0]||'').trim(),v=String(r[1]??'').trim(),u=hUnit(k),kl=k.toLowerCase();
+  if(kl==='unit')o.unit=/lb/i.test(v)?'lb':'kg';else if(kl.startsWith('default rest'))o.rest=pint(v)||undefined;else if(kl.startsWith('default weight step')){const n=pnum(v);if(n>0)o.step=Math.round(toKgU(n,u)*1000)/1000}
+  else if(kl.startsWith('body weight goal')){const n=pnum(v);if(n>0)o.bwGoal=Math.round(toKgU(n,u)*100)/100}else if(kl.startsWith('daily step goal')){const n=pint(v);if(n>0)o.stepGoal=n}
+  else if(kl.startsWith('weekly goal')){const n=pint(v);if(n>=1&&n<=7)o.weekGoal=n}else if(kl.startsWith('measurements tracked')){const a=v.split(/\s*[|;,]\s*/).map(x=>MEAS_KEYS.find(k=>MEAS[k].l.toLowerCase()===x.toLowerCase())).filter(Boolean);if(a.length)o.measSel=a}
+  else if(kl.startsWith('ai coach'))o.aiSum=!/off|no|false/i.test(v)}
+  return o}
+ return[];
+}
+async function readImport(fileList){
+ const files=[...(fileList||[])];if(!files.length)return;
+ if(files.length===1&&/\.json$/i.test(files[0].name))return readBackup(files[0]);
+ try{
+  const texts={};
+  for(const fl of files){
+   const buf=await fl.arrayBuffer(),u=new Uint8Array(buf);
+   if(u[0]===0x50&&u[1]===0x4B){Object.assign(texts,await readZip(buf))}
+   else texts[fl.name]=new TextDecoder().decode(u);
+  }
+  const jsonName=Object.keys(texts).find(k=>/\.json$/i.test(k));
+  const P={days:null,sessions:null,bw:null,st:null,ms:null,breaks:null,custom:null,set:null,csv:true,exported:'',files:[]};
+  for(const[name,text]of Object.entries(texts)){
+   if(/\.json$/i.test(name))continue;
+   const rows=parseCsv(text);if(rows.length<1)continue;const k=classify(rows);if(!k)continue;P.files.push(name);
+   if(k==='plan')P.days=importPlan(rows);else if(k==='workouts')P.sessions=importWorkouts(rows);else if(k==='bw')P.bw=importSimple('bw',rows);else if(k==='steps')P.st=importSimple('steps',rows);else if(k==='ms')P.ms=importSimple('ms',rows);else if(k==='breaks')P.breaks=importSimple('breaks',rows);else if(k==='custom')P.custom=importSimple('custom',rows);else if(k==='settings')P.set=importSimple('settings',rows);
+  }
+  if(!P.files.length){if(jsonName){const b=new File([texts[jsonName]],jsonName);return readBackup(b)}throw new Error('none')}
+  const m=(Object.keys(texts).join(' ').match(/(\d{4}-\d\d-\d\d)/)||[])[1];P.exported=m||'';
+  pendingRestore=P;
+ }catch(e){pendingRestore=null;toast(e&&e.message==='unzip'?'This phone can\'t open that zip file. Unzip it in Files and choose the CSV files instead.':'Those files are not Workout log data.')}
+ render();
+}
+function doImportCsv(P){
+ materialize();
+ const swap=(c,list,cur,keyOf)=>{const keep=new Set(list.map(x=>x.id));cur.filter(x=>!keep.has(x.id)).forEach(x=>del(c,x.id));list.forEach(x=>put(c,x.id,x));return list};
+ if(P.days){S.days.filter(d=>!P.days.some(x=>x.id===d.id)).forEach(d=>del('m',d.id));S.days=P.days;S.days.forEach(d=>put('m',d.id,d))}
+ if(P.sessions)S.sessions=swap('s',P.sessions,S.sessions);
+ if(P.bw)S.bw=swap('b',P.bw,S.bw);
+ if(P.st)S.st=swap('t',P.st,S.st);
+ if(P.ms)S.ms=swap('q',P.ms,S.ms);
+ const st={...S.settings,started:true};
+ if(P.set){for(const k in P.set)if(P.set[k]!==undefined)st[k]=P.set[k];if(P.set.unit){lsSet(LSU,P.set.unit)}}
+ if(P.breaks)st.breaks=P.breaks.slice(-200);
+ if(P.custom){const L=(st.aiLib||[]).filter(x=>x&&!P.custom.some(y=>norm(y.name)===norm(x.name)));st.aiLib=L.concat(P.custom).slice(-200)}
+ S.settings=st;put('m','settings',S.settings);
+ const parts=[P.days&&`${S.days.length} day${S.days.length===1?'':'s'}`,P.sessions&&`${P.sessions.length} workout${P.sessions.length===1?'':'s'}`,P.bw&&'body weight',P.st&&'steps',P.ms&&'measurements',P.breaks&&'breaks'].filter(Boolean);
+ render();toast('Imported '+(parts.join(', ')||'settings')+'.');
+}
+function importSummary(P){
+ const n=(a,one,many)=>a&&a.length?`<b>${a.length} ${a.length===1?one:many}</b>`:'';
+ const bits=[n(P.days,'plan day','plan days'),n(P.sessions,'workout','workouts'),n(P.bw,'body weight entry','body weight entries'),n(P.st,'step entry','step entries'),n(P.ms,'measurement entry','measurement entries'),n(P.breaks,'break','breaks'),n(P.custom,'custom exercise','custom exercises'),P.set?'<b>settings</b>':''].filter(Boolean);
+ const rep=[P.days&&'plan',P.sessions&&'workout history',P.bw&&'body weight',P.st&&'steps',P.ms&&'measurements',P.breaks&&'breaks'].filter(Boolean);
+ return`Found ${bits.join(', ')||'nothing to import'}${P.exported?' (saved '+esc(P.exported)+')':''}. Importing replaces your current ${rep.length?rep.join(', '):'settings'}; anything not in these files stays as it is.`;
+}
 function exportPanel(){
  const P=pendingRestore;
  return`<details class="ai xp" ${P?'open':''}><summary><h3 style="display:inline">Save and back up</h3> <span class="mut small">PDF, spreadsheets, backup</span></summary><p class="mut small" style="margin:8px 0 12px">Files go to your phone's Files app or your computer's Downloads.</p>
- <div class="row"><button class="btn dark" data-a="xPdf">Plan as PDF</button><button class="btn dark" data-a="xCsv">History as spreadsheet (CSV)</button><button class="btn dark" data-a="xBw">Body weight (CSV)</button><button class="btn dark" data-a="xSt">Steps (CSV)</button><button class="btn dark" data-a="xMs">Measurements (CSV)</button><button class="btn dark" data-a="xBak">Full backup</button>
- <label class="btn" for="restoreFile" style="display:inline-flex;align-items:center">Restore from backup</label><input id="restoreFile" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></div>
- ${P?`<div class="note" style="margin:14px 0 0"><p style="margin:0 0 10px">Backup${P.exported?' from '+esc(P.exported):''}: <b>${P.days.length} day${P.days.length===1?'':'s'}</b> and <b>${P.sessions.length} workout${P.sessions.length===1?'':'s'}</b>${P.st.length?`, <b>${P.st.length} step entr${P.st.length===1?'y':'ies'}</b>`:''}${P.bw.length?` and <b>${P.bw.length} body weight entr${P.bw.length===1?'y':'ies'}</b>`:''}. Restoring replaces your current plan and history.</p><div class="row"><button class="btn pri" data-a="xRestore">Replace with this backup</button><button class="btn" data-a="xCancel">Cancel</button></div></div>`:''}
+ <div class="row"><button class="btn dark" data-a="xAll">All data (CSV, zip)</button><button class="btn dark" data-a="xPdf">Plan as PDF</button><button class="btn dark" data-a="xPlanCsv">Plan (CSV)</button><button class="btn dark" data-a="xCsv">History as spreadsheet (CSV)</button><button class="btn dark" data-a="xBw">Body weight (CSV)</button><button class="btn dark" data-a="xSt">Steps (CSV)</button><button class="btn dark" data-a="xMs">Measurements (CSV)</button><button class="btn dark" data-a="xBak">Full backup</button>
+ <label class="btn" for="restoreFile" style="display:inline-flex;align-items:center">Import or restore</label><input id="restoreFile" type="file" multiple accept=".zip,.csv,.json,application/zip,text/csv,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></div><p class="mut small" style="margin:10px 0 0"><b>Import or restore</b> takes the "All data" zip, any of its CSV files (you can choose several), or a full backup.</p>
+ ${P&&P.csv?`<div class="note" style="margin:14px 0 0"><p style="margin:0 0 10px">${importSummary(P)}</p><div class="row"><button class="btn pri" data-a="xRestore">Import</button><button class="btn" data-a="xCancel">Cancel</button></div></div>`:''}${P&&!P.csv?`<div class="note" style="margin:14px 0 0"><p style="margin:0 0 10px">Backup${P.exported?' from '+esc(P.exported):''}: <b>${P.days.length} day${P.days.length===1?'':'s'}</b> and <b>${P.sessions.length} workout${P.sessions.length===1?'':'s'}</b>${P.st.length?`, <b>${P.st.length} step entr${P.st.length===1?'y':'ies'}</b>`:''}${P.bw.length?` and <b>${P.bw.length} body weight entr${P.bw.length===1?'y':'ies'}</b>`:''}. Restoring replaces your current plan and history.</p><div class="row"><button class="btn pri" data-a="xRestore">Replace with this backup</button><button class="btn" data-a="xCancel">Cancel</button></div></div>`:''}
  </details>`;
 }
 

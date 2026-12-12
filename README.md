@@ -42,3 +42,6 @@ The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaS
 1. Save `icon-1024.png` to Photos or Files.
 2. In the **Shortcuts** app, tap **+**, add the action **Open URLs**, and paste the app's link.
 3. Tap the shortcut's name at the top, choose **Add to Home Screen**, tap the small icon, pick the saved picture, and name it "Workout log".
+
+## Moving your data
+History → Save and back up → **All data (CSV, zip)** saves everything as spreadsheets. In a fresh copy of the app, **Import or restore** reads that zip (or any of its CSV files) and brings all the data back.
