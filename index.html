@@ -914,6 +914,7 @@ const A={
  bwDel(b){if(!armed(b)||!canWrite())return;const i=S.bw.findIndex(y=>y.id===b.dataset.id);if(i<0)return;const x=S.bw.splice(i,1)[0];del('b',x.id);render();toast(`Deleted ${fw(x.kg)} ${U()} on ${fd(x.date)}.`,()=>{S.bw.push(x);put('b',x.id,x);render()})},
  xRestore(b){if(armed(b))doRestore()},
  xCancel(){pendingRestore=null;render()},
+ xMerge(){if(pendingRestore&&pendingRestore.csv)doMergeCsv(pendingRestore)},
  aiRun(){aiRun()}
 };
 const IN={
@@ -1745,18 +1746,41 @@ function doImportCsv(P){
  const parts=[P.days&&`${S.days.length} day${S.days.length===1?'':'s'}`,P.sessions&&`${P.sessions.length} workout${P.sessions.length===1?'':'s'}`,P.bw&&'body weight',P.st&&'steps',P.ms&&'measurements',P.breaks&&'breaks'].filter(Boolean);
  render();toast('Imported '+(parts.join(', ')||'settings')+'.');
 }
+
+function doMergeCsv(P){
+ if(!canWrite())return;materialize();
+ const low=t=>String(t||'').trim().toLowerCase(),out=[];
+ if(P.days){let add=0,upd=0,ord=Math.max(-1,...S.days.map(d=>+d.order||0));
+  for(const d of P.days){const ex=S.days.find(x=>x.id===d.id)||S.days.find(x=>low(x.name)===low(d.name));
+   if(ex){ex.ex=ex.ex.filter(e=>norm(e.name));for(const e of d.ex.filter(e=>norm(e.name))){const i=ex.ex.findIndex(y=>norm(y.name)===norm(e.name));if(i>=0)ex.ex[i]=e;else ex.ex.push(e)}if(!ex.ex.length)ex.ex=d.ex;for(let i=0;i<ex.ex.length;i++)if(ex.ex[i].ss&&(i===ex.ex.length-1||isC(ex.ex[i])||isC(ex.ex[i+1])))delete ex.ex[i].ss;put('m',ex.id,ex);upd++}else{const nd={...d,id:S.days.some(x=>x.id===d.id)?uid('d_'):d.id,order:++ord};S.days.push(nd);put('m',nd.id,nd);add++}}
+  S.days.sort((a,b)=>(a.order||0)-(b.order||0));out.push(`${add} new day${add===1?'':'s'}`+(upd?`, ${upd} day${upd===1?'':'s'} updated`:''))}
+ if(P.sessions){let add=0,skip=0;
+  for(const x of P.sessions){const dup=S.sessions.some(s=>s.id===x.id)||S.sessions.some(s=>s.date===x.date&&low(s.dayName)===low(x.dayName));
+   if(dup){skip++;continue}S.sessions.push(x);put('s',x.id,x);add++}
+  out.push(`${add} workout${add===1?'':'s'} added`+(skip?` (${skip} already there)`:''))}
+ const byDay=(c,list,cur,label,mergeV)=>{let add=0,upd=0;for(const x of list){const i=cur.findIndex(y=>y.date===x.date);if(i>=0){const n=mergeV?{...cur[i],v:{...cur[i].v,...x.v}}:{...cur[i],...x,id:cur[i].id};cur[i]=n;put(c,n.id,n);upd++}else{cur.push(x);put(c,x.id,x);add++}}out.push(`${label}: ${add} added`+(upd?`, ${upd} updated`:''))};
+ if(P.bw)byDay('b',P.bw,S.bw,'body weight');
+ if(P.st)byDay('t',P.st,S.st,'steps');
+ if(P.ms)byDay('q',P.ms,S.ms,'measurements',true);
+ const st={...S.settings,started:true};
+ if(P.set){for(const k in P.set)if(P.set[k]!==undefined)st[k]=P.set[k];if(P.set.unit)lsSet(LSU,P.set.unit)}
+ if(P.breaks){const cur=st.breaks||[];let add=0;for(const b of P.breaks)if(!cur.some(x=>x.type===b.type&&x.from===b.from&&x.to===b.to)){cur.push(b);add++}st.breaks=cur.slice(-200);out.push(`${add} break${add===1?'':'s'} added`)}
+ if(P.custom){const L=(st.aiLib||[]).filter(x=>x&&!P.custom.some(y=>norm(y.name)===norm(x.name)));st.aiLib=L.concat(P.custom).slice(-200)}
+ S.settings=st;put('m','settings',S.settings);
+ pendingRestore=null;render();toast('Added to your data: '+(out.join(' · ')||'settings')+'.');
+}
 function importSummary(P){
  const n=(a,one,many)=>a&&a.length?`<b>${a.length} ${a.length===1?one:many}</b>`:'';
  const bits=[n(P.days,'plan day','plan days'),n(P.sessions,'workout','workouts'),n(P.bw,'body weight entry','body weight entries'),n(P.st,'step entry','step entries'),n(P.ms,'measurement entry','measurement entries'),n(P.breaks,'break','breaks'),n(P.custom,'custom exercise','custom exercises'),P.set?'<b>settings</b>':''].filter(Boolean);
  const rep=[P.days&&'plan',P.sessions&&'workout history',P.bw&&'body weight',P.st&&'steps',P.ms&&'measurements',P.breaks&&'breaks'].filter(Boolean);
- return`Found ${bits.join(', ')||'nothing to import'}${P.exported?' (saved '+esc(P.exported)+')':''}. Importing replaces your current ${rep.length?rep.join(', '):'settings'}; anything not in these files stays as it is.`;
+ return`Found ${bits.join(', ')||'nothing to import'}${P.exported?' (saved '+esc(P.exported)+')':''}.</p><p class="small" style="margin:0 0 10px"><b>Add to my data</b> keeps everything you have and adds what's new: workouts already in the app aren't added twice, a date that already has a number gets the file's number, and plan exercises with the same name are updated. <b>Replace</b> swaps your current ${rep.length?rep.join(', '):'settings'} for the file's; anything not in these files stays as it is.`;
 }
 function exportPanel(){
  const P=pendingRestore;
  return`<details class="ai xp" ${P?'open':''}><summary><h3 style="display:inline">Save and back up</h3> <span class="mut small">PDF, spreadsheets, backup</span></summary><p class="mut small" style="margin:8px 0 12px">Files go to your phone's Files app or your computer's Downloads.</p>
  <div class="row"><button class="btn dark" data-a="xAll">All data (CSV, zip)</button><button class="btn dark" data-a="xPdf">Plan as PDF</button><button class="btn dark" data-a="xPlanCsv">Plan (CSV)</button><button class="btn dark" data-a="xCsv">History as spreadsheet (CSV)</button><button class="btn dark" data-a="xBw">Body weight (CSV)</button><button class="btn dark" data-a="xSt">Steps (CSV)</button><button class="btn dark" data-a="xMs">Measurements (CSV)</button><button class="btn dark" data-a="xBak">Full backup</button>
  <label class="btn" for="restoreFile" style="display:inline-flex;align-items:center">Import or restore</label><input id="restoreFile" type="file" multiple accept=".zip,.csv,.json,application/zip,text/csv,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></div><p class="mut small" style="margin:10px 0 0"><b>Import or restore</b> takes the "All data" zip, any of its CSV files (you can choose several), or a full backup.</p>
- ${P&&P.csv?`<div class="note" style="margin:14px 0 0"><p style="margin:0 0 10px">${importSummary(P)}</p><div class="row"><button class="btn pri" data-a="xRestore">Import</button><button class="btn" data-a="xCancel">Cancel</button></div></div>`:''}${P&&!P.csv?`<div class="note" style="margin:14px 0 0"><p style="margin:0 0 10px">Backup${P.exported?' from '+esc(P.exported):''}: <b>${P.days.length} day${P.days.length===1?'':'s'}</b> and <b>${P.sessions.length} workout${P.sessions.length===1?'':'s'}</b>${P.st.length?`, <b>${P.st.length} step entr${P.st.length===1?'y':'ies'}</b>`:''}${P.bw.length?` and <b>${P.bw.length} body weight entr${P.bw.length===1?'y':'ies'}</b>`:''}. Restoring replaces your current plan and history.</p><div class="row"><button class="btn pri" data-a="xRestore">Replace with this backup</button><button class="btn" data-a="xCancel">Cancel</button></div></div>`:''}
+ ${P&&P.csv?`<div class="note" style="margin:14px 0 0"><p style="margin:0 0 10px">${importSummary(P)}</p><div class="row"><button class="btn pri" data-a="xMerge">Add to my data</button><button class="btn dark" data-a="xRestore">Replace</button><button class="btn" data-a="xCancel">Cancel</button></div></div>`:''}${P&&!P.csv?`<div class="note" style="margin:14px 0 0"><p style="margin:0 0 10px">Backup${P.exported?' from '+esc(P.exported):''}: <b>${P.days.length} day${P.days.length===1?'':'s'}</b> and <b>${P.sessions.length} workout${P.sessions.length===1?'':'s'}</b>${P.st.length?`, <b>${P.st.length} step entr${P.st.length===1?'y':'ies'}</b>`:''}${P.bw.length?` and <b>${P.bw.length} body weight entr${P.bw.length===1?'y':'ies'}</b>`:''}. Restoring replaces your current plan and history.</p><div class="row"><button class="btn pri" data-a="xRestore">Replace with this backup</button><button class="btn" data-a="xCancel">Cancel</button></div></div>`:''}
  </details>`;
 }
 

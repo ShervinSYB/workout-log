@@ -430,6 +430,19 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R46.6 | Works with files edited in Excel or Numbers: semicolons, decimal commas, day/month dates, kg or lb, km or miles, cm or inches | Done |
 | R46.7 | Tested: export from a full app and import into an empty one gives identical data (10 of 10 records) | Done |
 
+## R47: Add CSV data to what's already in the app (2026-12-12)
+
+> "if i add new data with the csv format the app accepts for logs and such will the app accept it and add the csv data to the log it already has?"
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R47.1 | After choosing files, the import offers **Add to my data** as well as **Replace** | Done |
+| R47.2 | Workouts: new ones are added; one with the same Workout ID, or the same date and day name, is not added twice | Done |
+| R47.3 | Body weight, steps, measurements: new dates are added; an existing date gets the file's number (measurements merge per body part) | Done |
+| R47.4 | Plan: new days are added; for a day with the same name, exercises with the same name are updated and new ones added, others kept | Done |
+| R47.5 | Breaks added without duplicates; settings in the file are applied | Done |
+| R47.6 | Tested: adding a file with only new rows kept all old data; adding the same file again added nothing | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

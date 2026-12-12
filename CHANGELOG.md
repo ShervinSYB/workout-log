@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.30.0 (2026-12-12)
+- Import has a new **Add to my data** option that adds a CSV's rows to your existing data instead of replacing it, without duplicates.
+
 ## 1.29.0 (2026-12-12)
 - New **Plan (CSV)** and **All data (CSV, zip)** exports.
 - **Import or restore** now reads the zip, its CSV files or a full backup, so all data can be moved into a fresh app.
