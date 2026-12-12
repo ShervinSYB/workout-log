@@ -372,6 +372,14 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R40.4 | Sets already done stay under the old exercise; the new one gets the remaining sets | Done |
 | R40.5 | This workout only, unless "Also change it in my plan" is ticked | Done |
 
+## R41: Month summary line (2026-12-12)
+
+A full monthly summary was judged unnecessary (the month calendar, weekly report and Body tab already cover it). Instead:
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R41.1 | One extra line under the month calendar: padel/sport time, cardio minutes, records, body weight change, change in the first tracked measurement, average steps, and break days by type; only parts with data are shown | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

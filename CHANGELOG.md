@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.27.1 (2026-12-12)
+- One-line month summary under the month calendar (padel, records, body weight, measurement, steps, breaks).
+
 ## 1.27.0 (2026-12-12)
 - Swap an exercise during a workout for one that trains the same muscles; optionally update the plan too.
 

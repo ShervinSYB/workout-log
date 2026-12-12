@@ -564,6 +564,23 @@ const mName=(k,o={month:'short'})=>{const[y,m]=k.split('-').map(Number);return n
 let KIND={};
 function dayKinds(){KIND={};for(const x of S.sessions){const o=KIND[x.date]||(KIND[x.date]={l:0,s:0});for(const e of x.ex){if(e.kind==='cardio'&&isSport(e.name))o.s=1;else o.l=1}}}
 const kindCls=k=>{const o=KIND[k];if(!o){const b=breakOn(k);return b?'brk b-'+b.type:''}return o.s&&o.l?'mix':o.s?'spt':''};
+
+function monthLine(M){
+ const ses=S.sessions.filter(x=>x.date.slice(0,7)===M),parts=[];
+ let sp=0,cd=0,rec=0;for(const x of ses)for(const e of x.ex){if(e.kind==='cardio'){const m=+(e.c&&e.c.min)||0;if(isSport(e.name))sp+=m;else cd+=m}else rec+=e.sets.filter(z=>z.done&&z.pr).length}
+ if(sp)parts.push(`Padel/sport ${sp>=60?String(r1(sp/60)).replace('.',DEC)+' h':Math.round(sp)+' min'}`);
+ if(cd)parts.push(`cardio ${Math.round(cd)} min`);
+ const rc2=Object.values(records()).reduce((a,r)=>a+r.hist.filter(h=>h.pr&&h.date.slice(0,7)===M).length,0);rec=Math.max(rec,rc2);
+ if(rec)parts.push(`${rec} record${rec===1?'':'s'}`);
+ const bwIn=S.bw.filter(x=>x.date.slice(0,7)===M).sort((a,b)=>a.date.localeCompare(b.date)),bwPrev=S.bw.filter(x=>x.date.slice(0,7)<M).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ if(bwIn.length){const ref=bwPrev?bwPrev.kg:bwIn[0].kg,d=bwIn[bwIn.length-1].kg-ref;if(bwPrev||bwIn.length>1)parts.push(`body weight ${sgn(d,1)}`)}
+ const k=msSel().find(q=>S.ms.some(x=>x.date.slice(0,7)===M&&x.v[q]));
+ if(k){const L=msSeries(k),inM=L.filter(x=>x.date.slice(0,7)===M),prev=L.filter(x=>x.date.slice(0,7)<M).pop(),ref=prev?prev.v:inM[0].v,d=inM[inM.length-1].v-ref;if(prev||inM.length>1)parts.push(`${MEAS[k].l.toLowerCase()} ${(d>0?'+':d<0?'−':'±')+String(r1(Math.abs(toL(d)))).replace('.',DEC)} ${LU()}`)}
+ const st=S.st.filter(x=>x.date.slice(0,7)===M);if(st.length)parts.push(`${nfmt(st.reduce((a,x)=>a+x.n,0)/st.length)} steps a day`);
+ const bc={};for(let d=1;d<=31;d++){const kk=M+'-'+pad(d);const b=breakOn(kk);if(b&&kk.slice(0,7)===M)bc[b.type]=(bc[b.type]||0)+1}
+ for(const t of Object.keys(bc))parts.push(`${bc[t]} ${BRK[t].l.toLowerCase()} day${bc[t]===1?'':'s'}`);
+ return parts.length?`<p class="small" style="margin:4px 0 0">${parts.join(' · ')}</p>`:'';
+}
 function calBlock(cells,mon,done,prDays){
  const t=new Date(),cur=ym(t);
  const M=S.calMonth===undefined?cur:/^\d{4}-\d\d$/.test(S.calMonth||'')?S.calMonth:null;
@@ -583,7 +600,7 @@ function calBlock(cells,mon,done,prDays){
  for(let d=1;d<=n;d++){const k=M+'-'+pad(d);c+=`<button type="button" class="c ${done.has(k)?'on':''} ${kindCls(k)} ${prDays.has(k)?'rec':''} ${k>today()?'fut':''} ${k===today()?'td':''} ${S.calSel===k?'sel':''}" data-a="calDay" data-k="${k}"  aria-label="${fd(k)}${done.has(k)?', trained':''}" aria-pressed="${S.calSel===k}">${d}</button>`}
  return`${chips}<div class="mv2"><div class="row"><button class="btn ghost" data-a="calMonth" data-m="${prev||''}" ${prev?'':'disabled'} aria-label="Previous month">‹</button><h3 style="flex:1;text-align:center">${esc(mName(M,{month:'long',year:'numeric'}))}</h3><button class="btn ghost" data-a="calMonth" data-m="${next||''}" ${next?'':'disabled'} aria-label="Next month">›</button></div>
  <div class="mcal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span class="dh">${x}</span>`).join('')}${c}</div>
- <p class="mut small" style="margin:10px 0 0">${ses.length} workout${ses.length===1?'':'s'} · ${big(toU(ses.reduce((a,x)=>a+vol(x),0)))} ${U()} lifted.</p><p class="mut small" style="margin:4px 0 0"><i class="sw" style="background:var(--red);margin-left:0"></i>trained <i class="sw" style="background:var(--yel)"></i>record <i class="sw" style="background:var(--sport)"></i>padel or sport <i class="sw" style="background:var(--sick)"></i>sick <i class="sw" style="background:var(--travel)"></i>travel <i class="sw" style="background:var(--restc)"></i>rest · tap a day to see it</p></div>`;
+ <p class="mut small" style="margin:10px 0 0">${ses.length} workout${ses.length===1?'':'s'} · ${big(toU(ses.reduce((a,x)=>a+vol(x),0)))} ${U()} lifted.</p>${monthLine(M)}<p class="mut small" style="margin:4px 0 0"><i class="sw" style="background:var(--red);margin-left:0"></i>trained <i class="sw" style="background:var(--yel)"></i>record <i class="sw" style="background:var(--sport)"></i>padel or sport <i class="sw" style="background:var(--sick)"></i>sick <i class="sw" style="background:var(--travel)"></i>travel <i class="sw" style="background:var(--restc)"></i>rest · tap a day to see it</p></div>`;
 }
 function calDetail(){
  const k=S.calSel;if(!k)return'';
