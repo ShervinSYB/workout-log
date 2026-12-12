@@ -241,6 +241,7 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R27.2 | Switch between the plan ("Plan") and what was actually logged ("Last 7 days") | Done |
 | R27.3 | Tap a muscle to see its sets and which exercises train it | Done |
 | R27.4 | The map coloured each shoulder head separately while the bar showed the Shoulders group, so they disagreed | Fixed: map regions take the colour of their muscle group (as in the bars); tapping shows the muscle's own sets and the group total |
+| R27.6 | Figure looked bulky compared with anatomy charts | Redrawn in anatomy-chart style: athletic proportions, muscles fitted together with thin lines, fibre texture, skin-coloured joints, hands and feet; four-part thigh, two-part calves, diamond trapezius, wide lats |
 | R27.5 | A more realistic figure | Done: human proportions, rounded shoulder caps, curved chest, six-pack, obliques, two-part quads and hamstrings, V-shaped back, two-headed calves, soft shading |
 
 ## R28: AI coach summary after a workout (2026-12-10)

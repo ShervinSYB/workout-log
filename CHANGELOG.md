@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.28.2 (2026-12-12)
+- Body map redrawn in anatomy-chart style with fitted muscles, fibre texture and skin-coloured joints.
+
 ## 1.28.1 (2026-12-12)
 - Body map: coloured by muscle group like the bars (shoulders now match), and a more realistic, shaded figure.
 
