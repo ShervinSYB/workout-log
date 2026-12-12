@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.27.0 (2026-12-12)
+- Swap an exercise during a workout for one that trains the same muscles; optionally update the plan too.
+
 ## 1.26.0 (2026-12-11)
 - Removed the rest beep completely so music is never interrupted. The rest countdown stays in the workout bar, which flashes yellow when rest is over.
 

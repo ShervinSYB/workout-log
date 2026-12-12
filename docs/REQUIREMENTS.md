@@ -362,6 +362,16 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R39.4 | cm with kg, inches with lb; decimal comma or dot; edit/delete entries (delete can be undone) | Done |
 | R39.5 | Measurements in backups, a Measurements CSV, and a "Measured" line in the weekly report | Done |
 
+## R40: Swap an exercise during a workout (2026-12-12)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R40.1 | "Swap" on each exercise in a workout lists up to 8 exercises for the same main muscles (library and AI-found), with what you did last time; exercises already in the workout are left out | Done |
+| R40.2 | Or type any exercise (with the usual suggestions and "Search with AI") and tap Use | Done |
+| R40.3 | Sets and reps carry over; weight comes from the last time the new exercise was done | Done |
+| R40.4 | Sets already done stay under the old exercise; the new one gets the remaining sets | Done |
+| R40.5 | This workout only, unless "Also change it in my plan" is ticked | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |
