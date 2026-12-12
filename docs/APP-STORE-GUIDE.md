@@ -23,6 +23,42 @@ Each step is marked with who does it:
 
 ---
 
+## Where each part runs
+
+The cloud Mac that builds the app **isn't Apple's**: it's Codemagic or GitHub. Apple's own online services handle the account, signing, testing and store steps.
+
+### 1. Apple's own websites (you, in a browser on Windows) 🍎
+- **Apple Developer account** (developer.apple.com): sign up and pay the $99/year.
+- **Certificates, Identifiers & Profiles** (also on developer.apple.com): register the app's ID, for example `com.yourname.workoutlog`, and turn on **HealthKit** for steps. The cloud build service can create the signing certificates for you.
+- **App Store Connect** (appstoreconnect.apple.com):
+  - create the app entry, with name, icon, description, screenshots and privacy answers
+  - create an **API key**, so the cloud build can upload new versions for you
+  - run **TestFlight** to send test versions to your iPhone
+  - **submit for review** and release to the App Store
+- **iCloud (CloudKit), optional:** Apple's cloud for storing data. It can sync your workouts between your iPhone and iPad without running your own server. It's free within Apple's limits and set up in the same developer account.
+
+### 2. The cloud Mac: Codemagic or GitHub Actions (not Apple) ☁️
+- Builds the iPhone app from the code in this GitHub repo.
+- Signs it with your Apple certificate.
+- Uploads it to App Store Connect, where it shows up in TestFlight.
+
+You set this up once; after that each new version builds by itself.
+
+### 3. Your Windows 11 PC 👤
+- Using the websites above.
+- Building the **Android** version in Android Studio, if you want one.
+
+### 4. Your iPhone 📱
+- The **TestFlight** app, to install and test each version before release.
+- The **Apple Developer** app, if you'd rather sign up from your phone.
+
+### 5. Claude 🤖
+- The code in this GitHub repo, the cloud build setup, the store texts and privacy policy, and step-by-step guides for the parts you click through yourself.
+
+**In short:** Apple's cloud handles your account, signing, testing (TestFlight), the store, and optionally data sync (iCloud). The build itself runs on Codemagic or GitHub.
+
+---
+
 ## Phase 0: Decisions before starting 👤
 
 - [ ] **AI features in the first version?**
