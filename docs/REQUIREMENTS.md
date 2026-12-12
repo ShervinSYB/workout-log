@@ -463,6 +463,15 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R49.2 | Claude's Share / Comment / people row is hidden so the app uses the full width, also on iPhone | Done |
 | R49.3 | A standalone iPhone app isn't possible: on phones artifacts always open inside Claude. The Shortcuts Home Screen icon stays the way to open it on iPhone | Not possible |
 
+## R50: Publish on the App Store, from Windows 11 (2026-12-12)
+
+> "if I want to have this as an app later and publish it in app store can it be done?" · "I dont have a Mac, I have a windows 11" · "add all of the steps"
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R50.1 | A full step-by-step plan for an iPhone (and optional Android) app built without a Mac: [APP-STORE-GUIDE.md](APP-STORE-GUIDE.md) | Done |
+| R50.2 | Turn the app into a Capacitor phone app, with on-device storage, Apple Health steps, a cloud Mac build, TestFlight and store submission | Planned, not started: waiting for the owner's go-ahead and the Phase 0 decisions (AI on or off, sync) |
+
 ## Ideas not wanted
 
 | Idea | Decision |

@@ -68,6 +68,10 @@ The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaS
 - **Computer (Mac, Windows, Linux):** open the app in the Claude desktop app and tap **Install as app** at the top. It gets its own window and the dumbbell icon; the button then says **Open app**.
 - **iPhone:** Claude can't install artifacts as standalone apps on phones, so use the Home Screen shortcut below. The app hides Claude's Share and Comment buttons to use the full width.
 
+## App Store (planned)
+
+The plan for publishing Workout log as a real iPhone and Android app, built from Windows 11 without a Mac, is in [docs/APP-STORE-GUIDE.md](docs/APP-STORE-GUIDE.md).
+
 ## Home Screen icon (iPhone)
 
 `assets/icon-1024.png` is the app icon. To use it:
@@ -84,6 +88,7 @@ The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaS
 | `docs/Workout-log-manual.pdf` | User manual with screenshots |
 | `docs/manual-source.html` | Source of the manual (print it to PDF to update) |
 | `docs/images/` | Screenshots used in the manual and this README |
+| `docs/APP-STORE-GUIDE.md` | Step-by-step plan for the App Store and Google Play |
 | `docs/REQUIREMENTS.md` | Every request from the owner, word for word, with its status |
 | `CHANGELOG.md` | What changed in each version |
 | `assets/` | App icon |
