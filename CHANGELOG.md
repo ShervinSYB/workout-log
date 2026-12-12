@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.27.5 (2026-12-12)
+- "Loading your workouts…" while data loads, instead of briefly showing example data.
+
 ## 1.27.4 (2026-12-12)
 - Fixed the exercise menu on Progress reopening on iPhone after choosing.
 

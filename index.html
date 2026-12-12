@@ -201,6 +201,10 @@ details[open]>summary .chev{transform:rotate(225deg)}
 .swl{display:grid;gap:6px}
 .swb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;color:var(--ink);font:16px Barlow,sans-serif;cursor:pointer}
 .swb:hover{border-color:var(--blue)}
+.loading{padding:60px 0;text-align:center}
+.loading p{margin:10px 0 0}
+.spin{display:inline-block;width:36px;height:36px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--red)}
+@media (prefers-reduced-motion:no-preference){.spin{animation:spn .9s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}}
 .cald{border:1px solid var(--line);border-radius:12px;padding:6px 16px 12px;margin:-12px 0 28px}
 .cald .hs{grid-template-columns:1fr}
 .cald .hs .when{display:none}
@@ -452,6 +456,7 @@ function del(c,id){
  q[k]=(q[k]||Promise.resolve()).then(()=>DB.collection(c==='s'?SP:c==='b'?BP:c==='t'?TP:c==='q'?QP:MP).doc(id).delete()).catch(e=>toast('Could not delete: '+(e&&e.message||'try again')));
 }
 function materialize(){
+ lsSet('wlog.hasData',1);
  if(!S.sample)return;
  S.sample=false;S.sessions=[];S.bw=[];S.st=[];S.ms=[];S.settings.started=true;
  put('m','settings',S.settings);S.days.forEach(d=>put('m',d.id,d));
@@ -473,6 +478,7 @@ async function connect(){
    const apply=()=>{
     const any=(docs.m&&docs.m.length)||(docs.s&&docs.s.length)||(docs.b&&docs.b.length)||(docs.t&&docs.t.length)||(docs.q&&docs.q.length);
     if(any){
+     lsSet('wlog.hasData',1);
      S.sample=false;
      const m=docs.m||[];
      const merge=(local,remote)=>{
@@ -502,7 +508,7 @@ async function connect(){
  }
  S.mode='local';
  const d=lsGet(LS);
- if(d&&d.started){S.sample=false;S.days=d.days||[];S.sessions=d.sessions||[];S.bw=d.bw||[];S.st=d.st||[];S.ms=d.ms||[];S.settings={...S.settings,...d.settings}}
+ if(d&&d.started){lsSet('wlog.hasData',1);S.sample=false;S.days=d.days||[];S.sessions=d.sessions||[];S.bw=d.bw||[];S.st=d.st||[];S.ms=d.ms||[];S.settings={...S.settings,...d.settings}}
  S.ready=true;status(S.sample?'Showing example data. Saved in this browser only.':'Saved in this browser only.');render();
 }
 
@@ -629,7 +635,8 @@ function render(){
  const v=cur();
  document.querySelectorAll('nav a').forEach(x=>x.toggleAttribute('aria-current',x.getAttribute('href')==='#'+v));
  document.querySelectorAll('[data-a=unit]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===U()));
- $('#app').innerHTML=(S.sample&&S.ready&&v!=='log'||S.sample&&S.ready&&!S.draft?sampleNote():'')+views[v]();labelStacks();
+ const loading=!S.ready&&!(S.draft&&v==='log');
+ $('#app').innerHTML=loading?`<div class="loading" role="status"><span class="spin" aria-hidden="true"></span><p>Loading your workouts…</p><p class="small mut">${lsGet('wlog.hasData')?'Getting your plan and history from your account.':'First time here? Example data will show if your account is empty.'}</p></div>`:(S.sample&&S.ready&&v!=='log'||S.sample&&S.ready&&!S.draft?sampleNote():'')+views[v]();labelStacks();
  if(v==='progress'){drawChart()}if(v==='body'){drawBw();drawSteps()}
  if(fid&&a.tagName!=='SELECT'&&a.type!=='date'){const el=document.getElementById(fid);if(el&&el!==document.activeElement){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}
  tick();

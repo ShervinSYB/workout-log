@@ -388,6 +388,13 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R42.2 | On iPhone the exercise menu on Progress stayed open after choosing | Fixed: after the page redraws, focus is no longer put back on menus (or date boxes), which made iPhone reopen them |
 | R42.1 | Personal records (and the cardio table) showed numbers without labels on a phone | Fixed: every value is labelled (Best set, Est. max for 1 rep, Sessions, Last done) with the exercise name as a heading |
 
+## R43: No example data flash (2026-12-12)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R43.1 | While the account data loads, show "Loading your workouts…" instead of example data (an in-progress workout still shows straight away) | Done |
+| R43.2 | Once the owner has saved anything, the app remembers it and never shows example data on that device; example data only appears for a truly empty account | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |
