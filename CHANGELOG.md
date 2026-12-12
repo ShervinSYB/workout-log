@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.27.3 (2026-12-12)
+- History, Body and Progress now start with every section folded.
+
 ## 1.27.2 (2026-12-12)
 - Personal records and cardio tables show labels on phones; "Est. 1RM" renamed "Est. max for 1 rep".
 

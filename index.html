@@ -613,10 +613,10 @@ function calDetail(){
 }
 
 /* ---------- collapse and expand ---------- */
-S.open=lsGet('wlog.open')||{};
+S.open=lsGet('wlog.openv')===2?(lsGet('wlog.open')||{}):{};lsSet('wlog.openv',2);lsSet('wlog.open',S.open);
 const isOpen=(id,def)=>id in S.open?!!S.open[id]:def;
 function fold(id,head,summary,body,def,cls){return`<details class="fold ${cls||''}" data-f="${esc(id)}" ${isOpen(id,def)?'open':''}><summary class="fsum"><span class="fh">${head}</span>${summary?`<span class="fs">${summary}</span>`:''}<i class="chev" aria-hidden="true"></i></summary><div class="fb">${body}</div></details>`}
-function foldSection(id,html,def){if(!html)return'';const m=html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/);const head=m?m[1]:'';const body=(m?html.replace(m[0],''):html).replace(/<hr class="sep">\s*$/,'');return fold(id,head,'',body,def,'gfold')}
+function foldSection(id,html,def,label){if(!html)return'';const m=html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/);const head=m?m[1]:'';const body=(m?html.replace(m[0],''):html).replace(/<hr class="sep">\s*$/,'');return label?fold(id,label,head.replace(/<[^>]+>/g,''),body,def,'gfold'):fold(id,head,'',body,def,'gfold')}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.f){S.open[d.dataset.f]=d.open;lsSet('wlog.open',S.open)}},true);
 const isDoneEx=e=>e.kind==='cardio'?!!(e.c&&e.c.done):e.sets.length>0&&e.sets.every(z=>z.done);
 function doneCard(e,i,lab,rec){return`<section class="ex exd"><button class="exdb" data-a="exOpen" data-e="${i}" aria-label="Show ${esc(e.name)}"><span class="ckm" aria-hidden="true">✓</span><span class="exdt">${lab?`<span class="ssb">${lab}</span> `:''}<b>${esc(e.name)}</b>${rec?' <span class="tag">Record</span>':''}<br><span class="mut small">${esc(e.kind==='cardio'?cardioText(e.c):setsText(e.sets,e.name))}</span></span><span class="small" style="color:var(--blue);margin-left:auto">Show</span></button></section>`}
@@ -720,11 +720,11 @@ function vHistory(){
  ${exportPanel()}
  ${list.length?'':'<p class="empty">Nothing logged yet. Finish a workout and it shows up here.</p>'}
  ${breaks().length?`<div class="brklist">${breaks().slice().reverse().slice(0,20).map(b=>`<p class="brkl" style="--c:${BRK[b.type].c}"><b>${BRK[b.type].l}</b> · ${bRange(b)} · ${nDays(b)} day${nDays(b)===1?'':'s'}${b.note?' · '+esc(b.note):''} <button class="btn ghost" data-a="brkEdit" data-id="${esc(b.id)}">Edit</button></p>`).join('')}</div>`:''}
- ${list.map((s,k)=>{const sets=s.ex.reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0),cm=Math.round(s.ex.reduce((a,e)=>a+(e.kind==='cardio'&&e.c?+e.c.min||0:0),0)),rec=s.ex.some(e=>e.sets.some(z=>z.pr))||[...prIds].some(x=>x.startsWith(s.id+'|'));return fold('h-'+s.id,`${fd(s.date,{day:'numeric',month:'short'})} · ${esc(s.dayName||'Workout')}`,[sets?sets+' sets':'',sets?big(toU(vol(s)))+' '+U():'',cm?cm+' min':''].filter(Boolean).join(' · ')+(rec?' <span class="tag">Record</span>':''),histItem(s,prIds),k===0,'hfold')}).join('')}`;
+ ${list.map((s,k)=>{const sets=s.ex.reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0),cm=Math.round(s.ex.reduce((a,e)=>a+(e.kind==='cardio'&&e.c?+e.c.min||0:0),0)),rec=s.ex.some(e=>e.sets.some(z=>z.pr))||[...prIds].some(x=>x.startsWith(s.id+'|'));return fold('h-'+s.id,`${fd(s.date,{day:'numeric',month:'short'})} · ${esc(s.dayName||'Workout')}`,[sets?sets+' sets':'',sets?big(toU(vol(s)))+' '+U():'',cm?cm+' min':''].filter(Boolean).join(' · ')+(rec?' <span class="tag">Record</span>':''),histItem(s,prIds),false,'hfold')}).join('')}`;
 }
 
-function vProgress(){return weekSection()+foldSection('g-cd',cardioSection(),false)+foldSection('g-lf',vLifts(),true)}
-function vBody(){return foldSection('b-bw',bwSection(),true)+foldSection('b-ms',measSection(),true)+foldSection('b-st',stepsSection(),true)}
+function vProgress(){return foldSection('g-wk',weekSection(),false,'Weekly report')+foldSection('g-cd',cardioSection(),false)+foldSection('g-lf',vLifts(),false,'Lifts and records')}
+function vBody(){return foldSection('b-bw',bwSection(),false)+foldSection('b-ms',measSection(),false)+foldSection('b-st',stepsSection(),false)}
 function vLifts(){
  const rec=records(),list=Object.values(rec).filter(r=>r.n).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
  if(!list.length)return'<h2>Lifts</h2><p class="empty">Log a few workouts to see your progress and records.</p>';

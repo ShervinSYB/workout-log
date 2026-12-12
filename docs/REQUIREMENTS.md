@@ -332,6 +332,7 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R36.4 | Plan: each day folds to name, exercise count and main muscles; "What your plan trains" and the help text fold; a new day opens | Done |
 | R36.5 | History: each workout folds to date, day, sets, weight and Record tag; the newest is open | Done |
 | R36.6 | Progress: weekly report open; body weight, steps, cardio and lifts fold with their headline as summary | Done |
+| R36.7 | Every section on History, Body and Progress starts folded (newest workout, Body sections, weekly report and lifts were open); remembered open/closed state reset once; Progress folds named "Weekly report" and "Lifts and records" | Done |
 
 ## R37: Breaks: sick, travel, rest (2026-12-11)
 
