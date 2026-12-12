@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.28.1 (2026-12-12)
+- Body map: coloured by muscle group like the bars (shoulders now match), and a more realistic, shaded figure.
+
 ## 1.28.0 (2026-12-12)
 - AI plan builder on the Plan tab: describe goal, schedule, equipment and focus; preview the plan; replace or add.
 

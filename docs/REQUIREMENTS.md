@@ -240,6 +240,8 @@ Garmin Connect can't be connected for free (the only connector, athletedata, is 
 | R27.1 | Front and back body drawing on the Plan screen, each muscle coloured by weekly sets: grey none, blue under 10, red 10–20, yellow over 20 | Done |
 | R27.2 | Switch between the plan ("Plan") and what was actually logged ("Last 7 days") | Done |
 | R27.3 | Tap a muscle to see its sets and which exercises train it | Done |
+| R27.4 | The map coloured each shoulder head separately while the bar showed the Shoulders group, so they disagreed | Fixed: map regions take the colour of their muscle group (as in the bars); tapping shows the muscle's own sets and the group total |
+| R27.5 | A more realistic figure | Done: human proportions, rounded shoulder caps, curved chest, six-pack, obliques, two-part quads and hamstrings, V-shaped back, two-headed calves, soft shading |
 
 ## R28: AI coach summary after a workout (2026-12-10)
 

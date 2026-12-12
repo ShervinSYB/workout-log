@@ -1809,50 +1809,54 @@ const planHash=()=>JSON.stringify(S.days.map(d=>[d.name,d.ex.map(e=>[norm(e.name
 
 /* ---------- body map ---------- */
 const BODY={
- sil:'M100,56 L84,60 L70,66 C54,70 46,84 47,104 L50,150 L44,208 L50,222 L60,220 L66,152 L70,124 C72,150 73,178 75,204 L71,252 L75,318 L78,332 L75,404 L70,414 L96,414 L97,330 L99,300 L100,300 Z',
+ sil:'M100,52 C95,52 91,54 90,60 C84,64 74,66 66,69 C55,72 49,82 48,94 C47,108 49,124 50,140 C50,154 47,170 46,186 C45,198 46,210 48,220 C49,228 52,232 55,230 C57,226 57,218 58,210 C60,194 62,178 64,164 C66,152 68,140 69,130 C70,146 71,162 72,178 C70,192 69,204 70,214 C68,240 69,268 72,294 C73,306 74,318 75,328 C73,350 72,372 74,394 C75,404 74,412 72,418 C78,422 92,422 96,418 C96,404 95,392 95,380 C96,360 97,342 96,328 C98,310 99,296 99,286 L100,286 Z',
  front:[
-  ['Traps','M93,58 L72,68 L92,70 Z'],
-  ['Side delts','M70,68 C55,71 47,84 49,102 L57,100 C57,88 61,78 70,71 Z'],
-  ['Front delts','M73,70 C64,78 59,90 59,102 L69,104 C71,92 76,82 85,73 Z'],
-  ['Upper chest','M100,72 L87,72 C78,78 73,86 72,96 L100,96 Z'],
-  ['Chest','M100,97 L72,97 C72,109 78,118 91,121 L100,121 Z'],
-  ['Biceps','M55,104 C50,118 50,134 54,148 L66,148 C68,134 68,118 65,104 Z'],
-  ['Forearms','M54,152 C48,170 46,188 47,204 L57,206 C61,188 65,170 66,152 Z'],
-  ['Abs','M100,124 L89,124 C87,150 87,175 91,197 L100,199 Z'],
-  ['Obliques','M87,124 C79,130 76,150 79,174 C82,186 86,193 89,197 C85,175 84,150 86,124 Z'],
-  ['Quads','M77,208 C70,240 72,280 79,312 L95,312 C97,280 97,242 95,214 Z'],
-  ['Adductors','M96,214 C98,240 98,270 97,298 L100,300 L100,206 Z'],
-  ['Calves','M79,334 C75,362 77,390 83,404 L94,404 C96,380 96,352 94,334 Z']],
+  ['Traps','M92,60 C86,63 78,66 70,69 C78,70 86,70 93,69 Z'],
+  ['Side delts','M66,69 C55,70 48,79 47,92 C47,99 49,105 52,109 L57,107 C55,97 56,86 62,77 C64,74 66,71 66,69 Z'],
+  ['Front delts','M68,69 C62,74 57,84 57,95 C57,100 58,104 59,107 C62,108 64,107 66,104 C68,94 72,85 78,78 C81,75 83,73 85,72 C80,70 74,69 68,69 Z'],
+  ['Upper chest','M100,72 L86,72 C80,74 75,79 71,87 C79,88.5 90,88.5 100,87.5 Z'],
+  ['Chest','M100,89.5 C90,90.5 79,90.5 70.5,89.5 C69,98 70,106 74,111 C81,117 91,118 100,116 Z'],
+  ['Biceps','M56,108 C52,117 51,129 53,141 C56,144 61,144 64,141 C66,129 66,117 63,108 C61,105 58,105 56,108 Z'],
+  ['Forearms','M53,147 C49,161 47,177 48,196 C50,204 54,206 57,203 C59,186 62,168 65,151 C63,146 56,145 53,147 Z'],
+  ['Abs','M99,121 L90,122 C89,126 89,131 89.5,135 L99,135 Z M99,138 L89.5,138 L89.5,151 L99,151 Z M99,154 L89.5,154 L89.5,167 L99,167 Z M99,170 L89.5,170 C89.5,182 92.5,192 99,198 Z'],
+  ['Obliques','M87,123 C80,125 76,133 75,143 C74,157 76,171 80,183 C83,189 86,193 88.5,195 C87.5,179 87,161 87,143 C87,135 87,129 87,123 Z'],
+  ['Quads','M78,214 C72,234 71,258 74,284 C76,296 79,306 83,312 C85,292 85,262 86,238 C86,228 85,220 83,214 C81,212 79,212 78,214 Z M85,212 C88,210 92,210 94,214 C96,226 97,246 97,266 C97,284 97,298 96,308 C93,316 88,318 85,314 C86,300 87,280 87,262 C87,244 86,226 85,212 Z'],
+  ['Adductors','M97.5,216 C99,238 99.5,262 99,286 L100,286 L100,208 C99,210 98,213 97.5,216 Z'],
+  ['Calves','M78,334 C74,352 74,372 78,390 C82,396 88,396 92,392 C95,374 95,352 93,334 C88,330 82,330 78,334 Z']],
  back:[
-  ['Traps','M100,54 L78,70 L100,104 Z'],
-  ['Side delts','M70,68 C55,71 47,84 49,102 L57,100 C57,88 61,78 70,71 Z'],
-  ['Rear delts','M72,70 C63,78 59,90 59,101 L69,102 C71,91 75,82 80,75 Z'],
-  ['Upper back','M100,106 L80,76 C78,92 80,108 88,120 L100,124 Z'],
-  ['Lats','M79,100 C72,112 71,130 75,150 C79,168 86,180 93,186 L95,146 C89,134 85,118 82,104 Z'],
-  ['Lower back','M100,128 L95,130 L93,196 L100,198 Z'],
-  ['Triceps','M55,104 C50,118 50,134 54,148 L66,148 C68,134 68,118 65,104 Z'],
-  ['Forearms','M54,152 C48,170 46,188 47,204 L57,206 C61,188 65,170 66,152 Z'],
-  ['Glutes','M100,202 L80,206 C72,218 72,238 80,250 C88,256 96,254 100,248 Z'],
-  ['Hamstrings','M79,254 C73,278 75,300 81,316 L96,316 C98,296 98,272 96,256 Z'],
-  ['Calves','M80,334 C72,354 74,376 82,390 L94,390 C98,374 98,352 94,334 Z']]
+  ['Traps','M100,50 C96,56 90,62 80,68 C74,70 70,72 70,74 C80,78 88,86 94,98 C97,104 99,110 100,116 Z'],
+  ['Side delts','M66,69 C55,70 48,79 47,92 C47,99 49,105 52,109 L57,107 C55,97 56,86 62,77 C64,74 66,71 66,69 Z'],
+  ['Rear delts','M70,73 C62,77 57,85 57,95 C58,99 60,102 62,103 C64,95 68,87 74,81 C75,78 74,76 70,73 Z'],
+  ['Upper back','M92,100 C86,90 80,83 74,80 C72,88 74,97 79,104 C84,110 90,113 96,115 Z'],
+  ['Lats','M78,107 C72,115 70,127 71,141 C72,157 77,171 84,181 C88,187 92,190 95,191 C95,175 94,159 93,146 C91,134 87,122 82,112 Z'],
+  ['Lower back','M99,124 L95,126 C94,146 94,168 95,191 C97,195 98,197 99,197 Z'],
+  ['Triceps','M56,106 C51,116 50,130 52,143 C55,146 60,146 63,143 C65,131 65,117 63,106 C61,103 58,103 56,106 Z'],
+  ['Forearms','M53,148 C49,162 47,178 48,196 C50,204 54,206 57,203 C59,186 62,168 65,152 C63,147 56,146 53,148 Z'],
+  ['Glutes','M99,201 C90,200 80,203 75,213 C71,225 72,239 78,249 C85,257 94,257 99,251 Z'],
+  ['Hamstrings','M77,257 C73,277 74,299 79,317 C82,320 85,320 86,318 C86,298 86,276 85,256 C82,254 79,254 77,257 Z M87,255 C91,253 94,254 96,259 C98,277 98,299 96,317 C93,322 89,322 88,318 C88,298 88,276 87,255 Z'],
+  ['Calves','M79,334 C73,346 72,362 76,376 C79,382 84,384 86,380 C86,364 86,348 85,332 C83,330 81,331 79,334 Z M87,332 C90,330 92,331 93,334 C97,348 97,364 93,378 C91,384 88,384 87,380 C87,364 87,348 87,332 Z']]
 };
 function musWeek(src){
  const m={},from={};const add=(mu,v,name)=>{m[mu]=(m[mu]||0)+v;(from[mu]=from[mu]||{})[name]=(from[mu][name]||0)+v};
  if(src==='week'){const lim=ds(new Date(Date.now()-6*864e5));for(const s of S.sessions){if(s.date<lim)continue;for(const e of s.ex){if(e.kind==='cardio')continue;const x=musOf(e.name),k=e.sets.filter(z=>z.done).length;if(!x||!k)continue;x.p.forEach(mu=>add(mu,k,e.name));x.s.forEach(mu=>add(mu,k/2,e.name))}}}
  else for(const d of S.days)for(const e of d.ex){if(!norm(e.name)||isC(e))continue;const x=musOf(e.name),k=+e.sets||0;if(!x||!k)continue;x.p.forEach(mu=>add(mu,k,e.name));x.s.forEach(mu=>add(mu,k/2,e.name))}
- return{m,from};
+ const g={};const addG=(x,k)=>{for(const[G,mem]of GROUPS){const w=Math.max(0,...mem.map(q=>x.p.includes(q)?1:x.s.includes(q)?.5:0));if(w)g[G]=(g[G]||0)+w*k}};
+ if(src==='week'){const lim=ds(new Date(Date.now()-6*864e5));for(const s0 of S.sessions){if(s0.date<lim)continue;for(const e of s0.ex){if(e.kind==='cardio')continue;const x=musOf(e.name),k=e.sets.filter(z=>z.done).length;if(x&&k)addG(x,k)}}}
+ else for(const d of S.days)for(const e of d.ex){if(!norm(e.name)||isC(e))continue;const x=musOf(e.name),k=+e.sets||0;if(x&&k)addG(x,k)}
+ return{m,from,g};
 }
+const grpOf=mu=>{const G=GROUPS.find(x=>x[1].includes(mu));return G?G[0]:null};
 const musCol=v=>!v?'var(--mnone)':v<10?'var(--blue)':v<=20?'var(--red)':'var(--yel)';
 function bodyMap(){
- const src=S.musSrc||'plan',{m,from}=musWeek(src),sel=S.musSel;
- const fig=(list,dx,label)=>`<g transform="translate(${dx},0)"><path d="${BODY.sil}" fill="var(--msil)"/><path d="${BODY.sil}" fill="var(--msil)" transform="translate(200,0) scale(-1,1)"/><circle cx="100" cy="32" r="19" fill="var(--msil)"/><rect x="92" y="48" width="16" height="14" fill="var(--msil)"/>
-  ${list.map(([mu,d])=>{const f=musCol(m[mu]||0),st=sel===mu?'var(--ink)':'var(--bg)',sw=sel===mu?3:1.5,t=`${mu}: ${m[mu]?nf(m[mu])+' sets':'not trained'}`;return`<g data-a="musPick" data-m="${mu}" style="cursor:pointer"><title>${t}</title><path d="${d}" fill="${f}" stroke="${st}" stroke-width="${sw}"/><path d="${d}" fill="${f}" stroke="${st}" stroke-width="${sw}" transform="translate(200,0) scale(-1,1)"/></g>`}).join('')}
+ const src=S.musSrc||'plan',{m,from,g}=musWeek(src),sel=S.musSel,val=mu=>{const G=grpOf(mu);return G?(g[G]||0):(m[mu]||0)};
+ const fig=(list,dx,label)=>`<g transform="translate(${dx},0)"><path d="${BODY.sil}" fill="var(--msil)"/><path d="${BODY.sil}" fill="var(--msil)" transform="translate(200,0) scale(-1,1)"/><ellipse cx="100" cy="30" rx="16" ry="20" fill="var(--msil)"/><path d="M91,46 L91,62 L109,62 L109,46 Z" fill="var(--msil)"/>
+  ${list.map(([mu,d])=>{const f=musCol(val(mu)),st=sel===mu?'var(--ink)':'var(--bg)',sw=sel===mu?2.5:1.2,t=`${mu}: ${m[mu]?nf(m[mu])+' sets':'not trained'}`;return`<g data-a="musPick" data-m="${mu}" style="cursor:pointer"><title>${t}</title><path d="${d}" fill="${f}" stroke="${st}" stroke-width="${sw}"/><path d="${d}" fill="${f}" stroke="${st}" stroke-width="${sw}" transform="translate(200,0) scale(-1,1)"/><path d="${d}" fill="url(#msh)" pointer-events="none"/><path d="${d}" fill="url(#msh2)" pointer-events="none" transform="translate(200,0) scale(-1,1)"/></g>`}).join('')}
   </g>`;
- const info=sel?(()=>{const v=m[sel]||0,f=from[sel]||{};const L=Object.entries(f).sort((a,b)=>b[1]-a[1]);return`<p class="mapi"><b>${esc(sel)}: ${v?nf(v)+' sets '+(src==='week'?'in the last 7 days':'a week'):'not trained'}</b>${L.length?` · from ${L.map(([n,k])=>`${esc(n)} ${nf(k)}`).join(', ')}`:''}</p>`})():'<p class="mapi mut">Tap a muscle to see its sets and which exercises train it.</p>';
+ const info=sel?(()=>{const v=m[sel]||0,f=from[sel]||{};const L=Object.entries(f).sort((a,b)=>b[1]-a[1]);const G=grpOf(sel);return`<p class="mapi"><b>${esc(sel)}: ${v?nf(v)+' sets '+(src==='week'?'in the last 7 days':'a week'):'not trained'}</b>${G?` · ${G} group: <b>${nf(g[G]||0)} sets</b>`:''}${L.length?` · from ${L.map(([n,k])=>`${esc(n)} ${nf(k)}`).join(', ')}`:''}</p>`})():'<p class="mapi mut">Tap a muscle to see its sets and which exercises train it.</p>';
  return`<div class="bmap"><div class="row" style="margin-bottom:6px"><div class="seg" role="group" aria-label="Show"><button data-a="musSrc" data-s="plan" aria-pressed="${src==='plan'}">Plan</button><button data-a="musSrc" data-s="week" aria-pressed="${src==='week'}">Last 7 days</button></div></div>
- <svg viewBox="0 0 420 424" class="bsvg" role="img" aria-label="Body map of weekly sets per muscle, front and back">${fig(BODY.front,0)}${fig(BODY.back,220)}</svg>
+ <svg viewBox="0 0 420 424" class="bsvg" role="img" aria-label="Body map of weekly sets per muscle, front and back"><defs><linearGradient id="msh" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><linearGradient id="msh2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>${fig(BODY.front,0)}${fig(BODY.back,220)}</svg>
  <div class="bleg"><span>Front</span><span>Back</span></div>
- <p class="mut small" style="margin:4px 0 0"><i class="sw" style="background:var(--mnone)"></i>none <i class="sw" style="background:var(--blue)"></i>under 10 sets <i class="sw" style="background:var(--red)"></i>10–20 <i class="sw" style="background:var(--yel)"></i>over 20 · secondary muscles count half</p>
+ <p class="mut small" style="margin:4px 0 0"><i class="sw" style="background:var(--mnone)"></i>none <i class="sw" style="background:var(--blue)"></i>under 10 sets <i class="sw" style="background:var(--red)"></i>10–20 <i class="sw" style="background:var(--yel)"></i>over 20 · sets per muscle group, as in the bars below; secondary muscles count half</p>
  ${info}</div>`;
 }
 function weekView(){
