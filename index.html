@@ -362,7 +362,7 @@ nav a{padding:8px 7px 10px;font-size:16px}
 .pr.hd .h-nm{display:none}
 .hs{grid-template-columns:1fr}
 table{font-size:14px}
-.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:14px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td:first-child{font-weight:600;font-size:16px}.stack td:first-child::before{display:none}.stack td::before{content:attr(data-l);color:var(--mut);font-size:14px}
 }
 </style>
 </head>
@@ -620,6 +620,7 @@ function foldSection(id,html,def){if(!html)return'';const m=html.match(/<h2[^>]*
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.f){S.open[d.dataset.f]=d.open;lsSet('wlog.open',S.open)}},true);
 const isDoneEx=e=>e.kind==='cardio'?!!(e.c&&e.c.done):e.sets.length>0&&e.sets.every(z=>z.done);
 function doneCard(e,i,lab,rec){return`<section class="ex exd"><button class="exdb" data-a="exOpen" data-e="${i}" aria-label="Show ${esc(e.name)}"><span class="ckm" aria-hidden="true">✓</span><span class="exdt">${lab?`<span class="ssb">${lab}</span> `:''}<b>${esc(e.name)}</b>${rec?' <span class="tag">Record</span>':''}<br><span class="mut small">${esc(e.kind==='cardio'?cardioText(e.c):setsText(e.sets,e.name))}</span></span><span class="small" style="color:var(--blue);margin-left:auto">Show</span></button></section>`}
+function labelStacks(){for(const t of document.querySelectorAll('table.stack')){const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);for(const r of t.querySelectorAll('tbody tr'))[...r.cells].forEach((c,k)=>{if(!c.dataset.l)c.dataset.l=h[k]||''})}}
 /* ---------- views ---------- */
 const views={log:vLog,plan:vPlan,history:vHistory,body:vBody,progress:vProgress};
 function cur(){const h=location.hash.slice(1);return views[h]?h:'log'}
@@ -628,7 +629,7 @@ function render(){
  const v=cur();
  document.querySelectorAll('nav a').forEach(x=>x.toggleAttribute('aria-current',x.getAttribute('href')==='#'+v));
  document.querySelectorAll('[data-a=unit]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===U()));
- $('#app').innerHTML=(S.sample&&S.ready&&v!=='log'||S.sample&&S.ready&&!S.draft?sampleNote():'')+views[v]();
+ $('#app').innerHTML=(S.sample&&S.ready&&v!=='log'||S.sample&&S.ready&&!S.draft?sampleNote():'')+views[v]();labelStacks();
  if(v==='progress'){drawChart()}if(v==='body'){drawBw();drawSteps()}
  if(fid){const el=document.getElementById(fid);if(el&&el!==document.activeElement){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}
  tick();
@@ -736,7 +737,7 @@ function vLifts(){
  <div class="seg" role="group" aria-label="Measure">${[['e1rm','Est. 1RM'],['top','Top set'],['vol','Volume'],['reps','Reps']].map(([m,t])=>`<button data-a="metric" data-m="${m}" aria-pressed="${S.metric===m}">${t}</button>`).join('')}</div></div>
  <div class="fig"><svg id="ch" role="img" aria-label="${esc(r.name)} ${lab} over time"></svg></div>
  <h3 style="margin-bottom:8px">Personal records</h3>
- <div class="tbl"><table class="stack"><thead><tr><th>Exercise</th><th class="num">Best set</th><th class="num">Est. 1RM</th><th class="num">Sessions</th><th class="num">Last done</th></tr></thead>
+ <div class="tbl"><table class="stack"><thead><tr><th>Exercise</th><th class="num">Best set</th><th class="num">Est. max for 1 rep</th><th class="num">Sessions</th><th class="num">Last done</th></tr></thead>
  <tbody>${list.map(x=>`<tr><td>${esc(x.name)}</td><td class="num nw">${fwu(x.bw,x.name)+' × '+x.br}</td><td class="num nw">${x.b1?big(toU(x.b1))+' '+U():'–'}</td><td class="num">${x.n}</td><td class="num nw">${fd(x.last,{day:'numeric',month:'short'})}</td></tr>`).join('')}</tbody></table></div>
  <p class="mut small">Estimated 1RM uses the Epley formula: weight × (1 + reps ÷ 30). It's a guide, not a tested max.</p>`;
 }

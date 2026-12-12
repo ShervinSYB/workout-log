@@ -380,6 +380,12 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 |----|-------------|--------|
 | R41.1 | One extra line under the month calendar: padel/sport time, cardio minutes, records, body weight change, change in the first tracked measurement, average steps, and break days by type; only parts with data are shown | Done |
 
+## R42: Bug report (2026-12-12)
+
+| ID | Problem | Status |
+|----|---------|--------|
+| R42.1 | Personal records (and the cardio table) showed numbers without labels on a phone | Fixed: every value is labelled (Best set, Est. max for 1 rep, Sessions, Last done) with the exercise name as a heading |
+
 ## Ideas not wanted
 
 | Idea | Decision |

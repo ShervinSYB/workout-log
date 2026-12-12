@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.27.2 (2026-12-12)
+- Personal records and cardio tables show labels on phones; "Est. 1RM" renamed "Est. max for 1 rep".
+
 ## 1.27.1 (2026-12-12)
 - One-line month summary under the month calendar (padel, records, body weight, measurement, steps, breaks).
 
