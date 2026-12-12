@@ -631,7 +631,7 @@ function render(){
  document.querySelectorAll('[data-a=unit]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===U()));
  $('#app').innerHTML=(S.sample&&S.ready&&v!=='log'||S.sample&&S.ready&&!S.draft?sampleNote():'')+views[v]();labelStacks();
  if(v==='progress'){drawChart()}if(v==='body'){drawBw();drawSteps()}
- if(fid){const el=document.getElementById(fid);if(el&&el!==document.activeElement){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}
+ if(fid&&a.tagName!=='SELECT'&&a.type!=='date'){const el=document.getElementById(fid);if(el&&el!==document.activeElement){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}
  tick();
 }
 function sampleNote(){return`<div class="note row"><span>This is <b>example data</b> so you can see how it works. Keep the plan and start logging, or start blank.</span><span class="row sp"><button class="btn dark" data-a="keep">Use this plan</button><button class="btn" data-a="blank">Start blank</button></span></div>`}
@@ -910,7 +910,7 @@ const IN={
   else if(f==='step'){const v=num(t.value);if(v>0)e.step=Math.round(fromU(v)*1000)/1000;else delete e.step}
   else e[f]=f==='name'?t.value:f==='w'?fromU(num(t.value)):Math.max(0,Math.round(+t.value||0));saveDay(d)},
  defRest(t){if(!planEdit())return;S.settings.rest=Math.max(0,Math.round(+t.value||0));clearTimeout(IN.rt);IN.rt=setTimeout(()=>put('m','settings',S.settings),500)},
- pEx(t){S.pEx=t.value;render()},
+ pEx(t){S.pEx=t.value;try{t.blur()}catch(e){}render()},
  defStep(t){if(!planEdit())return;const v=num(t.value);if(v>0)S.settings.step=Math.round(fromU(v)*1000)/1000;else delete S.settings.step;clearTimeout(IN.st);IN.st=setTimeout(()=>put('m','settings',S.settings),600)},
  stGoal(t){if(!planEdit())return;const v=parseInt(String(t.value).replace(/\D/g,''),10);S.settings.stepGoal=v>0?Math.min(100000,v):0;needR=true;clearTimeout(IN.sg);IN.sg=setTimeout(()=>put('m','settings',S.settings),600)},
  aiSumOn(t){S.settings.aiSum=!!t.checked;if(S.ready&&!S.sample)put('m','settings',S.settings)},

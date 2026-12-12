@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.27.4 (2026-12-12)
+- Fixed the exercise menu on Progress reopening on iPhone after choosing.
+
 ## 1.27.3 (2026-12-12)
 - History, Body and Progress now start with every section folded.
 

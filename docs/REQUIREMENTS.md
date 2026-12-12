@@ -385,6 +385,7 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 
 | ID | Problem | Status |
 |----|---------|--------|
+| R42.2 | On iPhone the exercise menu on Progress stayed open after choosing | Fixed: after the page redraws, focus is no longer put back on menus (or date boxes), which made iPhone reopen them |
 | R42.1 | Personal records (and the cardio table) showed numbers without labels on a phone | Fixed: every value is labelled (Best set, Est. max for 1 rep, Sessions, Last done) with the exercise name as a heading |
 
 ## Ideas not wanted
