@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.28.0 (2026-12-12)
+- AI plan builder on the Plan tab: describe goal, schedule, equipment and focus; preview the plan; replace or add.
+
 ## 1.27.5 (2026-12-12)
 - "Loading your workouts…" while data loads, instead of briefly showing example data.
 

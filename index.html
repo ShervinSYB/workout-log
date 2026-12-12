@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workout log</title>
-<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. It shows which muscles each day and the whole week train, including a front and back body map, and logs padel and other sports by time, with sets per muscle and an optional AI review of the plan. It has a weekly report comparing each week with the one before. A Body tab tracks body weight, body measurements and daily steps with trend charts and goals. The plan saves as a PDF, the history as a CSV spreadsheet, and everything as a backup file that can be restored. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
+<meta name="claude:search" content="A gym workout tracker where you write a training plan of days and exercises, then log each session set by set with weight, reps and a rest timer. It keeps a history of past workouts, suggests weight increases, and charts progress and personal records per exercise. It shows which muscles each day and the whole week train, including a front and back body map, and logs padel and other sports by time, with sets per muscle and an optional AI review of the plan. It has a weekly report comparing each week with the one before. An AI plan builder writes a weekly plan from your goal, schedule and equipment. A Body tab tracks body weight, body measurements and daily steps with trend charts and goals. The plan saves as a PDF, the history as a CSV spreadsheet, and everything as a backup file that can be restored. Exercise names autocomplete from a built-in library searchable by muscle, equipment or Persian words. Looks like a black-and-white gym logbook with bumper-plate red, blue and yellow accents. Also known as a lifting log, strength training journal or exercise diary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -205,6 +205,12 @@ details[open]>summary .chev{transform:rotate(225deg)}
 .loading p{margin:10px 0 0}
 .spin{display:inline-block;width:36px;height:36px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--red)}
 @media (prefers-reduced-motion:no-preference){.spin{animation:spn .9s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}}
+.pb{border:2px solid var(--blue);border-radius:14px;padding:14px;margin:4px 0 20px}
+.pbg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.pbg label{display:grid;gap:4px}
+.pbd{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.pbd ul{list-style:none;margin:6px 0 0;padding:0}
+.pbd li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--line);font-size:15px}
 .cald{border:1px solid var(--line);border-radius:12px;padding:6px 16px 12px;margin:-12px 0 28px}
 .cald .hs{grid-template-columns:1fr}
 .cald .hs .when{display:none}
@@ -696,7 +702,8 @@ function vSession(){
 }
 
 function vPlan(){
- return`<div class="row" style="margin-bottom:6px"><h2>Your plan</h2><span class="row sp"><button class="btn" data-a="xPdf">Save as PDF</button><button class="btn dark" data-a="dayAdd">+ Add day</button></span></div>
+ return`<div class="row" style="margin-bottom:6px"><h2>Your plan</h2><span class="row sp"><button class="btn" data-a="xPdf">Save as PDF</button><button class="btn" data-a="pbOpen" style="border-color:var(--blue);color:var(--blue)">${S.pb&&S.pb.open?'Close AI builder':'Build with AI'}</button><button class="btn dark" data-a="dayAdd">+ Add day</button></span></div>
+ ${S.pb&&S.pb.open?pbPanel():''}
  ${fold('p-help','How the plan works','','<p class="mut" style="margin:0 0 8px">Write each training day and its exercises. Targets fill in the workout sheet. For a rep range, type 8,12 or 8-12 in Reps: the app adds reps each session and suggests more weight (by the weight step) once you reach the top on every set.</p>',false,'mini')}
  ${(()=>{const w=weekView();return w?fold('p-week','What your plan trains','Body map, sets per muscle, AI review',w,false,'gfold'):''})()}
  ${S.days.length?'':'<p class="empty">No training days yet. Add one, for example "Upper body" or "Monday".</p>'}
@@ -878,6 +885,12 @@ const A={
   if(prev&&next){prev.to=next.to;list.splice(list.indexOf(next),1)}else if(prev)prev.to=k;else if(next)next.from=k;else list.push({id:uid('k_'),type:t,from:k,to:k,note:''});if(!saveBreaks(list))return;render();toast(`${fd(k)} marked as ${BRK[t].l.toLowerCase()}.`)},
  pastOpen(){S.pastOpen=!S.pastOpen;if(S.pastOpen)S.pastDate=S.pastDate||addD(today(),-1);render();if(S.pastOpen){const el=$('#pastDate');if(el)el.focus()}},
  pastGo(b){const el=$('#pastDate'),d=el&&/^\d{4}-\d\d-\d\d$/.test(el.value)?el.value:addD(today(),-1);if(d>today()){toast('That date is in the future.');return}S.pastOpen=false;S.pastDate=null;if(b.dataset.sport){A.startSport({dataset:{n:b.dataset.sport,date:d}})}else startDraft(b.dataset.d,d);toast(`Logging a workout for ${fd(d)}.`)},
+ pbOpen(){if(S.pb&&S.pb.open){S.pb.open=false}else{S.pb={open:true,form:(S.pb&&S.pb.form)||null,result:(S.pb&&S.pb.result)||lsGet('wlog.pb')||null}}render();const el=$('#pb');if(el)el.scrollIntoView({block:'start'})},
+ pbSet(b){pbForm()[b.dataset.k]=b.dataset.v;render()},
+ pbGo(){pbBuild()},
+ pbReplace(b){if(armed(b))pbApply(true)},
+ pbAdd(){pbApply(false)},
+ pbDiscard(){S.pb.result=null;lsSet('wlog.pb',null);render()},
  goalSet(b){if(!S.ready)return;const old=goalN(),nv=Math.max(1,Math.min(7,old+ +b.dataset.v)),cur=monOf(today());const L=(S.settings.goalLog||[]).filter(x=>x&&x.from!==cur);L.push({from:cur,g:nv,prev:L.length?undefined:old});S.settings.goalLog=L.slice(-60);S.settings.weekGoal=nv;if(!S.sample)put('m','settings',S.settings);render()},
  aiSum(b){aiSummary(b.dataset.id)},
  metric(b){S.metric=b.dataset.m;render()},
@@ -1237,6 +1250,72 @@ function goalBlock(){
  <div class="pips" aria-hidden="true">${pips}</div>
  <p class="small" style="margin:8px 0 0">${msg} <b>Streak: ${T.streak} week${T.streak===1?'':'s'}</b>${!T.met&&T.streak?' (keep it going this week)':''}${T.best>T.streak?` · Best: ${T.best}`:''}</p></div>`;
 }
+
+/* ---------- AI plan builder ---------- */
+const PB_GOALS=[['muscle','Build muscle'],['strength','Strength'],['fatloss','Fat loss'],['general','General fitness']];
+const PB_EQUIP=[['gym','Full gym'],['dumbbells','Dumbbells only'],['machines','Machines and cables'],['home','Home, bodyweight']];
+const PB_LEVEL=[['beginner','Beginner'],['intermediate','Intermediate'],['advanced','Advanced']];
+function pbForm(){return S.pb.form||(S.pb.form={days:4,min:60,goal:'muscle',equip:'gym',level:'intermediate',focus:'',notes:'',useCur:false})}
+function pbChips(key,list){const F=pbForm();return`<div class="bts">${list.map(([v,l])=>`<button class="bt" data-a="pbSet" data-k="${key}" data-v="${v}" aria-pressed="${F[key]===v}" style="--c:var(--blue)">${l}</button>`).join('')}</div>`}
+function pbPanel(){
+ const F=pbForm(),R=S.pb.result;
+ return`<section class="pb" id="pb"><h3>Build a plan with AI</h3>
+ <div class="pbg"><label class="small mut">Days per week<select id="pbDays" data-pb="days">${[2,3,4,5,6].map(n=>`<option ${F.days==n?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label class="small mut">Minutes per session<select id="pbMin" data-pb="min">${[30,45,60,75,90].map(n=>`<option ${F.min==n?'selected':''}>${n}</option>`).join('')}</select></label></div>
+ <p class="small mut" style="margin:10px 0 0">Goal</p>${pbChips('goal',PB_GOALS)}
+ <p class="small mut" style="margin:8px 0 0">Experience</p>${pbChips('level',PB_LEVEL)}
+ <p class="small mut" style="margin:8px 0 0">Equipment</p>${pbChips('equip',PB_EQUIP)}
+ <label class="small mut" style="display:grid;gap:4px;margin-top:10px">Focus (optional)<input id="pbFocus" data-pb="focus" maxlength="120" value="${esc(F.focus)}" placeholder="e.g. upper chest and shoulders"></label>
+ <label class="small mut" style="display:grid;gap:4px;margin-top:10px">Notes (optional)<input id="pbNotes" data-pb="notes" maxlength="200" value="${esc(F.notes)}" placeholder="e.g. padel on Saturdays, sore left knee"></label>
+ ${S.days.some(d=>d.ex.length)?`<label class="aisw small"><input type="checkbox" id="pbCur" data-pb="useCur" ${F.useCur?'checked':''}> Use my current plan as a starting point</label>`:''}
+ <div class="row" style="margin-top:12px"><button class="btn pri" data-a="pbGo" ${S.pb.busy?'disabled':''}>${S.pb.busy?'Claude is building your plan…':R?'Build again':'Build my plan'}</button>${S.pb.err?`<span class="small" style="color:var(--red)">${esc(S.pb.err)}</span>`:''}</div>
+ ${R?pbPreview(R):''}</section>`;
+}
+function pbPreview(R){
+ const tot={};for(const d of R.days){const{g}=dayMus(d);for(const k in g)tot[k]=(tot[k]||0)+g[k]}
+ const miss=GROUPS.map(x=>x[0]).filter(k=>!tot[k]);
+ return`<div class="pbr"><h3 style="margin-top:16px">Proposed plan</h3>${R.summary?`<p>${esc(R.summary)}</p>`:''}
+ ${R.days.map(d=>`<div class="pbd"><b>${esc(d.name)}</b>${musChips(d,6)}<ul>${d.ex.map(e=>`<li><span>${esc(e.name)}${e.note?` <span class="mut small">· ${esc(e.note)}</span>`:''}</span><span class="nw mut">${+e.sets} × ${repTxt(e)} · ${+e.rest}s</span></li>`).join('')}</ul></div>`).join('')}
+ <p class="small" style="margin:8px 0">Weekly sets: ${GROUPS.map(x=>x[0]).filter(k=>tot[k]).map(k=>`${k} ${nf(tot[k])}`).join(' · ')}${miss.length?`<br><span class="mut">Not trained: ${miss.join(', ')}</span>`:''}</p>
+ <div class="row"><button class="btn pri" data-a="pbReplace">Replace my plan</button><button class="btn dark" data-a="pbAdd">Add these days</button><button class="btn ghost" data-a="pbDiscard">Discard</button></div>
+ <p class="small mut" style="margin:6px 0 0">Weights are filled in from your history where you've done an exercise before; otherwise set them in the plan or at your first workout. AI suggestions are a guide, not medical advice.</p></div>`;
+}
+async function pbBuild(){
+ const F=pbForm();if(S.pb.busy)return;S.pb.busy=true;S.pb.err='';render();
+ try{
+  const smp=window.claude&&window.claude.use?await window.claude.use('sample'):null;if(!smp)throw{message:'AI isn\'t available here. Open the app inside Claude.'};
+  const lib=LIB.filter(x=>x.label!=='Cardio').map(x=>x.name);
+  const cur=F.useCur?S.days.map(d=>({day:d.name,exercises:d.ex.filter(e=>norm(e.name)).map(e=>({name:e.name,sets:+e.sets||0,reps:repTxt(e).replace('–','-')}))})):null;
+  const req={days_per_week:+F.days,minutes_per_session:+F.min,goal:F.goal,experience:F.level,equipment:F.equip,focus:F.focus||null,notes:F.notes||null,current_plan:cur};
+  const prompt=`You are an experienced strength coach. Design a weekly gym plan for this person: ${JSON.stringify(req)}
+Rules: exactly ${+F.days} training days; each day fits in about ${+F.min} minutes including rest; respect the equipment and notes (e.g. injuries, other sports); balance all major muscle groups across the week unless the focus says otherwise; give more volume to the focus.
+Prefer exercise names from this list, spelled exactly: ${lib.join('; ')}. Use another name only if nothing fits.
+Allowed muscle names: ${MLIST.join(', ')}.
+Reply with JSON only: {"summary":"2 sentences on how the plan is organised and why","days":[{"name":"short day name, e.g. Upper A","exercises":[{"name":"exercise","sets":3,"reps":"8-12","rest":90,"note":"optional short tip","primary":["muscle"],"secondary":["muscle"]}]}]}`;
+  let v;if(typeof smp.json==='function')v=await smp.json(prompt,{modelTier:'default'});else{const r=await smp(prompt,{modelTier:'default'});const t=String(r.text||'');v=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+  const ok=a=>Array.isArray(a)?a.filter(m=>MLIST.includes(m)):[];const learned={};
+  const days=(v&&Array.isArray(v.days)?v.days:[]).slice(0,7).map((d,di)=>({id:uid('d_'),name:String(d&&d.name||'Day '+(di+1)).slice(0,40),order:di,ex:(Array.isArray(d&&d.exercises)?d.exercises:[]).slice(0,12).filter(e=>e&&typeof e.name==='string'&&e.name.trim()).map(e=>{
+   const name=e.name.trim().slice(0,80),m=String(e.reps??'10').match(/(\d+)\D*(\d+)?/),lo=Math.max(1,Math.min(30,m?+m[1]:10)),hi=m&&m[2]?Math.min(30,+m[2]):0;
+   if(!LIB.some(x=>x.n===norm(name))&&(ok(e.primary).length))learned[norm(name)]={name,label:ok(e.primary)[0],p:ok(e.primary),s:ok(e.secondary)};
+   const p=lastFor(name),top=p?Math.max(0,...p.e.sets.filter(z=>z.done).map(z=>+z.w||0)):0;
+   return{name,sets:Math.max(1,Math.min(8,Math.round(+e.sets||3))),reps:lo,...(hi>lo?{repsMax:hi}:{}),w:top,rest:Math.max(30,Math.min(300,Math.round(+e.rest||90))),...(typeof e.note==='string'&&e.note.trim()?{note:e.note.trim().slice(0,80)}:{})}})})).filter(d=>d.ex.length);
+  if(!days.length)throw{message:'Claude did not return a usable plan. Try again.'};
+  if(Object.keys(learned).length){const L=(S.settings.aiLib||[]).filter(x=>x&&!learned[norm(x.name)]);S.settings.aiLib=L.concat(Object.values(learned)).slice(-200)}
+  S.pb.result={summary:typeof v.summary==='string'?v.summary.slice(0,400):'',days};lsSet('wlog.pb',S.pb.result);
+ }catch(e){S.pb.err=e&&e.code==='rate_limited'?'Too many AI requests just now. Try again in a minute.':e&&e.code==='not_granted'?'Claude was not allowed to answer. Try again and allow it.':(e&&e.message)||'Building the plan failed. Try again.'}
+ S.pb.busy=false;render();const r=$('.pbr');if(r)r.scrollIntoView({block:'start',behavior:'smooth'});
+}
+function pbApply(replace){
+ const R=S.pb.result;if(!R||!planEdit())return;
+ const old=S.days.slice(),add=R.days.map(d=>({...d,id:uid('d_'),ex:d.ex.map(e=>{const{note,...rest}=e;return rest})}));
+ if(replace){old.forEach(d=>del('m',d.id));S.days=[]}
+ add.forEach((d,k)=>{d.order=S.days.length+k;S.open['d-'+d.id]=false});S.days=S.days.concat(add);add.forEach(d=>put('m',d.id,d));
+ if(S.settings.aiLib)put('m','settings',S.settings);
+ S.pb={open:false};lsSet('wlog.pb',null);render();window.scrollTo(0,0);
+ toast(replace?`Plan replaced with ${add.length} new day${add.length===1?'':'s'}.`:`Added ${add.length} day${add.length===1?'':'s'} to your plan.`,replace?()=>{S.days.forEach(d=>del('m',d.id));S.days=old;old.forEach(d=>put('m',d.id,d));render()}:()=>{add.forEach(d=>del('m',d.id));S.days=S.days.filter(d=>!add.includes(d));render()});
+}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.pb&&S.pb){const F=pbForm();F[t.dataset.pb]=t.type==='checkbox'?t.checked:t.value}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.pb&&S.pb){const F=pbForm();F[t.dataset.pb]=t.type==='checkbox'?t.checked:t.value}});
 /* ---------- weekly report ---------- */
 const monOf=k=>{const d=pd(k);d.setDate(d.getDate()-((d.getDay()+6)%7));return ds(d)};
 const addD=(k,n)=>{const d=pd(k);d.setDate(d.getDate()+n);return ds(d)};

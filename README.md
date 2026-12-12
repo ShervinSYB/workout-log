@@ -6,6 +6,7 @@ The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaS
 
 ## Features
 
+- **AI plan builder:** describe your goal, days, time, equipment and focus; Claude writes a plan you preview and keep.
 - **Plan:** training days (for example Push / Pull / Legs), each with exercises, sets, reps, target weight and rest time. Days can be added, renamed, reordered and deleted.
 - **Train:** start a day and fill in a sheet of sets.
   - Each set shows what you did last time.

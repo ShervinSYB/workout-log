@@ -395,6 +395,16 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R43.1 | While the account data loads, show "Loading your workouts…" instead of example data (an in-progress workout still shows straight away) | Done |
 | R43.2 | Once the owner has saved anything, the app remembers it and never shows example data on that device; example data only appears for a truly empty account | Done |
 
+## R44: AI plan builder (2026-12-12)
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R44.1 | "Build with AI" on the Plan tab: days per week, minutes per session, goal, experience, equipment, focus and notes; optionally start from the current plan | Done |
+| R44.2 | Claude returns a plan using library exercise names where possible (others get their muscles mapped); rep ranges, rest times and short tips | Done |
+| R44.3 | Preview before anything changes: days with muscles, exercises (sets × reps, rest), weekly sets per muscle group and groups not trained | Done |
+| R44.4 | "Replace my plan" (two taps, with Undo), "Add these days", or "Discard"; weights filled in from history where available | Done |
+| R44.5 | Needs Claude only while building; the saved plan works like a hand-written one | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |
