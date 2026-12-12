@@ -408,6 +408,14 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R44.4 | "Replace my plan" (two taps, with Undo), "Add these days", or "Discard"; weights filled in from history where available | Done |
 | R44.5 | Needs Claude only while building; the saved plan works like a hand-written one | Done |
 
+## R45: App check-up (2026-12-12)
+
+| ID | Check | Result |
+|----|-------|--------|
+| R45.1 | Code check: syntax, duplicate names, every button has an action | Passed |
+| R45.2 | Saved data can't grow without limit (AI library, breaks, weekly comments, goal log are capped) | Passed |
+| R45.3 | Long test with slow, delayed saving like the real account: AI plan builder, plan edits, superset, body weight, steps, measurements, break, weekly report, backup, workout with superset, swap, note and cardio, finish, edit, delete and undo, then reload | Passed: everything was still there after reloading |
+
 ## Ideas not wanted
 
 | Idea | Decision |

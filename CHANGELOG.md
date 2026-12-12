@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.28.3 (2026-12-12)
+- Check-up of the whole app: code checks and a long test with slow account saving. No bugs found; no code changes.
+
 ## 1.28.2 (2026-12-12)
 - Body map redrawn in anatomy-chart style with fitted muscles, fibre texture and skin-coloured joints.
 
