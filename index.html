@@ -30,6 +30,8 @@ nav{display:flex;flex-wrap:wrap;gap:4px;order:3;width:100%}
 nav a{color:#c9c9c6;text-decoration:none;font:600 17px Barlow,sans-serif;padding:10px 14px 12px;border-bottom:4px solid transparent}
 nav a:hover{color:#fff}
 nav a[aria-current]{color:#fff;border-color:#ff5446}
+.instb{background:transparent;color:#f4f4f2;border:1px solid rgba(244,244,242,.55);border-radius:8px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer}
+.instb:hover{border-color:#f4f4f2}
 .seg{display:inline-flex;border:1px solid currentColor;border-radius:8px;overflow:hidden}
 .seg button{background:none;color:inherit;border:0;padding:8px 14px;font:600 15px Barlow,sans-serif;min-height:40px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#f4f4f2;color:#141414}
@@ -380,6 +382,7 @@ table{font-size:14px}
 <header class="top">
  <div class="in">
   <h1>Workout <span>log</span></h1>
+  <button id="instApp" class="instb" type="button" hidden>Install as app</button>
   <div class="seg" role="group" aria-label="Weight unit"><button data-a="unit" data-u="kg">kg</button><button data-a="unit" data-u="lb">lb</button></div>
   <nav id="tabs"><a href="#log">Train</a><a href="#plan">Plan</a><a href="#history">History</a><a href="#body">Body</a><a href="#progress">Progress</a></nav>
  </div>
@@ -1444,6 +1447,48 @@ function drawBw(){
  };
  if(bwro)bwro.disconnect();bwro=new ResizeObserver(draw);bwro.observe(s);draw();
 }
+
+/* ---------- desktop app: install button and app icon ---------- */
+const APP_ICON_SVG=`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+ <defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26272b"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient>
+  <linearGradient id="red" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5a47"/><stop offset=".55" stop-color="#e63323"/><stop offset="1" stop-color="#a8190f"/></linearGradient>
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5f8dff"/><stop offset=".55" stop-color="#2c63e0"/><stop offset="1" stop-color="#1a3f99"/></linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f2"/><stop offset=".5" stop-color="#b9bbbf"/><stop offset="1" stop-color="#7d8086"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#d89a00"/></linearGradient>
+  <radialGradient id="glow" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#ff5446" stop-opacity=".22"/><stop offset="1" stop-color="#ff5446" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect width="1024" height="1024" fill="url(#bg)"/>
+ <rect width="1024" height="1024" fill="url(#glow)"/>
+ <ellipse cx="512" cy="790" rx="360" ry="34" fill="#000" opacity=".45"/>
+ <g transform="rotate(-18 512 512)">
+  <rect x="150" y="477" width="724" height="70" rx="14" fill="url(#steel)"/>
+  <g stroke="#6d7076" stroke-width="5" opacity=".55">
+   <line x1="400" y1="484" x2="400" y2="540"/><line x1="420" y1="484" x2="420" y2="540"/><line x1="440" y1="484" x2="440" y2="540"/><line x1="460" y1="484" x2="460" y2="540"/>
+   <line x1="564" y1="484" x2="564" y2="540"/><line x1="584" y1="484" x2="584" y2="540"/><line x1="604" y1="484" x2="604" y2="540"/><line x1="624" y1="484" x2="624" y2="540"/>
+  </g>
+  <rect x="200" y="362" width="66" height="300" rx="16" fill="url(#blue)"/>
+  <rect x="758" y="362" width="66" height="300" rx="16" fill="url(#blue)"/>
+  <rect x="272" y="292" width="90" height="440" rx="20" fill="url(#red)"/>
+  <rect x="662" y="292" width="90" height="440" rx="20" fill="url(#red)"/>
+  <rect x="280" y="306" width="10" height="412" rx="5" fill="#fff" opacity=".28"/>
+  <rect x="670" y="306" width="10" height="412" rx="5" fill="#fff" opacity=".28"/>
+  <rect x="207" y="376" width="8" height="272" rx="4" fill="#fff" opacity=".28"/>
+  <rect x="765" y="376" width="8" height="272" rx="4" fill="#fff" opacity=".28"/>
+  <rect x="362" y="447" width="26" height="130" rx="8" fill="url(#gold)"/>
+  <rect x="636" y="447" width="26" height="130" rx="8" fill="url(#gold)"/>
+ </g>
+</svg>`;
+function appIconPng(){return new Promise(ok=>{const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(img,0,0,256,256);ok(c.toDataURL('image/png'))}catch(e){ok(null)}};img.onerror=()=>ok(null);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(APP_ICON_SVG)})}
+(async()=>{
+ let desktop=null;try{desktop=window.claude&&window.claude.use?await window.claude.use('desktop'):null}catch(e){}
+ if(!desktop)return;
+ if(desktop.app&&desktop.app.dock){const png=await appIconPng();if(png)desktop.app.dock.setIcon(png).catch(()=>{});return}
+ const btn=document.getElementById('instApp');if(!btn||!desktop.install)return;
+ const offer=st=>{const open=st==='installed'&&desktop.install.open;if(open||st==='available'){btn.textContent=open?'Open app':'Install as app';btn.hidden=false}else if(st!=='opened'&&st!=='cancelled')btn.hidden=true;btn.dataset.mode=open?'open':'install'};
+ btn.addEventListener('click',()=>{const f=btn.dataset.mode==='open'?desktop.install.open:desktop.install.request;f.call(desktop.install).then(st=>{if(st==='failed')toast('Could not install the app. Try again from the Claude desktop app.');offer(st==='installed'?'installed':st)},()=>{})});
+ try{offer(await desktop.install.state())}catch(e){}
+})();
 /* ---------- export and backup ---------- */
 async function saveFile(filename,data){
  let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}

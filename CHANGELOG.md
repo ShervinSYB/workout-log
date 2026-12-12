@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.31.0 (2026-12-12)
+- **Install as app** on a computer through the Claude desktop app, with the dumbbell icon.
+- Claude's Share and Comment buttons are hidden so the app uses the full width.
+
 ## Docs (2026-12-12)
 - New user manual with screenshots: `docs/Workout-log-manual.pdf`.
 - README rewritten to cover every feature.

@@ -453,6 +453,16 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R48.2 | User manual as a PDF with pictures: `docs/Workout-log-manual.pdf` (17 pages, 10 chapters) | Done |
 | R48.3 | Manual source and screenshots kept in the repo (`docs/manual-source.html`, `docs/images/`) so it can be updated | Done |
 
+## R49: Install as an app (2026-12-12)
+
+> "lets go with the app idea"
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R49.1 | On a computer, the Claude desktop app can install Workout log as its own app (own window, dumbbell icon); an **Install as app** / **Open app** button shows where available | Done |
+| R49.2 | Claude's Share / Comment / people row is hidden so the app uses the full width, also on iPhone | Done |
+| R49.3 | A standalone iPhone app isn't possible: on phones artifacts always open inside Claude. The Shortcuts Home Screen icon stays the way to open it on iPhone | Not possible |
+
 ## Ideas not wanted
 
 | Idea | Decision |

@@ -63,6 +63,11 @@ The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaS
 - **As a Claude artifact (how it's used now):** data saves to the viewer's own Claude account through the artifact `db` capability, which is private to each person. AI features use that person's Claude account.
 - **Anywhere else:** open `index.html` in a browser, for example via GitHub Pages. Data is then saved in that browser's `localStorage`, and the AI features and account sync aren't available.
 
+## Install as an app
+
+- **Computer (Mac, Windows, Linux):** open the app in the Claude desktop app and tap **Install as app** at the top. It gets its own window and the dumbbell icon; the button then says **Open app**.
+- **iPhone:** Claude can't install artifacts as standalone apps on phones, so use the Home Screen shortcut below. The app hides Claude's Share and Comment buttons to use the full width.
+
 ## Home Screen icon (iPhone)
 
 `assets/icon-1024.png` is the app icon. To use it:
