@@ -443,6 +443,16 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R47.5 | Breaks added without duplicates; settings in the file are applied | Done |
 | R47.6 | Tested: adding a file with only new rows kept all old data; adding the same file again added nothing | Done |
 
+## R48: README and user manual (2026-12-12)
+
+> "ok now update the read me and also create a help pdf file as a manual for the app with picture"
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R48.1 | README describes everything the app does now, with screenshots and a link to the manual | Done |
+| R48.2 | User manual as a PDF with pictures: `docs/Workout-log-manual.pdf` (17 pages, 10 chapters) | Done |
+| R48.3 | Manual source and screenshots kept in the repo (`docs/manual-source.html`, `docs/images/`) so it can be updated | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

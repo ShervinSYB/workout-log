@@ -1,39 +1,67 @@
 # Workout log
 
-A web app for writing a workout plan and logging every session: weight, reps and sets, with a rest timer, history, progress charts and personal records.
+A web app for writing a training plan and logging every session: weights, reps and sets, cardio and padel. It also tracks body weight, measurements and steps, and uses Claude AI for exercise search, plan reviews, plan building and workout summaries. It's built for a phone at the gym and works on a computer too.
 
-The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaScript). It has no build step and no dependencies.
+**📘 User manual (PDF, with pictures): [docs/Workout-log-manual.pdf](docs/Workout-log-manual.pdf)**
+
+<p>
+<img src="docs/images/01-train.png" width="200" alt="Train screen">
+<img src="docs/images/04-workout.png" width="200" alt="A workout in progress">
+<img src="docs/images/10-body-map.png" width="180" alt="Body map">
+<img src="docs/images/17-weekly-report.png" width="180" alt="Weekly report">
+</p>
+
+The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaScript). It has no build step. The only thing it loads from outside is the jsPDF library, and only when you save the plan as a PDF.
 
 ## Features
 
-- **AI plan builder:** describe your goal, days, time, equipment and focus; Claude writes a plan you preview and keep.
-- **Plan:** training days (for example Push / Pull / Legs), each with exercises, sets, reps, target weight and rest time. Days can be added, renamed, reordered and deleted.
-- **Train:** start a day and fill in a sheet of sets.
-  - Each set shows what you did last time.
-  - Ticking a set starts a rest timer (+15 s / Skip).
-  - Suggests a weight increase (2.5 kg / 5 lb) when you hit every rep last time.
-  - Add exercises during the workout and write notes.
-  - A workout in progress is kept in the browser if the page closes.
-- **History:** every workout with its date, duration, sets and volume. Workouts can be edited or deleted, and a delete can be undone.
-- **Progress:** a chart per exercise of estimated 1RM (Epley), top set, volume or reps, and a table of personal records.
-- **Exercise suggestions:** type a name, a muscle ("upper chest"), equipment ("cable") or a Persian word ("سیم کش") and pick from the list, or keep typing your own name.
-- **Save and back up:** plan as PDF, history as CSV spreadsheet, full backup file, and restore from backup (History screen).
-- **Body tab:** body weight (trend, 7-day average, goal), body measurements (waist, chest, arms… with charts) and steps.
-- **Weekly report:** each week compared with the one before, with an optional Claude comment (Progress screen).
-- **Steps:** type your daily steps (e.g. from your watch); see a 30-day chart, averages and a goal.
-- **Cardio:** log minutes, distance and calories; pace and speed are worked out for you.
-- **Units:** switch between kg and lb at any time. Weights are stored in kg.
-- **First run:** example data (a Push/Pull/Legs plan and four weeks of sessions) shows how the app works. Choose "Use this plan" or "Start blank".
+### Plan
+- Training days (for example Push / Pull / Legs) with exercises, sets, reps, starting weight and rest. Days and exercises can be added, reordered (↑ ↓) and deleted (two taps, with Undo).
+- **Rep ranges** such as `8-12` with double progression: one more rep each time, then more weight once every set reaches the top of the range.
+- A **weight step** per exercise (for example 1 kg for dumbbells), plus a default.
+- **Supersets:** link an exercise to the next one (A1, A2).
+- **Cardio exercises** with minutes, distance and calories.
+- **Exercise suggestions** as you type, by name, muscle ("upper chest"), equipment ("cable") or Persian ("سیم کش"), from about 230 exercises. **Search with AI** finds anything else.
+- **AI plan builder:** choose days, time, goal, experience, equipment and focus, and Claude writes a plan you preview, then replace, add or discard.
+- **What your plan trains:** a front and back body map coloured by weekly sets per muscle group, bars per group, and an optional AI review.
+
+### Train
+- **Weekly goal** (1–7 days) with circles and a **streak** of weeks in a row.
+- **Breaks:** sick (orange), travel (pink) and rest (light green). The streak is kept, the week's goal is lowered, and the first workout after 10+ days off starts lighter.
+- **Calendar:** month view (default) and a 12-week grid, with colours for training, records, padel and breaks, plus a one-line monthly summary. Tap a day to see it or to log a missed workout.
+- **Steps** typed by hand (Garmin sync isn't possible for free).
+- **Padel** card and **Log an earlier workout** for past days.
+
+### During a workout
+- Sets are pre-filled from last time and the rep-range target. Tick a set when it's done.
+- **Silent rest timer** (+15 s / Skip); the bar flashes yellow when rest is over, so music is never interrupted.
+- **New record** alerts (heaviest ever, best set, most reps at a weight).
+- Per exercise: **History** (best set, mini chart, last sessions, "Use"), **Swap** to a same-muscle exercise, notes that come back next time, add/remove sets, move up/down, remove.
+- Supersets with "Next: A2" prompts, cardio with pace, and **Cancel** (two taps) to throw a workout away.
+- Finished exercises fold to one line. A workout in progress survives closing the app.
+- **AI coach summary** when you finish (can be turned off).
+
+### History, Body, Progress
+- **History:** every workout (edit, delete with Undo), its coach summary, and the list of breaks.
+- **Body:** body weight (trend, 7-day average, goal), measurements (waist, chest, arm… with charts) and steps (30-day chart, goal).
+- **Progress:** weekly report compared with the week before (with an optional Claude comment), cardio and sports, and lift charts (estimated 1RM, top set, volume, reps) with personal records.
+- Sections fold to one line so pages stay short.
+
+### Saving and moving data
+- **All data (CSV, zip):** plan, workouts, body weight, steps, measurements, breaks, custom exercises and settings as separate spreadsheets.
+- **Plan as PDF**, **Plan (CSV)**, **History (CSV)**, and body weight, steps and measurements as CSV.
+- **Full backup** (JSON) that restores everything exactly.
+- **Import or restore:** reads the zip, any of its CSVs (also edited in Excel or Numbers, with semicolons, decimal commas, day/month dates, kg or lb), or a backup. Choose **Add to my data** (no duplicates) or **Replace**.
+
+### General
+- kg / lb switch (distances in km or miles, measurements in cm or inches). Data is stored in kg, km and cm.
+- Decimal comma accepted everywhere (`7,5`).
+- A loading screen while data loads. Example data is shown only to a new, empty account.
 
 ## Running it
 
-- **As a Claude artifact:** data saves to the viewer's Claude account through the artifact `db` capability, which is private to each person.
-- **Anywhere else:** open `index.html` in a browser. Data is saved in that browser's `localStorage`.
-
-## Docs
-
-- [Requirements](docs/REQUIREMENTS.md): what the app must do, from the owner's requests.
-- [Changelog](CHANGELOG.md)
+- **As a Claude artifact (how it's used now):** data saves to the viewer's own Claude account through the artifact `db` capability, which is private to each person. AI features use that person's Claude account.
+- **Anywhere else:** open `index.html` in a browser, for example via GitHub Pages. Data is then saved in that browser's `localStorage`, and the AI features and account sync aren't available.
 
 ## Home Screen icon (iPhone)
 
@@ -43,5 +71,14 @@ The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaS
 2. In the **Shortcuts** app, tap **+**, add the action **Open URLs**, and paste the app's link.
 3. Tap the shortcut's name at the top, choose **Add to Home Screen**, tap the small icon, pick the saved picture, and name it "Workout log".
 
-## Moving your data
-History → Save and back up → **All data (CSV, zip)** saves everything as spreadsheets. In a fresh copy of the app, **Import or restore** reads that zip (or any of its CSV files) and brings all the data back.
+## Project files
+
+| Path | What it is |
+|------|------------|
+| `index.html` | The whole app |
+| `docs/Workout-log-manual.pdf` | User manual with screenshots |
+| `docs/manual-source.html` | Source of the manual (print it to PDF to update) |
+| `docs/images/` | Screenshots used in the manual and this README |
+| `docs/REQUIREMENTS.md` | Every request from the owner, word for word, with its status |
+| `CHANGELOG.md` | What changed in each version |
+| `assets/` | App icon |

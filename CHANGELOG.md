@@ -1,5 +1,9 @@
 # Changelog
 
+## Docs (2026-12-12)
+- New user manual with screenshots: `docs/Workout-log-manual.pdf`.
+- README rewritten to cover every feature.
+
 ## 1.30.0 (2026-12-12)
 - Import has a new **Add to my data** option that adds a CSV's rows to your existing data instead of replacing it, without duplicates.
 

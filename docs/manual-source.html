@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Workout log – User manual</title>
+<style>
+@page{size:A4;margin:16mm 16mm 18mm}
+*{box-sizing:border-box}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#1b1b1b;font-size:10.5pt;line-height:1.45;margin:0}
+h1{font-size:30pt;margin:0 0 6px;letter-spacing:-.5px}h1 span{color:#d9271c}
+h2{font-size:17pt;margin:0 0 8px;padding-top:2px;border-bottom:3px solid #d9271c;display:inline-block;padding-bottom:3px}
+h3{font-size:12pt;margin:14px 0 4px}
+p{margin:0 0 7px}ul,ol{margin:0 0 8px;padding-left:18px}li{margin:0 0 3px}
+.sec{page-break-before:always}
+.row{display:flex;gap:16px;align-items:flex-start;margin:6px 0 10px}
+.row .txt{flex:1;min-width:0}
+.shot{flex:0 0 58mm;text-align:center}
+.shot img{width:58mm;max-height:215mm;object-fit:contain;border:1px solid #d6d6d6;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.shot.wide img{width:70mm}.shot.wide{flex-basis:70mm}
+.shot .cap{font-size:8pt;color:#666;margin-top:3px}
+.two{display:flex;gap:12px;justify-content:center;margin:6px 0 10px}.two .shot{flex:0 0 56mm}
+.tip{background:#fff5d6;border-left:4px solid #f2b705;padding:7px 10px;margin:8px 0;border-radius:4px;font-size:9.5pt}
+.key{background:#eef3ff;border-left:4px solid #1d5bd8;padding:7px 10px;margin:8px 0;border-radius:4px;font-size:9.5pt}
+b.btn{display:inline-block;background:#1b1b1b;color:#fff;border-radius:5px;padding:0 5px;font-size:9pt;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:4px 0 10px}td,th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f3f3f3}
+code{font-family:Menlo,Consolas,monospace;font-size:8.8pt;background:#f3f3f3;padding:1px 3px;border-radius:3px}
+pre{font-family:Menlo,Consolas,monospace;font-size:8.5pt;background:#f3f3f3;padding:7px 9px;border-radius:5px;margin:4px 0 10px;white-space:pre-wrap}
+.cover{padding-top:18mm}
+.cover .sub{font-size:14pt;color:#555;margin-bottom:22px}
+.cover .pics{display:flex;gap:10px;margin:18px 0}.cover .pics img{width:52mm;max-height:112mm;object-fit:cover;object-position:top;border:1px solid #ddd;border-radius:10px}
+.toc{columns:2;font-size:10.5pt}.toc div{margin:0 0 4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:3px}
+</style></head><body>
+
+<div class="cover">
+ <h1>Workout <span>log</span></h1>
+ <div class="sub">User manual · version 1.30 · December 2026</div>
+ <p>Workout log is a web app for writing your training plan and logging every session: weights, reps, sets, cardio and padel. It also tracks body weight, measurements and steps, and uses Claude AI for suggestions, summaries and plans.</p>
+ <div class="pics"><img src="images/01-train.png"><img src="images/04-workout.png"><img src="images/10-body-map.png"></div>
+ <h3>Contents</h3>
+ <div class="toc">
+  <div>1. Getting started</div><div>2. Writing your plan</div><div>3. AI plan builder and muscle map</div><div>4. The Train screen</div><div>5. During a workout</div><div>6. History</div><div>7. Body: weight, measurements, steps</div><div>8. Progress and weekly report</div><div>9. Saving, exporting and importing</div><div>10. Tips and questions</div>
+ </div>
+</div>
+
+<div class="sec"><h2>1. Getting started</h2>
+<div class="row"><div class="txt">
+<h3>Opening the app</h3>
+<p>The app runs inside Claude. Open it from its link, or from the Home Screen icon you made with the iPhone Shortcuts app. Your data is saved to your Claude account, so it is the same on every device where you sign in. The line under the tabs says <i>"Saved to your account"</i>.</p>
+<h3>The five tabs</h3>
+<table>
+<tr><td><b>Train</b></td><td>Weekly goal, steps, calendar, and the buttons that start a workout.</td></tr>
+<tr><td><b>Plan</b></td><td>Your training days and exercises, the muscle map and the AI plan builder.</td></tr>
+<tr><td><b>History</b></td><td>Every workout you've logged, breaks, and saving or importing files.</td></tr>
+<tr><td><b>Body</b></td><td>Body weight, measurements and daily steps.</td></tr>
+<tr><td><b>Progress</b></td><td>Weekly report, cardio and sports, lifts and personal records.</td></tr>
+</table>
+<h3>kg or lb</h3>
+<p>The <b>kg / lb</b> switch at the top right changes every weight in the app. Distances follow it (km or miles) and so do measurements (cm or inches).</p>
+<h3>Folded sections</h3>
+<p>Most sections show as one line with a short summary. Tap the line (or the <b>⌄</b> arrow) to open it, and tap again to close it. The app remembers what you opened.</p>
+<div class="tip"><b>First time:</b> a new, empty account shows example data so you can see how things work. Tap <b>Use this plan</b> to keep the example plan, or <b>Start blank</b> to write your own. Your first save replaces the example.</div>
+</div><div class="shot"><img src="images/01-train.png"><div class="cap">The Train screen</div></div></div>
+</div>
+
+<div class="sec"><h2>2. Writing your plan</h2>
+<div class="row"><div class="txt">
+<p>Open the <b>Plan</b> tab. Each training day (for example Push, Pull, Legs) is one folded line showing how many exercises it has and its main muscles. Tap a day to edit it.</p>
+<h3>Days</h3>
+<ul><li><b class="btn">+ Add day</b> creates a new day.</li><li><b>Move up / Move down</b> change the order of days.</li><li><b>Delete day</b> needs two taps: the button turns red and says <i>Tap again</i>. You get a few seconds to <b>Undo</b>.</li></ul>
+<h3>Exercises</h3>
+<p>Each exercise row has a name, then <b>Sets</b>, <b>Reps</b>, <b>kg</b> (starting weight) and <b>Rest</b> in seconds.</p>
+<ul>
+<li><b>Rep range:</b> type <code>8,12</code> or <code>8-12</code> in Reps for a range (see "Rep ranges" in section 5).</li>
+<li><b>Weight step:</b> how much to add when you've earned it, for example 1 kg for dumbbells. Leave it empty to use the default at the bottom of the Plan.</li>
+<li><b>↑ ↓</b> move the exercise, <b>×</b> removes it.</li>
+<li><b>Superset ↓</b> links an exercise to the one below it (see section 5).</li>
+<li><b>Cardio</b> switches an exercise to minutes, distance and calories instead of sets and reps.</li>
+<li><b>+ Add exercise</b> adds a new row.</li>
+</ul>
+<div class="tip">Weights accept a comma or a dot: <code>7,5</code> and <code>7.5</code> both work.</div>
+</div><div class="shot"><img src="images/09-plan-day.png"><div class="cap">Editing a plan day</div></div></div>
+<div class="row"><div class="txt">
+<h3>Exercise suggestions</h3>
+<p>When you tap an exercise name, a list of suggestions opens. Type part of a name, a muscle ("upper chest"), equipment ("cable") or a Persian word ("سیم کش"). Tap a suggestion to use it, or just keep typing your own name.</p>
+<p>The last line is <b>Search with AI</b>: tap it and Claude suggests matching exercises for anything that isn't in the list. Exercises found this way are remembered, with their muscles.</p>
+</div><div class="shot"><img src="images/12-suggestions.png"><div class="cap">Suggestions for "upper chest"</div></div></div>
+</div>
+
+<div class="sec"><h2>3. AI plan builder and muscle map</h2>
+<div class="row"><div class="txt">
+<h3>Build a plan with AI</h3>
+<ol>
+<li>On <b>Plan</b>, tap <b>Build with AI</b>.</li>
+<li>Choose days per week, minutes per session, goal, experience and equipment. Optionally add a focus ("upper chest and shoulders") and notes ("padel on Saturdays, sore left knee").</li>
+<li>Tap <b>Build my plan</b>. Claude writes a plan in a few seconds.</li>
+<li>Check the preview, then choose <b>Replace my plan</b> (two taps, with Undo), <b>Add these days</b>, or <b>Discard</b>.</li>
+</ol>
+<p>Weights are filled in from your history where possible. Claude is only needed while building: the saved plan works like one you wrote yourself.</p>
+</div><div class="shot"><img src="images/11-ai-builder.png"><div class="cap">The plan builder form</div></div></div>
+<div class="row"><div class="txt">
+<h3>What your plan trains</h3>
+<p>Open <b>What your plan trains</b> on the Plan tab to see:</p>
+<ul>
+<li><b>A body map</b>, front and back, coloured by sets per week for each muscle group:<br>
+<span class="dot" style="background:#ccc"></span>none &nbsp;<span class="dot" style="background:#1d5bd8"></span>under 10 sets &nbsp;<span class="dot" style="background:#d9271c"></span>10–20 &nbsp;<span class="dot" style="background:#f2b705"></span>over 20</li>
+<li>Switch between <b>Plan</b> (what the plan trains each week) and <b>Last 7 days</b> (what you actually did).</li>
+<li>Tap a muscle to see its sets and which exercises train it.</li>
+<li><b>Bars per muscle group</b>, with the common 10–20 sets target. Helper muscles count as half a set.</li>
+<li><b>AI review:</b> <b>Check my plan with AI</b> gives a short comment and 3–5 suggestions.</li>
+</ul>
+<p>Each plan day also shows its muscle tags. A yellow <i>Not recognised</i> tag means the app doesn't know that exercise's muscles; use AI search or the AI review to teach it.</p>
+</div><div class="shot"><img src="images/10-body-map.png"><div class="cap">Body map and weekly sets</div></div></div>
+</div>
+
+<div class="sec"><h2>4. The Train screen</h2>
+<div class="row"><div class="txt">
+<h3>Weekly goal and streak</h3>
+<p>The top shows "<b>X of Y days this week</b>" with one circle per day. Use <b>− / +</b> to set your goal (1–7 days a week). Lifting, padel and cardio days all count, and two sessions on one day count as one. Your <b>streak</b> is the number of weeks in a row you reached the goal.</p>
+<h3>Breaks: sick, travelling or resting</h3>
+<p>Tap <b>Sick, travelling or resting? Log a break</b>, choose the type and dates, and save. You can also tap a day in the calendar and choose Sick, Travel or Rest. During a break the week's goal is lowered, a full week off is paused, and <b>your streak is kept</b>. After 10 or more days without lifting, the next workout starts lighter (90%, or 80% after 3+ weeks).</p>
+<h3>Steps</h3>
+<p>Type today's steps from your watch or phone and tap <b>Save</b>.</p>
+<h3>Calendar</h3>
+<p><b>Month</b> shows the current month; use <b>‹ ›</b> to change month. <b>12 weeks</b> shows a grid of the last 12 weeks. A line under the month summarises it (workouts, kg lifted, padel time, records, body weight change, steps, breaks).</p>
+<p>Colours: <span class="dot" style="background:#d9271c"></span>trained <span class="dot" style="background:#f2b705"></span>record <span class="dot" style="background:#8ab4f8"></span>padel or sport <span class="dot" style="background:#f39a3c"></span>sick <span class="dot" style="background:#f48fb1"></span>travel <span class="dot" style="background:#a5d6a7"></span>rest. Tap a day to see what you did, or to log a missed workout or break.</p>
+</div><div class="shot"><img src="images/02-calendar.png"><div class="cap">Month calendar with breaks and records</div></div></div>
+<div class="row"><div class="txt">
+<h3>Starting a workout</h3>
+<p>Further down are your plan days, each with <b>Start</b>. There is also a <b>Padel</b> card (<b>Log padel</b>) and <b>Start empty</b> for a workout without a plan.</p>
+<p><b>Log an earlier workout</b> lets you pick a past date first, for example last Tuesday. The workout is then saved on that date, and the rest timer is switched off while you fill it in.</p>
+</div><div class="shot"><img src="images/03-start.png"><div class="cap">Plan day cards and padel</div></div></div>
+</div>
+
+<div class="sec"><h2>5. During a workout</h2>
+<div class="row"><div class="txt">
+<h3>Logging sets</h3>
+<p>Each exercise shows its sets with <b>kg</b> and <b>Reps</b> boxes, already filled with a suggestion from last time. Change any box, then tap the <b>tick</b> when the set is done. Once all sets of an exercise are ticked, it folds to one line so the next exercise is near the top.</p>
+<h3>The black bar</h3>
+<p>The bar at the top shows the day, the time so far, sets done and weight lifted. After you tick a set, the <b>rest countdown</b> appears with <b>+15s</b> and <b>Skip</b>. When rest is over, the bar <b>flashes yellow</b>. There's no sound, so your music is never interrupted. <b>Cancel</b> (two taps) throws the workout away without saving.</p>
+<h3>Rep ranges (double progression)</h3>
+<p>With a range like 8–12 the app suggests one more rep per set than last time. Once you reach the top of the range on every set, it adds the weight step and starts again at the bottom. The blue hint under the name tells you the target.</p>
+<h3>Records</h3>
+<p>Beat your best and a yellow <b>New record!</b> message appears at once: heaviest ever, best set ever (estimated one-rep max), or most reps at that weight.</p>
+</div><div class="shot"><img src="images/04-workout.png"><div class="cap">A workout in progress</div></div></div>
+<div class="two"><div class="shot"><img src="images/05-exercise-history.png"><div class="cap">History: your best and last sessions</div></div><div class="shot"><img src="images/06-swap.png"><div class="cap">Swap: same-muscle alternatives</div></div></div>
+</div>
+<div class="sec">
+<div class="row"><div class="txt">
+<h3>Buttons on each exercise</h3>
+<ul>
+<li><b>History</b> shows your best set, a mini chart and your last sessions. <b>Use</b> copies an old session's numbers into today.</li>
+<li><b>Swap</b> replaces the exercise with another one for the same muscles (useful when a machine is busy). Sets you've done stay with the old exercise. Tick <i>Also change it in my plan</i> to make it permanent.</li>
+<li><b>+ Add note</b>, for example "seat height 4". The note comes back next time.</li>
+<li><b>+ Add set / Remove last set</b>, <b>↑ Up / ↓ Down</b> (this workout only), and <b>Remove exercise</b>.</li>
+</ul>
+<h3>Supersets</h3>
+<p>Linked exercises sit in a blue box, labelled A1, A2. After a set of A1 there's no rest: the bar says <i>Next: A2</i>. After the same set of A2 the normal rest timer starts. <b>Unlink</b> splits them for this workout only.</p>
+<h3>Cardio and padel</h3>
+<p>Cardio exercises have <b>Minutes</b>, <b>Distance</b> and <b>Calories</b>, and the app shows your pace. Padel and other sports have minutes and calories.</p>
+<h3>Adding exercises and finishing</h3>
+<p>At the bottom, <b>Add an exercise</b> adds anything to today's workout. Add notes for the whole workout if you like, then tap <b>Finish workout</b>. Only sets you ticked are saved. If the app closes mid-workout, the workout is kept on the phone until you finish or discard it.</p>
+<div class="key"><b>AI coach:</b> after you finish, Claude writes 2–3 sentences comparing the workout with last time, plus a "Next time" tip. You can turn this off with the switch under Finish workout.</div>
+</div><div class="shot"><img src="images/07-superset.png"><div class="cap">A superset (A1 + A2)</div></div></div>
+</div>
+
+<div class="sec"><h2>6. History</h2>
+<div class="row"><div class="txt">
+<p>The <b>History</b> tab lists every workout as one line: date, day, sets, weight lifted and a <b>Record</b> tag. Tap a line to see every set.</p>
+<ul>
+<li><b>Edit</b> reopens the workout so you can fix numbers, then save.</li>
+<li><b>Delete</b> needs two taps, and you get a few seconds to <b>Undo</b>.</li>
+<li><b>Coach</b> shows the AI summary. <b>Summarize with AI</b> or <b>Redo</b> asks Claude for one.</li>
+</ul>
+<p>Breaks are listed at the top with <b>Edit</b>. The <b>Save and back up</b> box is described in section 9.</p>
+</div><div class="shot"><img src="images/14-history-item.png"><div class="cap">An opened workout with its coach summary</div></div></div>
+<div class="row"><div class="txt">
+<h3>A day in the calendar</h3>
+<p>Tapping a day in the Train calendar shows the same detail for that day: workouts, padel, steps and any break. From there you can also log a missed workout or mark the day as a break.</p>
+</div><div class="shot"><img src="images/19-day-detail.png"><div class="cap">The day view for a padel day</div></div></div>
+</div>
+
+<div class="sec"><h2>7. Body: weight, measurements, steps</h2>
+<div class="row"><div class="txt">
+<h3>Body weight</h3>
+<p>Type your weight, check the date (today by default) and tap <b>Save</b>. One entry per day; saving again replaces it. The chart shows each weigh-in as a dot and a red 7-day average line. Add an optional <b>goal weight</b> to see a blue goal line and how much is left. <b>All entries</b> lets you edit or delete.</p>
+<div class="tip">Weigh yourself in the morning, before eating, for a reliable trend.</div>
+<h3>Measurements</h3>
+<p>Choose what to track (neck, chest, waist, hips, arm, thigh, calf), type your numbers and tap <b>Save measurements</b>. Each measurement gets a card with a mini chart and the change over 30 days and since you started. A short tip under each box explains how to measure.</p>
+<h3>Steps</h3>
+<p>Steps you save on the Train screen appear here as a 30-day bar chart, with your 7-day average, your best day and an optional daily goal.</p>
+</div><div class="shot"><img src="images/15-body-weight.png"><div class="cap">Body weight with goal line</div></div></div>
+<div class="row"><div class="shot wide" style="margin:0 auto"><img src="images/16-measurements.png"><div class="cap">Measurements</div></div></div>
+</div>
+
+<div class="sec"><h2>8. Progress and weekly report</h2>
+<div class="row"><div class="txt">
+<h3>Weekly report</h3>
+<p>Shows this week so far; use <b>‹</b> to go back to earlier weeks. It shows workouts, weight lifted, padel and sport time, records, average steps and body weight change, each compared with the week before (▲ / ▼). It also shows your weekly goal, records, sets per muscle group and any measurements that week.</p>
+<p><b>Ask Claude about this week</b> gives a short comment and one tip for next week. On Mondays and Tuesdays, the Train screen reminds you that last week's report is ready.</p>
+<h3>Cardio and sports</h3>
+<p>Sessions, total time and distance in the last 30 days for each activity.</p>
+</div><div class="shot"><img src="images/17-weekly-report.png"><div class="cap">Weekly report</div></div></div>
+<div class="row"><div class="txt">
+<h3>Lifts and records</h3>
+<p>Choose an exercise to see its chart: <b>Est. 1RM</b> (estimated one-rep max), <b>Top set</b>, <b>Volume</b> or <b>Reps</b>. Yellow dots are record days. Below the chart, <b>Personal records</b> lists every exercise with your best set, estimated max for 1 rep, sessions and last date.</p>
+<div class="key"><b>Estimated one-rep max</b> is roughly the heaviest weight you could lift once, worked out from your best set (weight × (1 + reps ÷ 30)). You never need to try it; it's one number for comparing progress.</div>
+</div><div class="shot"><img src="images/18-lifts.png"><div class="cap">Lift chart</div></div></div>
+</div>
+
+<div class="sec"><h2>9. Saving, exporting and importing</h2>
+<div class="row"><div class="txt">
+<p>Open <b>History → Save and back up</b>. Files go to your phone's Files app (choose <i>Save to Files</i>) or your computer's Downloads. Claude asks you to confirm each save.</p>
+<table>
+<tr><th>Button</th><th>What you get</th></tr>
+<tr><td><b>All data (CSV, zip)</b></td><td>One zip with a spreadsheet for each kind of data: plan, workouts, body weight, steps, measurements, breaks, custom exercises, settings.</td></tr>
+<tr><td><b>Plan as PDF</b></td><td>A printable plan with muscles per day.</td></tr>
+<tr><td><b>Plan (CSV)</b></td><td>One row per plan exercise.</td></tr>
+<tr><td><b>History (CSV)</b></td><td>One row per set, plus cardio rows.</td></tr>
+<tr><td><b>Body weight / Steps / Measurements (CSV)</b></td><td>One row per date.</td></tr>
+<tr><td><b>Full backup</b></td><td>Everything in one file, including AI reviews, for restoring the app exactly.</td></tr>
+</table>
+<h3>Importing</h3>
+<ol><li>Tap <b>Import or restore</b> and choose the zip, one or more CSV files, or a full backup.</li>
+<li>The app shows what it found.</li>
+<li>Choose:<ul><li><b>Add to my data</b> keeps everything and adds what's new. Workouts already in the app aren't added twice, a date that already has a number gets the file's number, and plan exercises with the same name are updated.</li><li><b>Replace</b> (two taps) swaps your data for the file's. Only the kinds of data in the files are replaced. There is no undo.</li></ul></li></ol>
+<p>To move to a new device or a fresh copy of the app: export <b>All data</b>, then import the zip there.</p>
+</div><div class="shot"><img src="images/13-history.png"><div class="cap">Save and back up</div></div></div>
+<h3>Writing your own CSV</h3>
+<p>You can edit the files in Excel, Numbers or Google Sheets, or write new rows yourself, then import them with <b>Add to my data</b>. The simplest workout file needs only these columns, one row per set:</p>
+<pre>Date,Day,Exercise,Set,Weight (kg),Reps
+2026-12-11,Push,Bench press,1,75,5
+2026-12-11,Push,Bench press,2,75,5</pre>
+<p>Dates can be written <code>2026-12-11</code> or <code>11/12/2026</code> (day/month). Semicolons and decimal commas are fine. The unit in the column name (kg/lb, km/mi, cm/in) tells the app how to convert. For a cardio row, leave Set empty and fill <code>Minutes</code>, <code>Distance (km)</code> and <code>Calories</code>.</p>
+</div>
+
+<div class="sec"><h2>10. Tips and questions</h2>
+<table>
+<tr><th style="width:38%">Question</th><th>Answer</th></tr>
+<tr><td>What does "no weight set" or "BW" mean?</td><td>"No weight set" means the plan weight is 0; type a starting weight in the Plan. BW (bodyweight) is shown only for exercises like pull-ups, dips and push-ups.</td></tr>
+<tr><td>Can I type 7,5?</td><td>Yes. A comma or a dot both work, everywhere.</td></tr>
+<tr><td>I forgot to log a workout.</td><td>Use <b>Log an earlier workout</b> on Train, or tap the day in the calendar.</td></tr>
+<tr><td>I'm sick or travelling.</td><td>Log a break. Your streak is kept and the next workout starts lighter after a long break.</td></tr>
+<tr><td>Can I stop a workout without saving?</td><td><b>Cancel</b> in the black bar, then <b>Tap again</b>.</td></tr>
+<tr><td>Will the app interrupt my music?</td><td>No. The rest timer is silent; the bar flashes yellow when rest is over.</td></tr>
+<tr><td>Why do I need Claude?</td><td>The app lives in Claude and saves to your Claude account. AI features (AI search, plan review, plan builder, coach summary, weekly comment) use your Claude account; everything else works without AI.</td></tr>
+<tr><td>Garmin or Apple Health sync?</td><td>Not available for free. Type steps by hand on the Train screen.</td></tr>
+<tr><td>Something looks old after an update.</td><td>Close the app completely and open it again.</td></tr>
+<tr><td>Where's the code?</td><td>On GitHub at <code>ShervinSYB/workout-log</code>, with all requirements in <code>docs/REQUIREMENTS.md</code>.</td></tr>
+</table>
+<div class="tip">Tap a section's title line to fold or unfold it. Two-tap buttons (Delete, Cancel, Replace) turn red and say <i>Tap again</i>: tap again within 4 seconds to confirm.</div>
+</div>
+</body></html>
