@@ -1048,7 +1048,7 @@ function stepsBox(){
 function stepsSection(){
  const L=stSorted(),g=+S.settings.stepGoal||0,a7=stAvg(L,7),a30=stAvg(L,30),last=L[L.length-1];
  const best=L.reduce((a,x)=>!a||x.n>a.n?x:a,null),hit=g?L.filter(x=>x.date>=ds(new Date(Date.now()-29*864e5))&&x.n>=g).length:0;
- return`<h2 style="margin-bottom:14px">${a7!=null?`Steps: <span class="nw">${nfmt(a7)}</span> a day this week`:'Steps'}</h2>
+ return`<h2 style="margin-bottom:14px">${a7!=null?`Steps: <span class="nw">${nfmt(a7)}</span> a day, last 7 days`:'Steps'}</h2>
  ${stForm(2)}
  ${L.length?`<div class="figs" style="margin:18px 0 8px"><div class="fg"><div class="big nw">${nfmt(last.n)}</div><span class="mut small">${last.date===today()?'today':fd(last.date,{day:'numeric',month:'short'})}</span></div><div class="fg"><div class="big nw">${a30!=null?nfmt(a30):'–'}</div><span class="mut small">a day, 30-day average</span></div><div class="fg"><div class="big nw">${g?hit:nfmt(best.n)}</div><span class="mut small">${g?'days at goal in 30 days':'best day, '+fd(best.date,{day:'numeric',month:'short'})}</span></div></div>
  <div class="fig" style="min-height:220px;margin-top:8px"><svg id="stch" role="img" aria-label="Daily steps, last 30 days"></svg></div>`:'<p class="empty" style="padding:20px 0">Type your steps from your watch each day to see the trend.</p>'}

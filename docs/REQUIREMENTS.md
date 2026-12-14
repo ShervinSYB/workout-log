@@ -460,7 +460,7 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | ID | Requirement | Status |
 |----|-------------|--------|
 | R49.1 | On a computer, the Claude desktop app can install Workout log as its own app (own window, dumbbell icon); an **Install as app** / **Open app** button shows where available | Done |
-| R49.2 | Claude's Share / Comment / people row is hidden so the app uses the full width, also on iPhone | Done |
+| R49.2 | Hide Claude's Share / Comment / people row | Declared, but the iPhone Claude app still shows its own round buttons at the top (close, comment, share, ⋯); a page can't remove those |
 | R49.3 | A standalone iPhone app isn't possible: on phones artifacts always open inside Claude. The Shortcuts Home Screen icon stays the way to open it on iPhone | Not possible |
 
 ## R50: Publish on the App Store, from Windows 11 (2026-12-12)
@@ -480,6 +480,14 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 |----|-------------|--------|
 | R51.1 | The "report for last week is ready" note on Train shows from **Monday 12:00** until the end of Tuesday (it used to show from Monday 00:00) | Done |
 | R51.2 | If Sunday's steps aren't logged, the note says so, with an **Add them** link that opens the steps box set to Sunday | Done |
+
+## R52: Steps title (2026-12-14)
+
+> "this title is misleading. it should be for the last 7 days not this week"
+
+| ID | Problem | Status |
+|----|---------|--------|
+| R52.1 | The Steps title said "a day this week", but the number is the average of the last 7 days | Fixed: now "Steps: 4,776 a day, last 7 days" |
 
 ## Ideas not wanted
 

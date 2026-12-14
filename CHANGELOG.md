@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.31.2 (2026-12-14)
+- Steps title now says "a day, last 7 days" instead of "this week".
+- Correction: the iPhone Claude app keeps its own buttons at the top; only the web and desktop row can be hidden.
+
 ## 1.31.1 (2026-12-14)
 - The weekly report note appears from Monday noon, and reminds you to add Sunday's steps if they're missing.
 

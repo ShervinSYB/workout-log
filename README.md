@@ -66,7 +66,7 @@ The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaS
 ## Install as an app
 
 - **Computer (Mac, Windows, Linux):** open the app in the Claude desktop app and tap **Install as app** at the top. It gets its own window and the dumbbell icon; the button then says **Open app**.
-- **iPhone:** Claude can't install artifacts as standalone apps on phones, so use the Home Screen shortcut below. The app hides Claude's Share and Comment buttons to use the full width.
+- **iPhone:** Claude can't install artifacts as standalone apps on phones, so use the Home Screen shortcut below. The round buttons at the top of the iPhone Claude app (close, comment, share, ⋯) belong to Claude and stay.
 
 ## App Store (planned)
 
