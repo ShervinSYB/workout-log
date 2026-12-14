@@ -472,6 +472,15 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R50.1 | A full step-by-step plan for an iPhone (and optional Android) app built without a Mac: [APP-STORE-GUIDE.md](APP-STORE-GUIDE.md) | Done |
 | R50.2 | Turn the app into a Capacitor phone app, with on-device storage, Apple Health steps, a cloud Mac build, TestFlight and store submission | Planned, not started: waiting for the owner's go-ahead and the Phase 0 decisions (AI on or off, sync) |
 
+## R51: Weekly report reminder timing (2026-12-14)
+
+> "prepare it after half a day is passed in the next week, for example i hadnt put the steps of yesterday yet and the report was already there"
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R51.1 | The "report for last week is ready" note on Train shows from **Monday 12:00** until the end of Tuesday (it used to show from Monday 00:00) | Done |
+| R51.2 | If Sunday's steps aren't logged, the note says so, with an **Add them** link that opens the steps box set to Sunday | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

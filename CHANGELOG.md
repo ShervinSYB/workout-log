@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.31.1 (2026-12-14)
+- The weekly report note appears from Monday noon, and reminds you to add Sunday's steps if they're missing.
+
 ## 1.31.0 (2026-12-12)
 - **Install as app** on a computer through the Claude desktop app, with the dumbbell icon.
 - Claude's Share and Comment buttons are hidden so the app uses the full width.

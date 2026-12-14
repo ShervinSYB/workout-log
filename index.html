@@ -910,6 +910,7 @@ const A={
  msTrack(b){if(!S.ready)return;const k=b.dataset.k,cur=msSel();S.settings.measSel=cur.includes(k)?cur.filter(x=>x!==k):MEAS_KEYS.filter(x=>cur.includes(x)||x===k);if(!S.sample)put('m','settings',S.settings);render()},
  xSt(){exportStCsv()},
  stSave(b){stSave(b.dataset.where)},
+ stDay(b){S.stForm={date:b.dataset.d,v:''};S.open['t-steps']=true;lsSet('wlog.open',S.open);render();const el=$('#stIn1');if(el){el.scrollIntoView({block:'center'});el.focus()}},
  stEdit(b){const x=S.st.find(y=>y.id===b.dataset.id);if(!x)return;S.stForm={date:x.date,v:String(x.n)};render();const el=$('#stIn2');if(el){el.focus();el.scrollIntoView({block:'center'})}},
  stDel(b){if(!armed(b)||!canWrite())return;const i=S.st.findIndex(y=>y.id===b.dataset.id);if(i<0)return;const x=S.st.splice(i,1)[0];del('t',x.id);render();toast(`Deleted ${x.n.toLocaleString()} steps on ${fd(x.date)}.`,()=>{S.st.push(x);put('t',x.id,x);render()})},
  bwSave(){bwSave()},
@@ -1362,9 +1363,11 @@ function weekSection(){
  </section><hr class="sep">`;
 }
 function weekBanner(){
- const now=pd(today()),dow=now.getDay();if(dow!==1&&dow!==2)return'';
+ // shown from Monday 12:00 until the end of Tuesday, so Sunday's steps and late logs can go in first
+ const t=new Date(),dow=t.getDay();if(!((dow===1&&t.getHours()>=12)||dow===2))return'';
  const lw=addD(monOf(today()),-7),W=weekStats(lw);if(!W.any||S.sample)return'';
- return`<p class="wban"><b>Your report for last week is ready.</b> ${W.lift} workout${W.lift===1?'':'s'}${W.sport?`, ${W.sport} padel/sport`:''}. <a href="#progress" data-a="wkOpen" data-w="${lw}">See it</a></p>`;
+ const sun=addD(lw,6),noSun=S.st.length&&!S.st.some(x=>x.date===sun);
+ return`<p class="wban"><b>Your report for last week is ready.</b> ${W.lift} workout${W.lift===1?'':'s'}${W.sport?`, ${W.sport} padel/sport`:''}. <a href="#progress" data-a="wkOpen" data-w="${lw}">See it</a>${noSun?`<br><span class="small">Sunday's steps aren't logged yet. <a href="#log" data-a="stDay" data-d="${sun}">Add them</a> first for a complete report.</span>`:''}</p>`;
 }
 async function weekAI(){
  const ws=S.wkSel||monOf(today());if(S.wkBusy)return;S.wkBusy=true;S.wkErr='';render();
