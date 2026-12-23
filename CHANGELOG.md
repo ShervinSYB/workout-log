@@ -2,6 +2,7 @@
 
 ## 1.32.1 (2026-12-23)
 - Leg press animation: the knee bent the wrong way. Fixed.
+- Feet in all animations now have a heel and sit at a natural angle to the shin.
 
 ## 1.32.0 (2026-12-23)
 - **How to** on each exercise during a workout: an animated figure of the movement plus form tips. Covers 217 of 240 library exercises.

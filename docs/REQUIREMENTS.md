@@ -509,6 +509,7 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R54.2 | Cover the exercise library | Done: 36 movement types cover 217 of 240 library exercises, including every exercise in the owner's plan. Sports, bikes and a few floor exercises have none |
 | R54.3 | Works in dark and light mode and on phone width; respects "reduce motion" (shows start and end positions instead) | Done |
 | R54.4 | Bug: in the leg press animation the knee bent backward | Fixed: the knee now bends toward the chest; every figure's knee direction was checked |
+| R54.5 | Bug: feet were a fixed line pointing forward (through the leg press platform), with no heel | Fixed: feet sit at a right angle to the shin, with a heel; flat on platforms and floors, toes tucked in push-ups and planks |
 
 ## Ideas not wanted
 

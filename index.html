@@ -1197,10 +1197,11 @@ function side(p){
  const a1=arm(p.hand,p.hb||1,p.ua,p.fa),a2=arm(p.hand2||(p.hand?[pt(p.hand).x-3,pt(p.hand).y+1]:null),p.hb2||p.hb||1,p.ua2??p.ua,p.fa2??p.fa);
  const leg=(ft,s,th,sh)=>{if(th!=null){const k=add(H,33,th);return{e:k,h:add(k,32,sh)}}return ik(H,ft,33,32,s)};
  const l1=leg(p.foot,p.fb||1,p.th,p.sh),l2=leg(p.foot2||(p.foot?[pt(p.foot).x-3,pt(p.foot).y]:null),p.fb2||p.fb||1,p.th2??p.th,p.sh2??p.sh);
- const toe=(l,ta)=>p.toeAt?pt(p.toeAt):add(l.h,10,ta??(p.toe??0));
+ const shA=l=>Math.atan2(-(l.h.y-l.e.y),l.h.x-l.e.x)/R,ang=(l,ta)=>ta??p.toe??(shA(l)+90*(p.face||1));
+ const toe=(l,ta)=>p.toeAt?pt(p.toeAt):add(l.h,10,ang(l,ta)),heel=(l,ta)=>p.toeAt?l.h:add(l.h,3.5,ang(l,ta)+180);
  const J={H,S,Hd,h:a1.h,e:a1.e,h2:a2.h,e2:a2.e,k:l1.e,f:l1.h,p};
- const far=`<g opacity=".32">${L(H,l2.e,8)}${L(l2.e,l2.h,7)}${L(l2.h,toe(l2,p.toe2),5)}${L(S,a2.e,7)}${L(a2.e,a2.h,6)}</g>`;
- const near=`${L(H,l1.e,8)}${L(l1.e,l1.h,7)}${L(l1.h,toe(l1),5)}${L(S,a1.e,7)}${L(a1.e,a1.h,6)}`;
+ const far=`<g opacity=".32">${L(H,l2.e,8)}${L(l2.e,l2.h,7)}${L(heel(l2,p.toe2),toe(l2,p.toe2),5)}${L(S,a2.e,7)}${L(a2.e,a2.h,6)}</g>`;
+ const near=`${L(H,l1.e,8)}${L(l1.e,l1.h,7)}${L(heel(l1),toe(l1),5)}${L(S,a1.e,7)}${L(a1.e,a1.h,6)}`;
  return{J,svg:far+L(H,S,13)+C(Hd,8.5,'fill="var(--ink)" stroke="none"')+near};
 }
 /* front-view figure */
@@ -1249,9 +1250,9 @@ T.row=v=>{if(v.chest)return{frames:[{hip:[80,112],t:45,foot:[112,147],fb:-1,hb:1
 T.pulldown=v=>({frames:[{hip:[96,112],t:92,foot:[132,147],fb:-1,hb:-1,hand:[100,14]},{hip:[96,112],t:92,foot:[132,147],fb:-1,hb:-1,hand:[104,56]}],stat:pan([[76,116],[114,116]])+pan([[96,118],[96,G]],4)+pan([[120,96],[134,96]],6)+ground,eq:J=>(v.machine?'':cable([100,-34],J.h))+grip(J.h)});
 T.pullup=v=>({frames:[{hip:[98,82],t:90,th:-100,sh:-125,hand:[98,-18],hb:-1},{hip:[98,52],t:90,th:-100,sh:-125,hand:[98,-18],hb:-1}],stat:pan([[60,-18],[150,-18]],4),eq:J=>''});
 T.dip=v=>({frames:[{hip:[102,58],t:90,th:-100,sh:-150,hand:[106,61],hb:1},{hip:[96,84],t:84,th:-100,sh:-150,hand:[106,61],hb:1}],stat:pan([[80,64],[140,64]],5)+pan([[130,64],[130,G]],4)+ground,eq:J=>''});
-T.pushup=v=>{const H1=[109,116],H2=[117,135];return{frames:[{hip:H1,t:154.7,foot:[168,143],fb:1,hand:[66,147],hb:-1},{hip:[101.4,133.5],t:171,foot:[166,144],fb:1,hand:[66,147],hb:-1}],stat:ground,eq:J=>''}};
-T.scap=v=>v.wall?{frames:[{hip:[122,84],t:136,foot:[150,147],fb:1,hand:[38,40],hb:1},{hip:[120,84],t:140,foot:[150,147],fb:1,hand:[38,40],hb:1}],stat:pan([[34,-30],[34,G]],5)+ground,eq:J=>''}
- :{frames:[{hip:[109,116],t:154.7,foot:[168,143],fb:1,hand:[66,147],hb:-1},{hip:[109,118],t:159,foot:[168,143],fb:1,hand:[66,147],hb:-1}],stat:ground,eq:J=>''};
+T.pushup=v=>{const H1=[109,116],H2=[117,135];return{frames:[{hip:H1,t:154.7,foot:[168,143],fb:1,hand:[66,147],hb:-1,face:-1},{hip:[101.4,133.5],t:171,foot:[166,144],fb:1,hand:[66,147],hb:-1,face:-1}],stat:ground,eq:J=>''}};
+T.scap=v=>v.wall?{frames:[{hip:[122,84],t:136,foot:[150,147],fb:1,hand:[38,40],hb:1,face:-1},{hip:[120,84],t:140,foot:[150,147],fb:1,hand:[38,40],hb:1,face:-1}],stat:pan([[34,-30],[34,G]],5)+ground,eq:J=>''}
+ :{frames:[{hip:[109,116],t:154.7,foot:[168,143],fb:1,hand:[66,147],hb:-1,face:-1},{hip:[109,118],t:159,foot:[168,143],fb:1,hand:[66,147],hb:-1,face:-1}],stat:ground,eq:J=>''};
 T.squat=v=>{const fr=[{hip:[104,82],t:88,foot:[110,147],fb:-1,hb:1},{hip:[78,110],t:58,foot:[110,147],fb:-1,hb:1}];
  const arms=v.goblet?J=>({hand:add(add(J.S,10,J.p.t+180),16,J.p.t-90)}):null;
  fr.forEach(f=>{const S=add(pt(f.hip),48,f.t);f.hand=v.goblet?[add(add(S,12,f.t+180),18,f.t-90).x,add(add(S,12,f.t+180),18,f.t-90).y]:[S.x-6,S.y+6];});
@@ -1260,10 +1261,10 @@ T.legPress=v=>({frames:[{hip:[64,112],t:125,foot:[118,72],fb:-1,hand:[72,116],hb
 T.legExt=v=>({frames:[{hip:[100,108],t:96,th:0,sh:-88,hand:[106,112],hb:1},{hip:[100,108],t:96,th:0,sh:-6,hand:[106,112],hb:1}],stat:pan([[74,114],[134,114]])+pan([[78,114],[74,54]])+pan([[104,116],[104,G]],4)+ground,eq:J=>C({x:J.f.x,y:J.f.y-4},5,'fill="var(--red)" stroke="none"')});
 T.legCurl=v=>({frames:[{hip:[100,108],t:96,th:0,sh:-6,hand:[106,112],hb:1},{hip:[100,108],t:96,th:0,sh:-104,hand:[106,112],hb:1}],stat:pan([[74,114],[134,114]])+pan([[78,114],[74,54]])+pan([[104,116],[104,G]],4)+pan([[112,98],[134,98]],6)+ground,eq:J=>C({x:J.f.x,y:J.f.y+4},5,'fill="var(--red)" stroke="none"')});
 T.calf=v=>({frames:[stand({hip:[100,82],foot:[104,147],toeAt:[115,147]}),stand({hip:[100,73],foot:[106,138],toeAt:[115,147]})],stat:ground,eq:J=>''});
-T.crunch=v=>({frames:[{hip:[124,140],t:180,foot:[158,146],fb:-1,toe:0,hand:[70,134],hb:1,nod:0},{hip:[124,140],t:150,foot:[158,146],fb:-1,toe:0,hand:[84,108],hb:1,nod:10}],stat:ground,eq:J=>''});
+T.crunch=v=>({frames:[{hip:[124,140],t:180,foot:[158,146],fb:-1,hand:[70,134],hb:1,nod:0},{hip:[124,140],t:150,foot:[158,146],fb:-1,hand:[84,108],hb:1,nod:10}],stat:ground,eq:J=>''});
 T.legRaise=v=>({frames:[{hip:[100,82],t:90,th:-92,sh:-92,hand:[100,-18],hb:-1},{hip:[100,82],t:90,th:-6,sh:v.knee?-80:-30,hand:[100,-18],hb:-1}],stat:pan([[60,-18],[150,-18]],4),eq:J=>''});
 T.woodchop=v=>({frames:[{hands:[[158,-8],[166,-4]],hb:[-1,-1]},{hands:[[62,108],[70,112]],hb:[1,1]}],stat:ground,eq:J=>cable([210,-30],J.hR)+grip(J.hR)});
-T.plank=v=>({frames:[{hip:[118,132],t:175,foot:[182,144],fb:1,hand:[92,147],hb:-1}],stat:ground,eq:J=>''});
+T.plank=v=>({frames:[{hip:[118,132],t:175,foot:[182,144],fb:1,hand:[92,147],hb:-1,face:-1}],stat:ground,eq:J=>''});
 T.lunge=v=>({frames:[{hip:[104,84],t:90,foot:[140,147],fb:-1,foot2:[66,147],fb2:-1,toe2:-60,ua:-90,fa:-90},{hip:[104,110],t:90,foot:[140,147],fb:-1,foot2:[66,147],fb2:-1,toe2:-60,ua:-90,fa:-90}],stat:ground,eq:J=>v.bw?'':db(J.h)});
 T.rdl=v=>({frames:[{hip:[102,82],t:90,foot:[106,147],fb:-1,ua:-88,fa:-90},{hip:[84,86],t:v.dl?38:28,foot:[106,147],fb:-1,ua:-90,fa:-90}],stat:ground,eq:J=>v.db?db(J.h):plate(J.h,12)});
 T.dead=v=>({frames:[{hip:[86,112],t:40,foot:[106,147],fb:-1,ua:-90,fa:-90},{hip:[102,82],t:90,foot:[106,147],fb:-1,ua:-88,fa:-90}],stat:ground,eq:J=>v.db?db(J.h):plate(J.h,12)});
