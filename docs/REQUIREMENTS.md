@@ -533,7 +533,7 @@ Automated checks on every figure (start, end and in-between frames): knee direct
 
 | ID | Bug found | Fix |
 |----|-----------|-----|
-| R56.1 | 3D: hands short of the handle in 15 exercises (worst: woodchopper hands separated by up to 39 cm; wall push-up hands not touching the wall) | Every target is now within reach; the woodchopper finds a point both hands reach together. Automated check passes on all 82 3D exercises |
+| R56.1 | 3D: hands short of the handle in 15 exercises (worst: woodchopper hands separated by up to 39 cm; wall push-up hands not touching the wall) | Every target is now within reach; the woodchopper finds a point both hands reach together. Automated check passes on all 82 exercises shown in 3D (74 library names plus the owner's own exercise names) |
 | R56.2 | 3D: wall and leg press platform were solid and hid the body when turned | Now see-through |
 | R56.3 | Tips not matching the exercise (e.g. incline press "lower chest", preacher and Bayesian "elbows at sides", chest-supported and seal row "chest up", overhead and push press "sit tall", reverse pec deck showing pec deck tips) | Exercise-specific tips for about 35 exercises |
 | R56.4 | Tip matching by name was too loose ("straight-bar pushdown" matched "t-bar row"; "V-bar pushdown" matched pulldown tips) | Matching tightened |
@@ -541,7 +541,7 @@ Automated checks on every figure (start, end and in-between frames): knee direct
 | R56.6 | Standing dumbbell shoulder press drawn seated; dumbbell overhead extension drawn with a cable | Standing and dumbbell versions added |
 | R56.7 | 2D: hip thrust hands through the floor; treadmill, spider curl and kickback hands out of reach | Fixed; automated check passes on all 105 2D exercises |
 
-Coverage now: 82 exercises with 3D, 105 with 2D, 53 without an animation (sports, cardio machines and the exercises above).
+Library coverage now (240 exercises): 74 in 3D, 105 in 2D, 61 without an animation (sports, cardio machines and the exercises above). Every exercise in the owner's plan is in 3D.
 
 ## Ideas not wanted
 
