@@ -579,6 +579,8 @@ Library coverage now (240 exercises): 74 in 3D, 105 in 2D, 61 without an animati
 | R59.6 | Seated leg press had no muscle data | Fixed: "Seated leg press" added to the exercise library |
 | R59.7 | Fallback | If the muscle model can't load, X Bot is used; if 3D isn't available, the drawn figure stays |
 | R59.8 | Licence | CC BY 4.0 (commercial use allowed, no share-alike). The required credit is shown under every 3D figure and in the README |
+| R59.9 | Bug: on the narrow (neutral) grip pulldown the arms wrapped round the head | Fixed: at the top the hands are in front of the face, and the elbows come down in front of the body |
+| R59.10 | The caption under 3D figures still said "Simplified figure" | Fixed: "Red shows the muscles this exercise works; the equipment is red too." |
 
 ## Ideas not wanted
 

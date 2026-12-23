@@ -1581,7 +1581,7 @@ T.latRaise=v=>{const base=stand({}),an=[.35,.15,.1];if(v.cable)return{cam:{yaw:1
 T.upright=v=>{const base=stand({});return{cam:{yaw:30,pitch:10},frames:[{...base,hr:[-.1,.91,.14],ep:[-1,.6,0]},{...base,hr:[-.12,1.33,.18],ep:[-1,.6,0]}],stat:J=>[floor()],eq:J=>[bar(J.hR,J.hL,.08)]}};
 T.extRot=v=>{const base=stand({}),el=[-.19,1.15,0];return{cam:{yaw:22,pitch:38},frames:[{...base,hr:[-.12,1.15,.26],ep:[0,-1,0],hl:[.2,.89,.02],epl:[0,-.3,-1]},{...base,hr:[-.45,1.15,.08],ep:[0,-1,0],hl:[.2,.89,.02],epl:[0,-.3,-1]}],stat:J=>[floor()],eq:J=>[seg(J.hR,[.6,1.15,.1],.015,RED),grip(J.hR)]}};
 /* back */
-T.pulldown=v=>{const w=v.narrow?.1:.36,base=seat({pitch:-10});return{cam:{yaw:40,pitch:10},frames:[{...base,hr:[-w,1.57,-.02],ep:[-.4,-1,-.4]},{...base,hr:[-w+.04,1.25,.2],ep:[-.4,-1,-.6]}],stat:J=>[floor(),...seatGear(false),pad([-.25,.7,.42],[.25,.7,.42],.08),pad([0,.7,.42],[0,0,.42],.05)],
+T.pulldown=v=>{const w=v.narrow?.1:.36,base=seat({pitch:-10});return{cam:{yaw:40,pitch:10},frames:v.narrow?[{...base,hr:[-w,1.55,.16],ep:[-.2,-1,.3]},{...base,hr:[-.07,1.27,.24],ep:[-.15,-1,.1]}]:[{...base,hr:[-w,1.57,-.02],ep:[-.4,-1,-.4]},{...base,hr:[-w+.04,1.25,.2],ep:[-.4,-1,-.6]}],stat:J=>[floor(),...seatGear(false),pad([-.25,.7,.42],[.25,.7,.42],.08),pad([0,.7,.42],[0,0,.42],.05)],
  eq:J=>[cable([0,2.65,.06],mu(ad(J.hR,J.hL),.5)),v.narrow?bar(J.hR,J.hL,.04):bar(J.hR,J.hL,.12)]}};
 T.rowSeated=v=>{const base=seat({ar:[-.13,.32,.7],kp:[0,1,.3]}),an=[0,.85,1.6];return{cam:{yaw:70,pitch:12,k:90,cy:58},frames:[{...base,hr:[-.08,1.0,.55],ep:[0,-.3,-1]},{...base,hr:[-.1,.98,.14],ep:[0,-.3,-1]}],stat:J=>[floor(),pad([0,.46,.3],[0,.46,-.25],.3),leg(0,.46,0),pad([0,.2,.8],[0,.55,.8],.3)],
  eq:J=>[cable(an,mu(ad(J.hR,J.hL),.5)),bar(J.hR,J.hL,.03)]}};
@@ -1668,7 +1668,7 @@ function howPanel(e){
  const s3=AN3.spec(e.name),s=s3||AN.spec(e.name);
  if(!s)return`<div class="hp"><p class="small mut" style="margin:0">No animation for this exercise yet.</p></div>`;
  const cues=AN.tips(e.name,s3&&AN.cues(s3.key).length?s3.key:(s3?(AN.spec(e.name)||{}).key||s3.key:s.key));
- return`<div class="hp how">${s3?`<svg class="anim a3" viewBox="0 -34 220 188" data-anim3="${esc(e.name)}" role="img" aria-label="3D animation of ${esc(e.name)}"></svg><p class="small mut" style="margin:0;text-align:center">Drag sideways to turn the figure</p>`:`<svg class="anim" viewBox="0 -34 220 188" data-anim="${esc(e.name)}" role="img" aria-label="Animation of ${esc(e.name)}"></svg>`}<ul class="small">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p class="small mut" style="margin:4px 0 0">Simplified figure; the red parts are the weight, band or handle.</p></div>`;
+ return`<div class="hp how">${s3?`<svg class="anim a3" viewBox="0 -34 220 188" data-anim3="${esc(e.name)}" role="img" aria-label="3D animation of ${esc(e.name)}"></svg><p class="small mut" style="margin:0;text-align:center">Drag sideways to turn the figure</p>`:`<svg class="anim" viewBox="0 -34 220 188" data-anim="${esc(e.name)}" role="img" aria-label="Animation of ${esc(e.name)}"></svg>`}<ul class="small">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p class="small mut" style="margin:4px 0 0">${s3?'Red shows the muscles this exercise works; the equipment is red too.':'Simplified figure; the red parts are the weight, band or handle.'}</p></div>`;
 }
 
 function exHistory(name,skip){

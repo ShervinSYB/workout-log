@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.36.1 (2026-12-24)
+- Neutral-grip pulldown: arms no longer wrap round the head. Caption under 3D figures updated.
+
 ## 1.36.0 (2026-12-23)
 - How to now shows a realistic muscular body (human-muscle-rig, CC BY 4.0) with the actual working muscles in red. Leg press feet rest flat on the platform. "Seated leg press" added to the exercise library. X Bot stays as a backup.
 
