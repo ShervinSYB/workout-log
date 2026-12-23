@@ -511,6 +511,7 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R54.4 | Bug: in the leg press animation the knee bent backward | Fixed: the knee now bends toward the chest; every figure's knee direction was checked |
 | R54.5 | Bug: feet were a fixed line pointing forward (through the leg press platform), with no heel | Fixed: feet sit at a right angle to the shin, with a heel; flat on platforms and floors, toes tucked in push-ups and planks |
 | R54.6 | Bug: Seated calf raise was drawn standing; cable woodchopper arms crossed in a tangle | Fixed: a real seated calf raise (pad on knees, feet on a block); woodchopper keeps both hands on the handle and turns the upper body |
+| R54.7 | Bug: when arms swing toward the viewer (woodchopper, flies, pec deck, face pull, pull-apart) they folded into a knot | Improved: arms pointing at the viewer are drawn shorter, as seen from the front; the woodchopper passes through a middle pose. A real 3D figure was asked about next |
 
 ## Ideas not wanted
 

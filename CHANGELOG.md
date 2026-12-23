@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.32.3 (2026-12-23)
+- Animations: arms pointing toward you are drawn shorter, so flies and the woodchopper no longer fold into a knot.
+
 ## 1.32.2 (2026-12-23)
 - New seated calf raise animation; woodchopper animation redrawn.
 

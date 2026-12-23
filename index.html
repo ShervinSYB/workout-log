@@ -1207,7 +1207,7 @@ function side(p){
 /* front-view figure */
 function front(p){
  const cx=p.cx||110,sy=p.sy||40,sx=p.sx||0,w=p.w||15,sL={x:cx+sx-w,y:sy},sR={x:cx+sx+w,y:sy},hL={x:cx-8,y:sy+46},hR={x:cx+8,y:sy+46},Hd={x:cx+sx*1.15,y:sy-17};
- const aL=ik(sL,p.hands[0],27,25,p.hb?p.hb[0]:-1),aR=ik(sR,p.hands[1],27,25,p.hb?p.hb[1]:1);
+ const rc=p.reach??1,aL=ik(sL,p.hands[0],27*rc,25*rc,p.hb?p.hb[0]:-1),aR=ik(sR,p.hands[1],27*rc,25*rc,p.hb?p.hb[1]:1);
  const fL=p.seated?{x:cx-18,y:G}:{x:cx-12,y:G},fR=p.seated?{x:cx+18,y:G}:{x:cx+12,y:G};
  const kL=p.seated?{x:cx-16,y:sy+70}:{x:cx-10,y:sy+79},kR=p.seated?{x:cx+16,y:sy+70}:{x:cx+10,y:sy+79};
  const J={sL,sR,hL:aL.h,hR:aR.h,eL:aL.e,eR:aR.e,p};
@@ -1232,8 +1232,8 @@ T.chestPress=v=>({frames:[{hip:[96,112],t:90,foot:[132,147],fb:-1,hb:1,hand:[114
 T.press=v=>({frames:[{hip:[96,112],t:92,foot:[132,147],fb:-1,hb:1,hand:[108,62]},{hip:[96,112],t:92,foot:[132,147],fb:-1,hb:1,hand:[99,15]}],stat:pan([[76,116],[114,116]])+pan([[82,116],[80,48]])+pan([[96,118],[96,G]],4)+ground,eq:J=>v.bar?plate(J.h,12):v.machine?grip(J.h):db(J.h)});
 const frontEq=(J,v,anch)=>{if(v.cable||anch)return cable(anch[0],J.hL)+cable(anch[1],J.hR)+grip(J.hL)+grip(J.hR);if(v.pad)return`<rect x="${J.hL.x-4}" y="${J.hL.y-14}" width="8" height="28" rx="3" fill="var(--red)"/><rect x="${J.hR.x-4}" y="${J.hR.y-14}" width="8" height="28" rx="3" fill="var(--red)"/>`;if(v.band)return L(J.hL,J.hR,2.5,'stroke="var(--red)"');return dbv(J.hL)+dbv(J.hR)};
 T.fly=v=>{const y=v.low?20:v.high?80:58,anch=v.cable?(v.low?[[10,140],[210,140]]:v.high?[[10,-28],[210,-28]]:[[10,38],[210,38]]):null;
- return{frames:[{hands:[[56,v.low?60:v.high?32:44],[164,v.low?60:v.high?32:44]],seated:v.pad,hb:[1,-1]},{hands:[[104,y],[116,y]],seated:v.pad,hb:[1,-1]}],stat:v.pad?pan([[92,96],[128,96]],8)+ground:ground,eq:J=>frontEq(J,v,anch)}};
-T.revFly=v=>({frames:[{hands:[[104,52],[116,52]],seated:v.pad,hb:[1,-1]},{hands:[[54,42],[166,42]],seated:v.pad,hb:[1,-1]}],stat:ground,eq:J=>frontEq(J,v,v.cable?[[10,40],[210,40]]:null)});
+ return{frames:[{hands:[[56,v.low?60:v.high?32:44],[164,v.low?60:v.high?32:44]],seated:v.pad,hb:[1,-1],reach:1},{hands:[[103,y],[117,y]],seated:v.pad,hb:[1,-1],reach:Math.max(.42,Math.hypot(15-7,y-40)/50)}],stat:v.pad?pan([[92,96],[128,96]],8)+ground:ground,eq:J=>frontEq(J,v,anch)}};
+T.revFly=v=>({frames:[{hands:[[103,46],[117,46]],seated:v.pad,hb:[1,-1],reach:.42},{hands:[[54,42],[166,42]],seated:v.pad,hb:[1,-1],reach:1}],stat:ground,eq:J=>frontEq(J,v,v.cable?[[10,40],[210,40]]:null)});
 T.latRaise=v=>({frames:[{hands:[[90,92],[130,92]]},{hands:[[56,42],[164,42]]}],stat:ground,eq:J=>v.cable?cable([140,146],J.hL)+grip(J.hL)+dbv(J.hR):v.machine?frontEq(J,{pad:1}):dbv(J.hL)+dbv(J.hR)});
 T.yRaise=v=>{const dn={hands:[[94,92],[126,92]]},Y={hands:[[64,-14],[156,-14]]},Tt={hands:[[54,42],[166,42]]};return{frames:v.yt?[dn,Y,dn,Tt]:[dn,Y],stat:ground,eq:J=>v.bw?'':dbv(J.hL)+dbv(J.hR)}};
 T.upright=v=>({frames:[{hands:[[104,94],[116,94]],hb:[1,-1]},{hands:[[100,46],[120,46]],hb:[1,-1]}],stat:ground,eq:J=>v.cable?cable([110,146],{x:110,y:J.hL.y})+L(J.hL,J.hR,3,'stroke="var(--red)"'):L({x:J.hL.x-10,y:J.hL.y},{x:J.hR.x+10,y:J.hR.y},3,'stroke="var(--red)"')});
@@ -1264,7 +1264,7 @@ T.seatedCalf=v=>({frames:[{hip:[97,110],t:90,foot:[130,143],fb:-1,toeAt:[142,138
 T.calf=v=>({frames:[stand({hip:[100,82],foot:[104,147],toeAt:[115,147]}),stand({hip:[100,73],foot:[106,138],toeAt:[115,147]})],stat:ground,eq:J=>''});
 T.crunch=v=>({frames:[{hip:[124,140],t:180,foot:[158,146],fb:-1,hand:[70,134],hb:1,nod:0},{hip:[124,140],t:150,foot:[158,146],fb:-1,hand:[84,108],hb:1,nod:10}],stat:ground,eq:J=>''});
 T.legRaise=v=>({frames:[{hip:[100,82],t:90,th:-92,sh:-92,hand:[100,-18],hb:-1},{hip:[100,82],t:90,th:-6,sh:v.knee?-80:-30,hand:[100,-18],hb:-1}],stat:pan([[60,-18],[150,-18]],4),eq:J=>''});
-T.woodchop=v=>{const lowHigh=v.low;const hi={sx:10,w:9,hands:[[140,2],[140,2]],hb:[1,1]},lo={sx:-10,w:9,hands:[[86,84],[86,84]],hb:[-1,-1]};return{frames:lowHigh?[lo,hi]:[hi,lo],stat:ground,eq:J=>cable(lowHigh?[210,140]:[210,-30],J.hR)+grip(J.hR)}};
+T.woodchop=v=>{const lowHigh=v.low;const hi={sx:10,w:9,hands:[[140,2],[140,2]],hb:[1,1],reach:1},mid={sx:0,w:12,hands:[[112,52],[112,52]],hb:[1,-1],reach:.42,pass:1},lo={sx:-10,w:9,hands:[[86,84],[86,84]],hb:[-1,-1],reach:1};return{frames:lowHigh?[lo,mid,hi,mid]:[hi,mid,lo,mid],stat:ground,eq:J=>cable(lowHigh?[210,140]:[210,-30],J.hR)+grip(J.hR)}};
 T.plank=v=>({frames:[{hip:[118,132],t:175,foot:[182,144],fb:1,hand:[92,147],hb:-1,face:-1}],stat:ground,eq:J=>''});
 T.lunge=v=>({frames:[{hip:[104,84],t:90,foot:[140,147],fb:-1,foot2:[66,147],fb2:-1,toe2:-60,ua:-90,fa:-90},{hip:[104,110],t:90,foot:[140,147],fb:-1,foot2:[66,147],fb2:-1,toe2:-60,ua:-90,fa:-90}],stat:ground,eq:J=>v.bw?'':db(J.h)});
 T.rdl=v=>({frames:[{hip:[102,82],t:90,foot:[106,147],fb:-1,ua:-88,fa:-90},{hip:[84,86],t:v.dl?38:28,foot:[106,147],fb:-1,ua:-90,fa:-90}],stat:ground,eq:J=>v.db?db(J.h):plate(J.h,12)});
@@ -1372,7 +1372,7 @@ function run(svg){
  const s=spec(svg.dataset.anim);if(!s){svg.innerHTML='';return}
  const fr=s.frames;if(fr.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches){svg.innerHTML=(fr.length>1?`<g opacity=".25">${draw(s,fr[0])}</g>`:'')+draw(s,fr[fr.length-1]);return}
  const seq=fr.length===2?[0,1]:fr.map((_,i)=>i),move=900,hold=350;let t0=null;
- const step=ts=>{if(!svg.isConnected)return;if(t0==null)t0=ts;const per=move+hold,n=seq.length,tot=per*n,tt=(ts-t0)%tot,i=Math.floor(tt/per),r=tt-i*per;const a=fr[seq[i]],b=fr[seq[(i+1)%n]];const k=r<hold?0:ease((r-hold)/move);svg.innerHTML=draw(s,lerp(a,b,k));requestAnimationFrame(step)};
+ const step=ts=>{if(!svg.isConnected)return;if(t0==null)t0=ts;const per=move+hold,n=seq.length,tot=per*n,tt=(ts-t0)%tot,i=Math.floor(tt/per),r=tt-i*per;const a=fr[seq[i]],b=fr[seq[(i+1)%n]];const hd=a.pass?0:hold,k=r<hd?0:ease(Math.min(1,(r-hd)/(per-hd)));svg.innerHTML=draw(s,lerp(a,b,k));requestAnimationFrame(step)};
  requestAnimationFrame(step);
 }
 return{spec,pick,cues:k=>CUES[k]||[],run,draw};
