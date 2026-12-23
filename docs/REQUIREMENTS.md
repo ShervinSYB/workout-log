@@ -499,6 +499,16 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R53.2 | Chest day and Shoulder day start with a 10-minute warm-up: band external rotation 2×15, face pull (light) or band pull-apart 2×15, prone Y-T raise 2×10, scapular push-up 2×12 | Done (written to the owner's plan) |
 | R53.3 | Back day gets a seated cable row, 3×8–12, so pulling sets come closer to pushing sets (21 vs 24 working sets) | Done (written to the owner's plan) |
 
+## R54: Exercise animations (2026-12-23)
+
+> "can you create animation for each exercise?"
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R54.1 | An animated figure showing how to do an exercise, with 2–3 form tips | Done: **How to** button on each exercise during a workout |
+| R54.2 | Cover the exercise library | Done: 36 movement types cover 217 of 240 library exercises, including every exercise in the owner's plan. Sports, bikes and a few floor exercises have none |
+| R54.3 | Works in dark and light mode and on phone width; respects "reduce motion" (shows start and end positions instead) | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |

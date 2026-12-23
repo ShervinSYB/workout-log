@@ -36,6 +36,7 @@ The whole app is one file, [`index.html`](index.html) (HTML, CSS and plain JavaS
 - Sets are pre-filled from last time and the rep-range target. Tick a set when it's done.
 - **Silent rest timer** (+15 s / Skip); the bar flashes yellow when rest is over, so music is never interrupted.
 - **New record** alerts (heaviest ever, best set, most reps at a weight).
+- **How to:** an animated figure of the movement with form tips (217 of 240 library exercises).
 - Per exercise: **History** (best set, mini chart, last sessions, "Use"), **Swap** to a same-muscle exercise, notes that come back next time, add/remove sets, move up/down, remove.
 - Supersets with "Next: A2" prompts, cardio with pace, and **Cancel** (two taps) to throw a workout away.
 - Finished exercises fold to one line. A workout in progress survives closing the app.

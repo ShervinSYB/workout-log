@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.32.0 (2026-12-23)
+- **How to** on each exercise during a workout: an animated figure of the movement plus form tips. Covers 217 of 240 library exercises.
+
 ## 1.31.3 (2026-12-23)
 - Library: Band external rotation, Prone Y-T raise and Scapular push-up.
 
