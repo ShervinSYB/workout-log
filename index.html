@@ -1206,12 +1206,12 @@ function side(p){
 }
 /* front-view figure */
 function front(p){
- const cx=p.cx||110,sy=p.sy||40,sL={x:cx-15,y:sy},sR={x:cx+15,y:sy},hL={x:cx-8,y:sy+46},hR={x:cx+8,y:sy+46},Hd={x:cx,y:sy-17};
+ const cx=p.cx||110,sy=p.sy||40,sx=p.sx||0,w=p.w||15,sL={x:cx+sx-w,y:sy},sR={x:cx+sx+w,y:sy},hL={x:cx-8,y:sy+46},hR={x:cx+8,y:sy+46},Hd={x:cx+sx*1.15,y:sy-17};
  const aL=ik(sL,p.hands[0],27,25,p.hb?p.hb[0]:-1),aR=ik(sR,p.hands[1],27,25,p.hb?p.hb[1]:1);
  const fL=p.seated?{x:cx-18,y:G}:{x:cx-12,y:G},fR=p.seated?{x:cx+18,y:G}:{x:cx+12,y:G};
  const kL=p.seated?{x:cx-16,y:sy+70}:{x:cx-10,y:sy+79},kR=p.seated?{x:cx+16,y:sy+70}:{x:cx+10,y:sy+79};
  const J={sL,sR,hL:aL.h,hR:aR.h,eL:aL.e,eR:aR.e,p};
- return{J,svg:`<polygon points="${sL.x},${sL.y} ${sR.x},${sR.y} ${hR.x},${hR.y} ${hL.x},${hL.y}" fill="var(--ink)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>`+C(Hd,9,'fill="var(--ink)" stroke="none"')+L({x:cx,y:sy-6},{x:cx,y:sy},6)+L(hL,kL,8)+L(kL,fL,7)+L(hR,kR,8)+L(kR,fR,7)+[[sL,aL],[sR,aR]].map(([s0,a])=>L(s0,a.e,10,'stroke="var(--bg)"')+L(a.e,a.h,9,'stroke="var(--bg)"')+L(s0,a.e,7)+L(a.e,a.h,6)).join('')};
+ return{J,svg:`<polygon points="${sL.x},${sL.y} ${sR.x},${sR.y} ${hR.x},${hR.y} ${hL.x},${hL.y}" fill="var(--ink)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>`+C(Hd,9,'fill="var(--ink)" stroke="none"')+L({x:cx+sx*1.1,y:sy-6},{x:cx+sx,y:sy},6)+L(hL,kL,8)+L(kL,fL,7)+L(hR,kR,8)+L(kR,fR,7)+[[sL,aL],[sR,aR]].map(([s0,a])=>L(s0,a.e,10,'stroke="var(--bg)"')+L(a.e,a.h,9,'stroke="var(--bg)"')+L(s0,a.e,7)+L(a.e,a.h,6)).join('')};
 }
 /* top view for external rotation */
 function topv(p){
@@ -1260,10 +1260,11 @@ T.squat=v=>{const fr=[{hip:[104,82],t:88,foot:[110,147],fb:-1,hb:1},{hip:[78,110
 T.legPress=v=>({frames:[{hip:[64,112],t:125,foot:[118,72],fb:-1,hand:[72,116],hb:1},{hip:[64,112],t:125,foot:[106,74],fb:-1,hand:[72,116],hb:1}],stat:pan([[60,118],[40,90],[20,62]],8)+pan([[56,120],[96,120]])+pan([[70,122],[70,G]],4)+ground,eq:J=>{const d=Math.atan2(-(J.f.y-J.H.y),J.f.x-J.H.x)/R+90;return L(add(J.f,17,d),add(J.f,17,d+180),5,'stroke="var(--red)"')}});
 T.legExt=v=>({frames:[{hip:[100,108],t:96,th:0,sh:-88,hand:[106,112],hb:1},{hip:[100,108],t:96,th:0,sh:-6,hand:[106,112],hb:1}],stat:pan([[74,114],[134,114]])+pan([[78,114],[74,54]])+pan([[104,116],[104,G]],4)+ground,eq:J=>C({x:J.f.x,y:J.f.y-4},5,'fill="var(--red)" stroke="none"')});
 T.legCurl=v=>({frames:[{hip:[100,108],t:96,th:0,sh:-6,hand:[106,112],hb:1},{hip:[100,108],t:96,th:0,sh:-104,hand:[106,112],hb:1}],stat:pan([[74,114],[134,114]])+pan([[78,114],[74,54]])+pan([[104,116],[104,G]],4)+pan([[112,98],[134,98]],6)+ground,eq:J=>C({x:J.f.x,y:J.f.y+4},5,'fill="var(--red)" stroke="none"')});
+T.seatedCalf=v=>({frames:[{hip:[97,110],t:90,foot:[130,143],fb:-1,toeAt:[142,138],hand:[124,94],hb:1},{hip:[97,110],t:90,foot:[131,132],fb:-1,toeAt:[142,138],hand:[124,84],hb:1}],stat:pan([[70,116],[110,116]])+pan([[86,118],[86,G]],4)+`<rect x="136" y="139" width="16" height="9" rx="2" fill="var(--line)"/>`+ground,eq:J=>`<rect x="${(J.k.x-12).toFixed(1)}" y="${(J.k.y-11).toFixed(1)}" width="22" height="7" rx="3" fill="var(--red)"/>`});
 T.calf=v=>({frames:[stand({hip:[100,82],foot:[104,147],toeAt:[115,147]}),stand({hip:[100,73],foot:[106,138],toeAt:[115,147]})],stat:ground,eq:J=>''});
 T.crunch=v=>({frames:[{hip:[124,140],t:180,foot:[158,146],fb:-1,hand:[70,134],hb:1,nod:0},{hip:[124,140],t:150,foot:[158,146],fb:-1,hand:[84,108],hb:1,nod:10}],stat:ground,eq:J=>''});
 T.legRaise=v=>({frames:[{hip:[100,82],t:90,th:-92,sh:-92,hand:[100,-18],hb:-1},{hip:[100,82],t:90,th:-6,sh:v.knee?-80:-30,hand:[100,-18],hb:-1}],stat:pan([[60,-18],[150,-18]],4),eq:J=>''});
-T.woodchop=v=>({frames:[{hands:[[158,-8],[166,-4]],hb:[-1,-1]},{hands:[[62,108],[70,112]],hb:[1,1]}],stat:ground,eq:J=>cable([210,-30],J.hR)+grip(J.hR)});
+T.woodchop=v=>{const lowHigh=v.low;const hi={sx:10,w:9,hands:[[140,2],[140,2]],hb:[1,1]},lo={sx:-10,w:9,hands:[[86,84],[86,84]],hb:[-1,-1]};return{frames:lowHigh?[lo,hi]:[hi,lo],stat:ground,eq:J=>cable(lowHigh?[210,140]:[210,-30],J.hR)+grip(J.hR)}};
 T.plank=v=>({frames:[{hip:[118,132],t:175,foot:[182,144],fb:1,hand:[92,147],hb:-1,face:-1}],stat:ground,eq:J=>''});
 T.lunge=v=>({frames:[{hip:[104,84],t:90,foot:[140,147],fb:-1,foot2:[66,147],fb2:-1,toe2:-60,ua:-90,fa:-90},{hip:[104,110],t:90,foot:[140,147],fb:-1,foot2:[66,147],fb2:-1,toe2:-60,ua:-90,fa:-90}],stat:ground,eq:J=>v.bw?'':db(J.h)});
 T.rdl=v=>({frames:[{hip:[102,82],t:90,foot:[106,147],fb:-1,ua:-88,fa:-90},{hip:[84,86],t:v.dl?38:28,foot:[106,147],fb:-1,ua:-90,fa:-90}],stat:ground,eq:J=>v.db?db(J.h):plate(J.h,12)});
@@ -1301,6 +1302,7 @@ function pick(name){
  if(has(/curl/))return['curl',v({preacher:has(/preacher|scott|spider/),bayes:has(/bayesian/)})];
  if(has(/leg extension/))return['legExt',v({})];
  if(has(/leg press|hack squat|sled/))return['legPress',v({})];
+ if(has(/seated calf|calf raise machine seated/))return['seatedCalf',v({})];
  if(has(/calf/))return['calf',v({})];
  if(has(/lunge|split squat|step-?up/))return['lunge',v({})];
  if(has(/squat|thruster|wall sit/))return['squat',v({goblet:has(/goblet|dumbbell|front/)})];
@@ -1317,7 +1319,7 @@ function pick(name){
  if(has(/bench|chest press|floor press|incline.*press|decline.*press|dumbbell press|smith.*press/))return['bench',v({inc:has(/incline/),dec:has(/decline/)})];
  if(has(/crunch|sit-?up|ab wheel|rollout/))return['crunch',v({})];
  if(has(/leg raise|knee raise|toes to bar/))return['legRaise',v({knee:has(/knee/)})];
- if(has(/woodchop|chopper|wood chop|pallof|russian twist/))return['woodchop',v({})];
+ if(has(/woodchop|chopper|wood chop|pallof|russian twist/))return['woodchop',v({low:has(/low.to.high|reverse/)})];
  if(has(/plank|hollow/))return['plank',v({})];
  if(has(/treadmill|running|run\b|walk|jog|elliptical|stair|hiking/))return['run',v({belt:has(/treadmill/)})];
  return null;
@@ -1351,7 +1353,8 @@ const CUES={
  calf:['Rise onto the balls of your feet as high as possible.','Pause at the top.','Lower the heels slowly for a full stretch.'],
  crunch:['Lower back stays on the floor.','Curl the shoulders up toward the hips.','Don\'t pull on your neck.'],
  legRaise:['Hang still, no swinging.','Raise the legs (or knees) to hip height or higher.','Lower slowly.'],
- woodchop:['Arms long, turn through the upper body.','Pull diagonally from high to low.','Return under control.'],
+ woodchop:['Feet wide, arms long, hands together on the handle.','Pull diagonally from high to low across your body, turning your chest and pivoting the back foot.','Return slowly; the arms stay almost straight, the turn does the work.'],
+ seatedCalf:['Sit with the pad on your lower thighs, balls of the feet on the block.','Push the heels up as high as you can and pause.','Lower the heels below the block for a full stretch.'],
  plank:['Elbows under the shoulders.','Body in a straight line, squeeze glutes and abs.','Hold; breathe normally.'],
  lunge:['Long step, upper body tall.','Lower until the back knee nearly touches the floor.','Push back up through the front heel.'],
  rdl:['Soft knees, back flat.','Push the hips back, weight slides down the thighs.','Stand up by driving the hips forward.'],

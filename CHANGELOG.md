@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.32.2 (2026-12-23)
+- New seated calf raise animation; woodchopper animation redrawn.
+
 ## 1.32.1 (2026-12-23)
 - Leg press animation: the knee bent the wrong way. Fixed.
 - Feet in all animations now have a heel and sit at a natural angle to the shin.
