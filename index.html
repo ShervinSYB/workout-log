@@ -1457,8 +1457,58 @@ const shade=(z,base='var(--ink)')=>{const t=Math.max(0,Math.min(1,(z+.55)/1.1));
 const seg=(a,b,w,col,ex)=>({t:'seg',a,b,w,col,ex});
 const dot=(c,r,col)=>({t:'dot',c,r,col});
 const poly=(pts,col)=>({t:'poly',pts,col});
+/* muscular figure: every body part is a 3D shape (circles or ellipses along its length) drawn as its outline */
+const hull2=P=>{const p=[...P].sort((a,b)=>a.x-b.x||a.y-b.y);if(p.length<3)return p;const cr2=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);const lo=[],up=[];for(const q of p){while(lo.length>=2&&cr2(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr2(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}up.pop();lo.pop();return lo.concat(up)};
+const perp=d=>{const p1=nm(cr(d,Math.abs(d[1])<.9?UP:[1,0,0]));return[p1,cr(d,p1)]};
+/* a solid: list of stations {c, a, b, ra, rb} (ellipse in the plane of a and b) */
+const solid=(st,mus)=>({t:'solid',st,mus});
+const limb=(A,B,prof,mus)=>{const d=nm(sb(B,A)),[p1,p2]=perp(d),L=ln(sb(B,A));return solid(prof.map(([t,r])=>({c:ad(A,mu(d,L*t)),a:p1,b:p2,ra:r,rb:r})),mus)};
+const ball=(c,r,mus)=>({t:'ball',c,r,mus});
+const PROF={ua:[[0,.058],[.3,.062],[.55,.058],[.85,.046],[1,.042]],fa:[[0,.046],[.22,.052],[.6,.04],[1,.03]],th:[[0,.088],[.3,.092],[.65,.078],[.9,.058],[1,.052]],sh:[[0,.05],[.25,.062],[.5,.052],[.85,.036],[1,.033]]};
+function muscleFigure(J,M){
+ const lev=g=>M?(M.p.some(x=>g.includes(x))?2:M.s.some(x=>g.includes(x))?1:0):0;
+ const G={arm:['Biceps','Triceps'],fore:['Forearms'],delt:['Front delts','Side delts','Rear delts'],thigh:['Quads','Hamstrings','Adductors'],calf:['Calves'],glute:['Glutes'],chest:['Chest','Upper chest'],abs:['Abs','Obliques'],back:['Lats','Upper back','Lower back'],traps:['Traps']};
+ const o=[];
+ /* torso: ellipses from below the hips to the shoulders */
+ const TP=[[-.12,.155,.105],[0,.15,.1],[.25,.135,.095],[.55,.165,.115],[.8,.19,.12],[1,.17,.095]];
+ o.push(solid(TP.map(([t,w,dd])=>({c:ad(J.P,mu(J.u,.5*t)),a:J.rU,b:J.fC,ra:w,rb:dd})),0));
+ o.push(limb(J.T,J.N,[[0,.055],[1,.048]],lev(G.traps)));
+ o.push(ball(J.Hd,.105,0));
+ for(const sd of[1,-1]){const S=sd>0?J.SR:J.SL,E=sd>0?J.eR:J.eL,H=sd>0?J.hR:J.hL,Hp=sd>0?J.HR:J.HL,K=sd>0?J.kR:J.kL,A=sd>0?J.aR:J.aL,Tt=sd>0?J.tR:J.tL,He=sd>0?J.heR:J.heL;
+  o.push(ball(ad(S,ad(mu(J.rU,.025*sd),mu(J.u,.005))),.072,lev(G.delt)));
+  o.push(limb(S,E,PROF.ua,lev(G.arm)),limb(E,H,PROF.fa,lev(G.fore)),ball(H,.042,0));
+  o.push(ball(ad(ad(J.P,mu(J.rU,.075*sd)),ad(mu(J.fC,-.07),mu(J.u,-.03))),.082,lev(G.glute)));
+  o.push(limb(Hp,K,PROF.th,lev(G.thigh)),limb(K,A,PROF.sh,lev(G.calf)),limb(He,Tt,[[0,.04],[.6,.042],[1,.03]],0));
+ }
+ return{o,lev,G};
+}
+/* muscle lines and highlighted areas on the torso, on whichever side faces the camera */
+function torsoDetail(J,pj,lev,G){
+ const front=pj(ad(J.T,mu(J.fC,.2))).z>pj(J.T).z,o=[],at=(du,dr,df)=>ad(J.T,ad(ad(mu(J.u,du),mu(J.rU,dr)),mu(J.fC,df)));
+ const area=(pts,l)=>l?[{t:'area',pts,l}]:[];
+ const line=(pts)=>({t:'line',pts});
+ if(front){
+  for(const sd of[1,-1])o.push(...area([at(-.03,.16*sd,.06),at(-.02,.03*sd,.12),at(-.17,.02*sd,.13),at(-.16,.16*sd,.1)],lev(G.chest)));
+  o.push(...area([at(-.2,.075,.12),at(-.2,-.075,.12),at(-.42,-.07,.1),at(-.42,.07,.1)],lev(G.abs)));
+  for(const sd of[1,-1])o.push(line([at(-.04,.17*sd,.08),at(-.15,.13*sd,.115),at(-.17,.015*sd,.13)]));
+  o.push(line([at(-.05,0,.125),at(-.44,0,.1)]));
+  for(const du of[-.26,-.33,-.40])o.push(line([at(du,.065,.112),at(du,-.065,.112)]));
+ }else{
+  for(const sd of[1,-1])o.push(...area([at(-.06,.19*sd,-.07),at(-.05,.04*sd,-.11),at(-.34,.03*sd,-.1),at(-.3,.13*sd,-.09)],lev(G.back)));
+  o.push(...area([at(.05,.1,-.05),at(.05,-.1,-.05),at(-.12,-.05,-.1),at(-.12,.05,-.1)],lev(G.traps)));
+  o.push(line([at(.04,0,-.08),at(-.45,0,-.1)]));
+  for(const sd of[1,-1])o.push(line([at(-.04,.06*sd,-.1),at(-.18,.1*sd,-.1),at(-.24,.06*sd,-.1)]));
+ }
+ return o;
+}
+
 function render(prims,pj){
- const items=prims.map(q=>{if(q.t==='seg'){const A=pj(q.a),B=pj(q.b);return{z:(A.z+B.z)/2+(q.zb||0),s:`<line x1="${f1(A.x)}" y1="${f1(A.y)}" x2="${f1(B.x)}" y2="${f1(B.y)}" stroke="${q.col==='ink'?shade((A.z+B.z)/2):q.col}" stroke-width="${f1(Math.max(1,q.w*(A.s+B.s)/2))}" stroke-linecap="round"${q.ex||''}/>`}}
+ const tint=(base,l)=>l?`color-mix(in srgb, var(--red) ${l>1?62:28}%, ${base})`:base,edge='color-mix(in srgb, var(--bg) 55%, transparent)';
+ const items=prims.map(q=>{
+  if(q.t==='solid'){const pts=[];let zs=0;for(const st of q.st){zs+=pj(st.c).z;for(let k=0;k<14;k++){const a=k/14*2*Math.PI;pts.push(pj(ad(st.c,ad(mu(st.a,Math.cos(a)*st.ra),mu(st.b,Math.sin(a)*st.rb)))))}}const z=zs/q.st.length,H=hull2(pts),col=tint(shade(z),q.mus);return{z,s:`<polygon points="${H.map(a=>f1(a.x)+','+f1(a.y)).join(' ')}" fill="${col}" stroke="${edge}" stroke-width="1" stroke-linejoin="round"/>`}}
+  if(q.t==='ball'){const C=pj(q.c),col=tint(shade(C.z),q.mus);return{z:C.z,s:`<circle cx="${f1(C.x)}" cy="${f1(C.y)}" r="${f1(q.r*C.s)}" fill="${col}" stroke="${edge}" stroke-width="1"/>`}}
+  if(q.t==='area'){const P=q.pts.map(pj);return{z:q.z,s:`<polygon points="${P.map(a=>f1(a.x)+','+f1(a.y)).join(' ')}" fill="color-mix(in srgb, var(--red) ${q.l>1?58:26}%, transparent)" stroke="none"/>`}}
+  if(q.t==='line'){const P=q.pts.map(pj);return{z:q.z,s:`<polyline points="${P.map(a=>f1(a.x)+','+f1(a.y)).join(' ')}" fill="none" stroke="color-mix(in srgb, var(--bg) 60%, transparent)" stroke-width="${f1(.008*P[0].s)}" stroke-linecap="round" stroke-linejoin="round"/>`}}if(q.t==='seg'){const A=pj(q.a),B=pj(q.b);return{z:(A.z+B.z)/2+(q.zb||0),s:`<line x1="${f1(A.x)}" y1="${f1(A.y)}" x2="${f1(B.x)}" y2="${f1(B.y)}" stroke="${q.col==='ink'?shade((A.z+B.z)/2):q.col}" stroke-width="${f1(Math.max(1,q.w*(A.s+B.s)/2))}" stroke-linecap="round"${q.ex||''}/>`}}
   if(q.t==='dot'){const C=pj(q.c);return{z:C.z,s:`<circle cx="${f1(C.x)}" cy="${f1(C.y)}" r="${f1(q.r*C.s)}" fill="${q.col==='ink'?shade(C.z):q.col}"/>`}}
   const P=q.pts.map(pj),z=P.reduce((s,a)=>s+a.z,0)/P.length;return{z:z+(q.zb||0),s:`<polygon points="${P.map(a=>f1(a.x)+','+f1(a.y)).join(' ')}" fill="${q.col==='ink'?shade(z):q.col}" stroke="${q.col==='ink'?shade(z):q.col}" stroke-width="${f1(.07*P[0].s)}" stroke-linejoin="round"/>`}});
  items.sort((a,b)=>a.z-b.z);return items.map(i=>i.s).join('');
@@ -1582,10 +1632,11 @@ function pick(name){const n=String(name||'').toLowerCase(),has=r=>r.test(n);
  return null}
 function lerp(a,b,k){if(typeof a==='number'&&typeof b==='number')return a+(b-a)*k;if(Array.isArray(a)&&Array.isArray(b))return a.map((x,i)=>lerp(x,b[i],k));if(a&&typeof a==='object'&&b&&typeof b==='object'){const o={};for(const key in a)o[key]=key in b?lerp(a[key],b[key],k):a[key];for(const key in b)if(!(key in a))o[key]=b[key];return o}return k<.5?a:b}
 function spec(name){const p=pick(name);if(!p)return null;const s=T[p[0]](p[1]);s.key=p[0];return s}
-function draw(s,pose,c){const J=body(pose),pj=cam(c||s.cam);return render([...s.stat(J),...figure(J),...s.eq(J)],pj)}
+function draw(s,pose,c,M){const J=body(pose),pj=cam(c||s.cam),F=muscleFigure(J,M),zt=[-.12,0,.25,.55,.8,1].reduce((z,t)=>z+pj(ad(J.P,mu(J.u,.5*t))).z,0)/6+.003,det=torsoDetail(J,pj,F.lev,F.G).map(q=>({...q,z:zt}));return render([...s.stat(J),...F.o,...det,...s.eq(J)],pj)}
 const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
 function run(svg,name){
  const s=spec(name);if(!s){svg.innerHTML='';return}
+ let M=null;try{M=typeof musOf==='function'?musOf(name):null}catch(e){}
  const c={...s.cam};let t0=null,drag=null;
  svg.style.touchAction='pan-y';
  svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:c.yaw,pitch:c.pitch};svg.setPointerCapture(e.pointerId)});
@@ -1595,7 +1646,7 @@ function run(svg,name){
  const move=950,hold=380;
  const step=ts=>{if(!svg.isConnected)return;if(t0==null)t0=ts;let pose;
   if(still||fr.length<2)pose=fr[fr.length-1];else{const per=move+hold,n=fr.length,tt=(ts-t0)%(per*n),i=Math.floor(tt/per),r=tt-i*per,a=fr[i],b=fr[(i+1)%n],hd=a.pass?0:hold;pose=lerp(a,b,r<hd?0:ease(Math.min(1,(r-hd)/(per-hd))))}
-  svg.innerHTML=draw(s,pose,c);requestAnimationFrame(step)};
+  svg.innerHTML=draw(s,pose,c,M);requestAnimationFrame(step)};
  requestAnimationFrame(step);
 }
 return{spec,pick,run,draw,body};

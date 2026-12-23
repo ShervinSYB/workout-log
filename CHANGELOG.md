@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.34.0 (2026-12-23)
+- 3D How to: a muscular figure with muscle lines, and the exercise's working muscles highlighted in red.
+
 ## 1.33.2 (2026-12-23)
 - Audit of all animations and tips: hands now reach their handles, wall and platform are see-through, about 35 exercises got specific tips, wrong figures were removed, standing press and dumbbell overhead extension added.
 

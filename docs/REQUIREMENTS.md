@@ -543,6 +543,16 @@ Automated checks on every figure (start, end and in-between frames): knee direct
 
 Library coverage now (240 exercises): 74 in 3D, 105 in 2D, 61 without an animation (sports, cardio machines and the exercises above). Every exercise in the owner's plan is in 3D.
 
+## R57: Muscular 3D figure (2026-12-23)
+
+> "the dummy should be with muscle. why so simple?"
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R57.1 | A muscular body instead of a stick figure: V-shaped torso, shoulder caps, glutes, and arms and legs shaped by their muscles (biceps/triceps, forearms, thighs, calves), correct from any angle | Done |
+| R57.2 | Muscle lines: chest, abs and centre line on the front; spine and shoulder blades on the back | Done |
+| R57.3 | Working muscles highlighted: main muscles in strong red, helper muscles in light red, from the exercise's muscle data | Done |
+
 ## Ideas not wanted
 
 | Idea | Decision |
