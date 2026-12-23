@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.31.3 (2026-12-23)
+- Library: Band external rotation, Prone Y-T raise and Scapular push-up.
+
 ## 1.31.2 (2026-12-14)
 - Steps title now says "a day, last 7 days" instead of "this week".
 - Correction: the iPhone Claude app keeps its own buttons at the top; only the web and desktop row can be hidden.

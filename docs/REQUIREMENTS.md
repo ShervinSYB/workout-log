@@ -489,6 +489,16 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 |----|---------|--------|
 | R52.1 | The Steps title said "a day this week", but the number is the average of the last 7 days | Fixed: now "Steps: 4,776 a day, last 7 days" |
 
+## R53: Shoulder health warm-up (2026-12-23)
+
+> After reading a post on shoulder injuries from bench pressing: "yes add them to my plan"
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R53.1 | New library exercises: Band external rotation, Prone Y-T raise, Scapular push-up (with their muscles) | Done |
+| R53.2 | Chest day and Shoulder day start with a 10-minute warm-up: band external rotation 2×15, face pull (light) or band pull-apart 2×15, prone Y-T raise 2×10, scapular push-up 2×12 | Done (written to the owner's plan) |
+| R53.3 | Back day gets a seated cable row, 3×8–12, so pulling sets come closer to pushing sets (21 vs 24 working sets) | Done (written to the owner's plan) |
+
 ## Ideas not wanted
 
 | Idea | Decision |
