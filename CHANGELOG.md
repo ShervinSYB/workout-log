@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.33.1 (2026-12-23)
+- 3D figures: feet pointed backward. Fixed. Face pull has its own form tips.
+
 ## 1.33.0 (2026-12-23)
 - **3D How to** for every exercise in the plan: a 3D figure you can turn by dragging sideways. Other exercises keep the 2D figure for now.
 

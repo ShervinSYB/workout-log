@@ -1330,7 +1330,8 @@ const CUES={
  chestPress:['Back against the pad, handles at chest height.','Press forward until the arms are almost straight.','Come back slowly; don\'t let the weight stack touch.'],
  press:['Sit tall, core tight, don\'t arch the lower back.','Start at shoulder height, press straight up.','Lower under control to chin level.'],
  fly:['Slight bend in the elbows, keep it fixed.','Bring the hands together in a wide arc, squeeze the chest.','Open slowly until you feel a stretch, not pain.'],
- revFly:['Arms in front at shoulder height, slight elbow bend.','Open the arms out wide, squeezing the shoulder blades together.','Slow on the way back. Shown from the front.'],
+ revFly:['Arms in front at shoulder height, slight elbow bend.','Open the arms out wide, squeezing the shoulder blades together.','Slow on the way back.'],
+ facePull:['Rope at about forehead height, arms straight toward the cable.','Pull the rope toward your face, elbows high and wide, hands ending beside your ears.','Squeeze the upper back, then return slowly.'],
  latRaise:['Slight bend in the elbows, lead with the elbows.','Raise to shoulder height, not higher.','Lower slowly; don\'t swing.'],
  yRaise:['Lie face down on an incline bench or the floor.','Lift the arms into a Y (and a T in the Y-T version), thumbs up.','Small, slow movement; light or no weight.'],
  shrug:['Arms long and relaxed.','Lift the shoulders straight up toward the ears.','Pause, then lower slowly; don\'t roll the shoulders.'],
@@ -1399,7 +1400,7 @@ function body(p){
  const aR=ik(SR,hr,LEN.ua,LEN.fa,ep),aL=ik(SL,hl,LEN.ua,LEN.fa,epl);
  const kp=p.kp||[0,.3,1],kpl=p.kpl||mx(kp);
  const lR=ik(HR,p.ar,LEN.th,LEN.sh,kp),lL=ik(HL,p.al||mx(p.ar),LEN.th,LEN.sh,kpl);
- const toe=(l,o,side)=>{if(o)return ad(l.h,side>0?o:mx(o));const shin=nm(sb(l.h,l.e));let t=nm(cr(shin,r));if(p.face<0)t=mu(t,-1);return ad(l.h,mu(t,.17))};
+ const toe=(l,o,side)=>{if(o)return ad(l.h,side>0?o:mx(o));if(l.h[1]<.14)return ad(l.h,mu(f,.17));const shin=nm(sb(l.h,l.e));const t=nm(cr(r,shin));return ad(l.h,mu(t,.17))};
  const tR=toe(lR,p.toe,1),tL=toe(lL,p.toe,-1);
  const heel=(l,t)=>ad(l.h,mu(nm(sb(l.h,t)),.05));
  return{P,T,u,fC,rU,r,f,SR,SL,HR,HL,Hd,N,eR:aR.e,hR:aR.h,eL:aL.e,hL:aL.h,kR:lR.e,aR:lR.h,kL:lL.e,aL:lL.h,tR,tL,heR:heel(lR,tR),heL:heel(lL,tL),p};
@@ -1558,7 +1559,7 @@ function startAnims(){document.querySelectorAll('svg[data-anim]:not([data-run])'
 function howPanel(e){
  const s3=AN3.spec(e.name),s=s3||AN.spec(e.name);
  if(!s)return`<div class="hp"><p class="small mut" style="margin:0">No animation for this exercise yet.</p></div>`;
- const cues=AN.cues(s3?(AN.spec(e.name)||{}).key||s3.key:s.key);
+ const cues=s3&&AN.cues(s3.key).length?AN.cues(s3.key):AN.cues(s3?(AN.spec(e.name)||{}).key||s3.key:s.key);
  return`<div class="hp how">${s3?`<svg class="anim a3" viewBox="0 -34 220 188" data-anim3="${esc(e.name)}" role="img" aria-label="3D animation of ${esc(e.name)}"></svg><p class="small mut" style="margin:0;text-align:center">Drag sideways to turn the figure</p>`:`<svg class="anim" viewBox="0 -34 220 188" data-anim="${esc(e.name)}" role="img" aria-label="Animation of ${esc(e.name)}"></svg>`}<ul class="small">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p class="small mut" style="margin:4px 0 0">Simplified figure; the red parts are the weight, band or handle.</p></div>`;
 }
 

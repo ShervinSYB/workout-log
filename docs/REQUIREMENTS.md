@@ -523,6 +523,7 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R55.2 | Turn the figure by dragging sideways | Done |
 | R55.3 | Step 1: every exercise in the owner's plan (29 movement types, 46 plan entries) | Done |
 | R55.4 | Step 2: the rest of the library in 3D | Planned; until then other exercises keep the 2D figure |
+| R55.5 | Bug: in the 3D figures the feet pointed backward; face pull showed reverse fly tips | Fixed: feet point forward and stay flat on the floor; face pull has its own tips |
 
 ## Ideas not wanted
 
