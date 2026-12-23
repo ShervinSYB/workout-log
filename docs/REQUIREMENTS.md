@@ -565,6 +565,21 @@ Library coverage now (240 exercises): 74 in 3D, 105 in 2D, 61 without an animati
 | R58.4 | Loads inside Claude's viewer and offline | Done: three.js and the model are bundled with the app (model 1.8 MB, packed as a JS file); the drawn figure shows while it loads and stays if a phone can't do 3D |
 | R58.5 | Licences | three.js: MIT (`vendor/THREE-LICENSE.txt`). X Bot: Mixamo character, taken from the three.js examples. Mixamo characters are free to use in apps; before an App Store release, download X Bot from mixamo.com with your own free Adobe account |
 
+## R59: Muscle model for How to (2026-12-23)
+
+> "https://github.com/robin38n/human-muscle-rig I found this one" · "yes start the trial" · "I see that in seated leg press the feet are not in the correct pose" · "yes"
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R59.1 | A realistic muscular body (like anatomy GIFs) in How to, instead of the smooth X Bot | Done: human-muscle-rig 1.1.0 (lighter model, 0.6 MB compressed, 0.85 MB packed) |
+| R59.2 | The real working muscles turn red: main muscles strong, helpers lighter | Done: each app muscle group mapped to the model's own muscles (for example Upper chest = clavicular head of pectoralis major) |
+| R59.3 | Poses come from the app's audited exercise poses; hands and feet reach the equipment | Done: hands and feet go where the pose puts them, elbows and knees are worked out from there; shoulder blades and collarbones follow the arms using the model's own rules; fingers close round handles |
+| R59.4 | Bug: leg press feet hung down instead of resting on the platform | Fixed: feet follow the pose's ankle-to-toe line, so soles sit flat on a floor or a platform |
+| R59.5 | All exercises in the plan checked | Done: 46 plan entries (34 different exercises) in dark and light mode, no errors |
+| R59.6 | Seated leg press had no muscle data | Fixed: "Seated leg press" added to the exercise library |
+| R59.7 | Fallback | If the muscle model can't load, X Bot is used; if 3D isn't available, the drawn figure stays |
+| R59.8 | Licence | CC BY 4.0 (commercial use allowed, no share-alike). The required credit is shown under every 3D figure and in the README |
+
 ## Ideas not wanted
 
 | Idea | Decision |

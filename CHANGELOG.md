@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.36.0 (2026-12-23)
+- How to now shows a realistic muscular body (human-muscle-rig, CC BY 4.0) with the actual working muscles in red. Leg press feet rest flat on the platform. "Seated leg press" added to the exercise library. X Bot stays as a backup.
+
 ## 1.35.0 (2026-12-23)
 - How to now shows a realistic 3D human model (X Bot) with lighting, working muscles in red, 3D equipment and gripping hands. The drawn figure is the fallback.
 

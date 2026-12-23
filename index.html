@@ -1661,7 +1661,7 @@ function tryReal(svg){
  if(!gl)return;
  const note=document.createElement('p');note.className='small mut a3load';note.textContent='Loading the 3D model…';svg.after(note);
  const holder=document.createElement('div');holder.className='a3real';holder.style.cssText='position:absolute;left:-9999px;width:'+(svg.clientWidth||320)+'px';document.body.appendChild(holder);
- import('./real3d.js').then(m=>m.mount(holder,name)).then(()=>{if(!svg.isConnected){holder.remove();return}holder.style.cssText='';svg.replaceWith(holder);note.remove()}).catch(e=>{holder.remove();note.textContent='Showing the simple figure (3D model unavailable).';setTimeout(()=>note.remove(),3000)});
+ import('./muscle3d.js').then(m=>m.mount(holder,name)).catch(()=>{holder.innerHTML='';return import('./real3d.js').then(m=>m.mount(holder,name))}).then(()=>{if(!svg.isConnected){holder.remove();return}holder.style.cssText='';svg.replaceWith(holder);note.remove()}).catch(e=>{holder.remove();note.textContent='Showing the simple figure (3D model unavailable).';setTimeout(()=>note.remove(),3000)});
 }
 function startAnims(){document.querySelectorAll('svg[data-anim]:not([data-run])').forEach(s=>{s.dataset.run='1';AN.run(s)});document.querySelectorAll('svg[data-anim3]:not([data-run])').forEach(s=>{s.dataset.run='1';AN3.run(s,s.dataset.anim3);tryReal(s)})}
 function howPanel(e){
@@ -2396,6 +2396,7 @@ Triceps kickback|Triceps|arms dumbbell cable|Triceps/
 Back squat|Quads|legs glutes barbell|Quads+Glutes/Adductors+Lower back+Hamstrings
 Front squat|Quads|legs barbell|Quads/Glutes+Abs+Upper back
 Leg press|Quads|legs glutes machine|Quads+Glutes/Adductors+Hamstrings
+Seated leg press|Quads|legs glutes machine|Quads+Glutes/Adductors+Hamstrings
 Hack squat|Quads|legs machine|Quads/Glutes
 Bulgarian split squat|Quads|legs glutes dumbbell|Quads+Glutes/Adductors+Hamstrings
 Walking lunge|Quads|legs glutes dumbbell|Quads+Glutes/Hamstrings+Adductors
