@@ -508,6 +508,7 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R54.1 | An animated figure showing how to do an exercise, with 2–3 form tips | Done: **How to** button on each exercise during a workout |
 | R54.2 | Cover the exercise library | Done: 36 movement types cover 217 of 240 library exercises, including every exercise in the owner's plan. Sports, bikes and a few floor exercises have none |
 | R54.3 | Works in dark and light mode and on phone width; respects "reduce motion" (shows start and end positions instead) | Done |
+| R54.4 | Bug: in the leg press animation the knee bent backward | Fixed: the knee now bends toward the chest; every figure's knee direction was checked |
 
 ## Ideas not wanted
 
