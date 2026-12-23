@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.33.0 (2026-12-23)
+- **3D How to** for every exercise in the plan: a 3D figure you can turn by dragging sideways. Other exercises keep the 2D figure for now.
+
 ## 1.32.3 (2026-12-23)
 - Animations: arms pointing toward you are drawn shorter, so flies and the woodchopper no longer fold into a knot.
 

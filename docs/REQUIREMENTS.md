@@ -513,6 +513,17 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R54.6 | Bug: Seated calf raise was drawn standing; cable woodchopper arms crossed in a tangle | Fixed: a real seated calf raise (pad on knees, feet on a block); woodchopper keeps both hands on the handle and turns the upper body |
 | R54.7 | Bug: when arms swing toward the viewer (woodchopper, flies, pec deck, face pull, pull-apart) they folded into a knot | Improved: arms pointing at the viewer are drawn shorter, as seen from the front; the woodchopper passes through a middle pose. A real 3D figure was asked about next |
 
+## R55: 3D exercise figures (2026-12-23)
+
+> "couldnt you make a 3d?" · "yes start with the 3D for my plan"
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R55.1 | A 3D figure, so arms and legs moving toward or away from the viewer look right | Done: joints are worked out in 3D, nearer parts are brighter and drawn on top |
+| R55.2 | Turn the figure by dragging sideways | Done |
+| R55.3 | Step 1: every exercise in the owner's plan (29 movement types, 46 plan entries) | Done |
+| R55.4 | Step 2: the rest of the library in 3D | Planned; until then other exercises keep the 2D figure |
+
 ## Ideas not wanted
 
 | Idea | Decision |
