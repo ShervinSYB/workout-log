@@ -553,6 +553,18 @@ Library coverage now (240 exercises): 74 in 3D, 105 in 2D, 61 without an animati
 | R57.2 | Muscle lines: chest, abs and centre line on the front; spine and shoulder blades on the back | Done |
 | R57.3 | Working muscles highlighted: main muscles in strong red, helper muscles in light red, from the exercise's muscle data | Done |
 
+## R58: Realistic 3D model (2026-12-23)
+
+> "why cant u design similar to this? a more realistic dummy with muscles?" · "yes go ahead with A"
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| R58.1 | A realistic, rigged human model with lighting instead of a drawn figure | Done: X Bot (Mixamo) shown with three.js, posed from the app's own audited exercise poses |
+| R58.2 | Working muscles shown on the model | Done: the skin over the working muscles is coloured red (main muscles strong, helpers light) |
+| R58.3 | Turn by dragging; equipment (benches, seats, cables, bars, plates) in 3D; hands closed around handles | Done |
+| R58.4 | Loads inside Claude's viewer and offline | Done: three.js and the model are bundled with the app (model 1.8 MB, packed as a JS file); the drawn figure shows while it loads and stays if a phone can't do 3D |
+| R58.5 | Licences | three.js: MIT (`vendor/THREE-LICENSE.txt`). X Bot: Mixamo character, taken from the three.js examples. Mixamo characters are free to use in apps; before an App Store release, download X Bot from mixamo.com with your own free Adobe account |
+
 ## Ideas not wanted
 
 | Idea | Decision |

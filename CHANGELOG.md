@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.35.0 (2026-12-23)
+- How to now shows a realistic 3D human model (X Bot) with lighting, working muscles in red, 3D equipment and gripping hands. The drawn figure is the fallback.
+
 ## 1.34.0 (2026-12-23)
 - 3D How to: a muscular figure with muscle lines, and the exercise's working muscles highlighted in red.
 

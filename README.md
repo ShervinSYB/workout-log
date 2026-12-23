@@ -93,3 +93,8 @@ The plan for publishing Workout log as a real iPhone and Android app, built from
 | `docs/REQUIREMENTS.md` | Every request from the owner, word for word, with its status |
 | `CHANGELOG.md` | What changed in each version |
 | `assets/` | App icon |
+
+## Third-party code and assets
+
+- **three.js** (MIT licence, `vendor/THREE-LICENSE.txt`): 3D rendering for the How to animations.
+- **X Bot** character by Mixamo (Adobe), taken from the three.js examples (`assets/xbot.glb`, packed as `assets/xbot-model.js`). Mixamo characters are free to use in apps; before publishing on the App Store, download X Bot from mixamo.com with your own free Adobe account and replace the file.
