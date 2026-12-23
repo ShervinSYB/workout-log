@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.33.2 (2026-12-23)
+- Audit of all animations and tips: hands now reach their handles, wall and platform are see-through, about 35 exercises got specific tips, wrong figures were removed, standing press and dumbbell overhead extension added.
+
 ## 1.33.1 (2026-12-23)
 - 3D figures: feet pointed backward. Fixed. Face pull has its own form tips.
 

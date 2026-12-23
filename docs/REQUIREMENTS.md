@@ -525,6 +525,24 @@ A full monthly summary was judged unnecessary (the month calendar, weekly report
 | R55.4 | Step 2: the rest of the library in 3D | Planned; until then other exercises keep the 2D figure |
 | R55.5 | Bug: in the 3D figures the feet pointed backward; face pull showed reverse fly tips | Fixed: feet point forward and stay flat on the floor; face pull has its own tips |
 
+## R56: Audit of all animations and tips (2026-12-23)
+
+> "consider these issues as a bug and then test all the other drawings and tips for the same or similar issues"
+
+Automated checks on every figure (start, end and in-between frames): knee direction, toe direction, feet and body through the floor, hands reaching their handle; plus a visual review and a review of every tip.
+
+| ID | Bug found | Fix |
+|----|-----------|-----|
+| R56.1 | 3D: hands short of the handle in 15 exercises (worst: woodchopper hands separated by up to 39 cm; wall push-up hands not touching the wall) | Every target is now within reach; the woodchopper finds a point both hands reach together. Automated check passes on all 82 3D exercises |
+| R56.2 | 3D: wall and leg press platform were solid and hid the body when turned | Now see-through |
+| R56.3 | Tips not matching the exercise (e.g. incline press "lower chest", preacher and Bayesian "elbows at sides", chest-supported and seal row "chest up", overhead and push press "sit tall", reverse pec deck showing pec deck tips) | Exercise-specific tips for about 35 exercises |
+| R56.4 | Tip matching by name was too loose ("straight-bar pushdown" matched "t-bar row"; "V-bar pushdown" matched pulldown tips) | Matching tightened |
+| R56.5 | About 35 library exercises showed a figure of a different movement (e.g. skull crusher as standing extension, glute bridge as bench hip thrust, side plank as front plank, straight-arm pulldown as seated pulldown, cable chest press as bench press, lying and standing leg curl as seated, cable and reverse crunch as floor crunch) | No How to button for these until they get a correct figure |
+| R56.6 | Standing dumbbell shoulder press drawn seated; dumbbell overhead extension drawn with a cable | Standing and dumbbell versions added |
+| R56.7 | 2D: hip thrust hands through the floor; treadmill, spider curl and kickback hands out of reach | Fixed; automated check passes on all 105 2D exercises |
+
+Coverage now: 82 exercises with 3D, 105 with 2D, 53 without an animation (sports, cardio machines and the exercises above).
+
 ## Ideas not wanted
 
 | Idea | Decision |
